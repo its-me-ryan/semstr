@@ -16,7 +16,7 @@ try{db=JSON.parse(localStorage.getItem(key))||db}catch{persistent=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{persistent=false}}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',3000)}
-let mode=db.current||'', s=db[mode],page=s?'Today':'Welcome',day,setup,focusDay='2027-01-11',tourStep;
+let mode=db.current||'', s=db[mode],page=s?'Today':'Welcome',day,setup,focusDay='2027-01-11',assignmentIndex=0,guideState=null;
 const clock=()=>mode==='demo'?'2027-02-08T09:36':new Date(Date.now()+19800000).toISOString().slice(0,16);
 const today=()=>clock().slice(0,10);
 const date=(d,opts={weekday:'long',day:'numeric',month:'long'})=>new Date(d+'T12:00Z').toLocaleDateString('en-IN',{...opts,timeZone:'UTC'});
@@ -50,7 +50,7 @@ function showDialog(title,content,submit){
  modal.innerHTML=`<div class="between"><h2 id="modalTitle">${title}</h2>${ic('close','close','Close')}</div>${submit?'<form class="stack">'+content+'<button class="primary">'+submit.label+'</button></form>':content}`;
  modal.setAttribute('aria-labelledby','modalTitle');
  if(submit)modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit.run(Object.fromEntries(new FormData(e.target)))};
- if(!modal.open)modal.showModal();modal.scrollTop=0
+ if(!modal.open){if(guideState)modal.show();else modal.showModal()};modal.scrollTop=0
 }
 const tabs={Today:'home',Timetable:'date',Attendance:'chart',Tasks:'tasks'};
 function nav(){
@@ -72,7 +72,7 @@ function week(d,action){
 }
 function landing(){
  return `<main class="landing"><div class="wrap hero"><div class="copy"><div class="eyebrow">SNU · Student planner</div><h1>Your semester,<br><em>sorted.<svg viewBox="0 0 250 17" fill="none"><path d="M3 14Q95 -5 246 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h1>
- <p>See your next class, track deadlines and know how many hours you can skip. All in one place.</p>
+ <p>Track assignments, check your timetable and know how many hours you can skip. All in one place.</p>
  <div class="actions">${btn(db.personal?'personal':'setup',db.personal?'Open my desk':'Set up my desk','primary')}${btn('demo','Try the demo','outline','play')}</div>
  <small class="inline">${icon('lock')} Private preview · Saved on this browser</small></div>
  <div class="art"><img src="desk.svg" alt="A blue spiral notebook, graph paper and a pencil under a flying paper plane"></div></div>
@@ -83,16 +83,17 @@ function fresh(name,target,sections){
  let courses=Object.fromEntries(Object.entries(base).filter(([k])=>sections.some(x=>x.startsWith(k+'.'))));
  return {name,target,courses,sections,base:!!sections.length,manual:[],tasks:[],marks:{},targets:{},widgets:['Schedule','Tasks','Attendance'],compact:false}
 }
-function startDemo(){
- if(!db.demo){
+function sampleDesk(){
   let d=fresh('Alex',80,[...new Set(draft.map(r=>r.code+'.'+r.section))]);
   draft.filter(r=>r.date+'T'+r.end<'2027-02-08T09:36').forEach((r,i)=>d.marks[r.id]=i%7===5?'Absent':'Present');
-  d.tasks=['Submit problem set 3','Finish lab record','Review design sketches'].map((title,i)=>({title,course:['MAT1004','ECE1002','SOE4802'][i],due:['2027-02-08T17:00','2027-02-09T12:00','2027-02-11T16:00'][i]}));
-  db.demo=d
- }
+  d.tasks=['Submit problem set 3','Finish lab record','Review design sketches'].map((title,i)=>({title,kind:i===2?'Task':'Assignment',course:['MAT1004','ECE1002','SOE4802'][i],due:['2027-02-08T17:00','2027-02-09T12:00','2027-02-11T16:00'][i]}));
+  return d
+}
+function startDemo(){
+ if(!db.demo)db.demo=sampleDesk()
  enter('demo')
 }
-function enter(m){mode=db.current=m;s=db[m];day=today();go('Today')}
+function enter(m){assignmentIndex=0;mode=db.current=m;s=db[m];day=today();go('Today')}
 function onboarding(){
  let a=setup;
  return `<main class="wrap setup stack"><small>Personal setup · ${a.step} of 2</small><progress value="${a.step}" max="2"></progress>
@@ -107,7 +108,7 @@ function onboarding(){
 function setupSubmit(e){
  e.preventDefault();let data=Object.fromEntries(new FormData(e.target));
  if(setup.step===1){setup={...data,step:2};render();scrollTo(0,0);return}
- db.personal=fresh(setup.name.trim(),+setup.target,Object.keys(data));enter('personal');tour(0)
+ db.personal=fresh(setup.name.trim(),+setup.target,Object.keys(data));enter('personal');tour(2)
 }
 function schedule(d,limit=false){
  let list=sessions().filter(r=>r.date===d);
@@ -116,9 +117,9 @@ function schedule(d,limit=false){
  ${list.map((r,i)=>timetableRow(r,i)).join('')||'<div class="empty"><p>No classes on '+short(d)+'.</p>'+btn('class','Add class','link','plus')+(s.base&&d<source()[0]?.date?btn('day:'+source()[0].date,'First scheduled day','link'):'')+'</div>'}</section>`
 }
 function taskCard(all=false){
- let todo=pendingTasks(),items=all?todo.concat(s.tasks.filter(t=>t.done)):todo.slice(0,4);
- return `<section class="card"><div class="between"><h2>${all?'All tasks':'Up next'}</h2>${all?'':ic('task','plus','Add task')}</div>
- ${items.map(t=>`<div class="tile"><label class="row grow"><input type="checkbox" data-task="${s.tasks.indexOf(t)}" ${t.done?'checked':''}><span><strong class="${t.done?'done':''}">${esc(t.title)}</strong><small class="${!t.done&&t.due<clock()?'warning':''}">${esc(t.course)} · ${t.due.slice(0,10)===today()?'Today':short(t.due.slice(0,10))}, ${t.due.slice(11)}</small></span></label>${ic('task:'+s.tasks.indexOf(t),'edit','Edit task')}</div>`).join('')||'<div class="empty"><p>'+(!s.tasks.length?'No tasks yet.':'All caught up.')+'</p></div>'}
+ let todo=pendingTasks().filter(t=>all||kindOf(t)==='Task'),items=all?todo.concat(s.tasks.filter(t=>t.done)):todo.slice(0,4);
+ return `<section class="card"><div class="between"><h2>${all?'Tasks and assignments':'Other tasks'}</h2>${all?'':ic('task','plus','Add task')}</div>
+ ${items.map(t=>`<div class="tile"><label class="row grow"><input type="checkbox" data-task="${s.tasks.indexOf(t)}" ${t.done?'checked':''}><span><strong class="${t.done?'done':''}">${esc(t.title)}</strong><small class="${!t.done&&t.due<clock()?'warning':''}">${all?kindOf(t)+' · ':''}${esc(t.course)} · ${t.due.slice(0,10)===today()?'Today':short(t.due.slice(0,10))}, ${t.due.slice(11)}</small></span></label>${ic('task:'+s.tasks.indexOf(t),'edit','Edit task')}</div>`).join('')||'<div class="empty"><p>'+(all?'No tasks yet.':'No other tasks due.')+'</p></div>'}
  ${!all&&s.tasks.length?btn('Tasks','View all tasks','link'):''}</section>`
 }
 function att(code,full){
@@ -131,17 +132,34 @@ function att(code,full){
  <div>Must attend<strong>${f.pending?'—':hrs(f.need)}</strong></div><div>Can skip<strong class="good">${f.pending?'—':hrs(f.skip)}</strong></div></div>
  ${missing?'<div class="notice">Forecast paused. '+f.pending+' past classes need a mark. '+btn('day:'+missing.date,'Review '+short(missing.date),'link')+'</div>':f.shortfall?'<p class="warning">Even with perfect attendance from now, you’d fall short by '+hrs(f.shortfall)+'.</p>':''}</section>`
 }
+function kindOf(t){
+ // A v0.1 personal task never becomes an assignment without an explicit choice.
+ if(t.kind)return t.kind;
+ if(mode==='demo'&&['Submit problem set 3','Finish lab record'].includes(t.title))return 'Assignment';
+ return 'Task'
+}
+function assignmentBanner(){
+ const list=pendingTasks().filter(t=>kindOf(t)==='Assignment');
+ if(!list.length)return '<div><div class="eyebrow">Assignments</div><h2>No open assignments</h2>Add a deadline to track it here.</div>'+btn('assignment','Add assignment','','plus');
+ assignmentIndex=Math.min(assignmentIndex,list.length-1);
+ const t=list[assignmentIndex],idx=s.tasks.indexOf(t),d=t.due.slice(0,10);
+ const when=(t.due<clock()?'Overdue · ':'Due ')+(d===today()?'today':d===shift(today(),1)?'tomorrow':short(d))+' at '+t.due.slice(11)+' IST';
+ return `<div class="grow"><div class="eyebrow">Assignments · ${assignmentIndex+1} of ${list.length}</div>
+ <h2>${esc(t.title)}</h2>${esc(t.course)} · ${when}</div>
+ <div class="actions">${list.length>1?ic('cycle:-1','left','Previous assignment')+ic('cycle:1','right','Next assignment'):''}
+ ${ic('task:'+idx,'edit','Edit assignment')}${btn('complete:'+idx,'Mark done','','check')}</div>`
+}
 function dashboard(){
- let now=clock(),d=today(),rows=sessions(),r=rows.find(x=>x.date+'T'+x.end>now&&s.marks[x.id]!=='Cancelled');
+ let d=today();
  let cards={Schedule:()=>schedule(d,true),Tasks:()=>taskCard(),Attendance:()=>'<section class="card"><div class="between"><h2>Attendance</h2>'+btn('Attendance','Details','link')+'</div>'+(Object.keys(s.courses).map(k=>att(k,false)).join('')||'<p class="empty">Add a class to start tracking.</p>')+'</section>'};
- let banner=r?`<div><div class="eyebrow">${r.date+'T'+r.start<=now?'In progress':'Next class'}</div><h2>${esc(s.courses[r.code])}</h2>${r.date===d?'Today':short(r.date)} · ${r.start}–${r.end} · ${esc(r.section)} · ${esc(r.room||r.type)}</div>${btn('day:'+r.date,'View day')}`:'<div><h2>No upcoming classes</h2>Add your first class or plan a study task.</div>'+btn('class','Add class','','plus');
+ let banner=assignmentBanner();
  return '<div class="next card between">'+banner+'</div><div class="'+(s.compact?'stack':'cols')+'"><div class="stack">'+s.widgets.filter((_,i)=>s.compact||i%2===0).map(k=>cards[k]()).join('')+'</div><div class="stack">'+s.widgets.filter((_,i)=>!s.compact&&i%2===1).map(k=>cards[k]()).join('')+'</div></div>'
 }
 function desk(){
  let content=page==='Today'?dashboard():page==='Timetable'?schedule(day):page==='Tasks'?taskCard(true):`<div class="stack"><p>Forecasts combine course hours across all batches you confirmed. Each practical counts as one hour. Other sessions use their scheduled length. Skip budgets count whole classes only. Mark past classes to update the forecast.</p><div class="two">${Object.keys(s.courses).map(k=>att(k,true)).join('')||btn('class','Add a class','outline','plus')}</div></div>`;
  return `<main class="wrap desk"><div class="between"><span class="pill">${mode==='demo'?'Demo · Sample records':'Local desk'}</span><small>${short(today())} · ${clock().slice(-5)} IST</small></div>
  <div class="heading between"><div><h1>${page==='Today'?'Hello, '+esc(s.name):page}</h1><p>${page==='Today'?date(today())+' · '+pendingTasks().length+' open tasks':page==='Timetable'?'Select a class to review its attendance.':page==='Tasks'?'All deadlines use India Standard Time.':'Personal targets by course'}</p></div>
- <div class="actions">${mode==='demo'?btn(db.personal?'personal':'setup',db.personal?'My desk':'Set up my desk','outline'):''}${page==='Timetable'?btn('day:'+today(),'Today','outline')+btn('class','Add class','primary','plus'):page==='Attendance'?btn('settings','Default target','outline'):btn('task','Add task','primary','plus')}</div></div>${content}</main>`
+ <div class="actions">${mode==='demo'?btn(db.personal?'personal':'setup',db.personal?'My desk':'Set up my desk','outline'):''}${page==='Timetable'?btn('day:'+today(),'Today','outline')+btn('class','Add class','primary','plus'):page==='Attendance'?btn('settings','Default target','outline'):page==='Today'?btn('assignment','Add assignment','primary','plus'):btn('task','Add task','primary','plus')}</div></div>${content}</main>`
 }
 function settings(){
  showDialog('Customise your desk',input('name','First name',s.name,'text','required maxlength="30" pattern=".*[^ ].*"')+input('target','Default attendance target (%)',s.target,'number','required min="1" max="100"')+
@@ -156,10 +174,10 @@ function theme(){
  const root=document.documentElement;root.classList.toggle('dark',!!db.dark);
  root.style.setProperty('--accent',db.dark?['#88a7ff','#beabff','#61dbbc','#ffac9d'][Object.values(colors).indexOf(db.accent)]:db.accent)
 }
-function task(i){
+function task(i,kind='Task'){
  let t=s.tasks[i]||{};
- showDialog(t.title?'Edit task':'New task',input('title','What needs doing?',t.title,'text','required maxlength="90" pattern=".*[^ ].*"')+pick('course','Course',['General',...Object.keys(s.courses)],t.course)+input('due','Due in IST',t.due||today()+'T18:00','datetime-local','required min="2000-01-01T00:00" max="2100-12-31T23:59"')+(t.title?btn('remove:'+i,'Delete task','outline'):''),{label:'Save task',run:d=>{
- let item={...t,...d,title:d.title.trim()};if(t.title)s.tasks[i]=item;else s.tasks.push(item);finish()
+ showDialog(t.title?'Edit '+kindOf(t).toLowerCase():'New '+kind.toLowerCase(),pick('kind','Type',['Assignment','Task'],t.title?kindOf(t):kind)+input('title','What needs doing?',t.title,'text','required maxlength="90" pattern=".*[^ ].*"')+pick('course','Course',['General',...Object.keys(s.courses)],t.course)+input('due','Due in IST',t.due||today()+'T18:00','datetime-local','required min="2000-01-01T00:00" max="2100-12-31T23:59"')+(t.title?btn('remove:'+i,'Delete task','outline'):''),{label:'Save task',run:d=>{
+ assignmentIndex=0;let item={...t,...d,title:d.title.trim()};if(t.title)s.tasks[i]=item;else s.tasks.push(item);finish()
  }})
 }
 function addClass(){
@@ -184,16 +202,12 @@ function mark(i){
  showDialog(esc(s.courses[r.code]),'<div class="stack"><p>'+date(r.date)+' · '+r.start+'–'+r.end+' IST<br>'+esc(r.section)+' · '+esc(r.room||r.type)+' · '+hrs(duration(r))+' attendance credit</p>'+
  (past?pick('status','Attendance',['Unmarked','Present','Absent','Cancelled'],s.marks[r.id]):pick('status','Class status',['Scheduled','Cancelled'],s.marks[r.id])+'<small>Mark attendance after class ends.</small>')+(s.manual.includes(r)?btn('drop:'+s.manual.indexOf(r),'Remove class','outline'):'')+'</div>',{label:'Save',run:d=>{if(['Unmarked','Scheduled'].includes(d.status))delete s.marks[r.id];else s.marks[r.id]=d.status;finish()}})
 }
-function tour(i){
- const steps=[['Your day at a glance','Today shows your next class and tasks in IST. Use the sliders in the header to change your target, widget order or colour.'],['Check your timetable','Pick a day and add a class once or weekly. After class, choose Mark to record attendance. Cancelled classes are excluded.'],['Plan your week','Attendance shows hours to attend and skip based on your target and the full schedule. Use Tasks to set deadlines and tick off completed work.']];
- showDialog(steps[i][0],'<div class="stack"><progress value="'+(i+1)+'" max="3"></progress><p>'+steps[i][1]+'</p><div class="between">'+btn('close','Skip tour')+btn(i===2?'close':'tour:'+(i+1),i===2?'Done':'Next','primary')+'</div></div>')
-}
 function help(){
  showDialog('How Semstr works',`<div class="stack"><p>Start with your own timetable or try an example day with sample attendance and tasks.</p>
  <details open><summary>Where does my data go?</summary><p>Only this browser stores your entries. Clearing site data removes them. Use a private device. SNU Google sign-in, cloud sync and university connections are still pending.</p></details>
  <details><summary>How do I review my batches?</summary><p>Choose the ECE draft in setup and keep only matching sections. Other branches can start empty and add weekly classes. Check the full schedule before using forecasts.</p></details>
  <details><summary>How do the hours work?</summary><p>Semstr adds attendance time across all course sections. Practicals count as one hour. Past classes need a mark. Skip hours are the remaining time after reserving enough to hit your target. Allow for whole classes when deciding. Check official records in SAMS.</p></details>
- ${btn('tour:0','Play quick tour','primary')}${page==='Welcome'?btn('demo','Open sample desk','outline'):''}</div>`)
+ ${btn('tour:0','Take the full tour','primary')}<div class="actions">${chapters.map(([name,step])=>btn('tour:'+step,name,'outline')).join('')}</div><small>Uses sample data. Back and Next move between steps. Escape returns to your screen.</small>${page==='Welcome'?btn('demo','Open sample desk','outline'):''}</div>`)
 }
 function render(){
  theme();app.innerHTML=nav()+(persistent?'':'<p role="alert" class="notice">Browser storage unavailable. Changes may be lost on reload.</p>')+(page==='Welcome'?landing():page==='Setup'?onboarding():desk())+
@@ -207,6 +221,7 @@ document.addEventListener('change',e=>{let i=e.target.dataset.task;if(i!==undefi
 document.addEventListener('click',e=>{
  let el=e.target.closest('[data-action]');if(!el)return;
  let [a,v]=el.dataset.action.split(':');
+ if(guideState&&!el.closest('#coach'))return;
  if(a in tabs){if(a==='Timetable')day=today();go(a);return}
  switch(a){
  case 'welcome':db.current='';go('Welcome');break;
@@ -219,7 +234,11 @@ document.addEventListener('click',e=>{
  case 'setup':if(db.personal){enter('personal');break}setup={step:1,name:'',target:80};go('Setup');break;
  case 'back':setup.step=1;render();break;
  case 'tour':tour(+v);break;
+ case 'endtour':endTour();break;
  case 'task':task(v);break;
+ case 'assignment':task(undefined,'Assignment');break;
+ case 'cycle':{let n=pendingTasks().filter(t=>kindOf(t)==='Assignment').length;assignmentIndex=(assignmentIndex+Number(v)+n)%n;render();break}
+ case 'complete':s.tasks[+v].done=true;assignmentIndex=0;finish();break;
  case 'remove':showDialog('Delete task?',btn('delete:'+v,'Confirm deletion','primary'));break;
  case 'delete':s.tasks.splice(+v,1);finish();break;
  case 'settings':settings();break;
@@ -233,5 +252,6 @@ document.addEventListener('click',e=>{
  }
 });
 if(s)day=today();render();
-setInterval(()=>{if(page in tabs&&!modal.open&&mode==='personal'&&!document.hidden&&!document.activeElement.matches('input,select,button'))render()},60000);
+setInterval(()=>{if(!guideState&&page in tabs&&!modal.open&&mode==='personal'&&!document.hidden&&!document.activeElement.matches('input,select,button'))render()},60000);
+
 
