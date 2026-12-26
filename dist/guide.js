@@ -1,7 +1,7 @@
 'use strict';
 // The tour renders the same views with a separate in-memory example.
 // The original DOM is detached and restored, preserving any partially filled form.
-const chapters=[['Setup',0],['Today',2],['Assignments & tasks',5],['Timetable',9],['Attendance',15],['Personalisation',18]];
+const chapters=[['Setup',0],['Today',2],['Assignments & tasks',5],['Timetable',9],['Attendance',15],['Personalisation',18],['Grades & imports',21]];
 const steps=[
  ['Setup','#setup','Choose a starting point','Set your name and attendance target. Start empty or choose the draft ECE timetable. This walkthrough uses examples and won’t change your desk.'],
  ['Setup','#setup div:has(>strong):nth-of-type(2)','Confirm your batches','Review lectures, tutorials and practicals separately. Deselect sections that don’t match before confirming. Add missing batches in Timetable.'],
@@ -9,7 +9,7 @@ const steps=[
  ['Today','.next .actions','Edit or finish an assignment','Use the pencil to change a deadline. Mark done removes the assignment from this banner. You can reopen it in Tasks.'],
  ['Today','.cols .card','Your day in one place','Review today’s rooms, times and batches. Select the status beside a class to update it. Other tasks and course attendance have separate widgets.'],
  ['Tasks','.heading [data-action="task"]','Create work','Choose Add task here, or Add assignment on Today. You can change the type before saving.'],
- ['Tasks','#dialog form','Set an assignment deadline','Choose Assignment to show it in the banner or Task for a general reminder. Enter a title, course and due time in IST.','newTask'],
+ ['Tasks','#dialog form','Set an assignment deadline','Choose Assignment to show it in the banner or Task for a general reminder. Enter a title, course and due time in IST. Add priority, minutes and checklist steps as needed.','newTask'],
  ['Tasks','.tile','Track progress','The list puts unfinished work first. Tick a box to finish an item. Untick it to restore it, or select the pencil to edit it.'],
  ['Tasks','#dialog [data-action^="remove:"]','Remove an item','Open an existing task to edit its details or delete it. Deletion asks for confirmation.','editTask'],
  ['Timetable','.week','Find a day','Choose a weekday here. Use the date field to jump further, the chevrons to move by week, or Today to return.'],
@@ -24,6 +24,13 @@ const steps=[
  ['Today','nav [data-action="settings"]','Personalise your desk','Open the sliders to change your name, default target, colour and layout.'],
  ['Today','#dialog [name="accent"]','Pick an accent','Choose a colour and save your preferences. Use the sun or moon in the header whenever you want to switch themes.','settings'],
  ['Today','#dialog [name="first"]','Arrange your widgets','Choose the first widget, hide others with the checkboxes or switch to one column. The first widget always stays visible.','settings'],
+ ['Grades','.grade-grid .card','Track your grades','Enter credits and a recorded letter grade. What-if grades affect only projections. Use Assessments for weights, best-of-N quizzes and bonus marks.'],
+ ['Grades','.grade-grid [data-action^="scores:"]','Assessments','Record scores out of 100 and add a weight for each one. Use your course goal to see what you still need to earn.'],
+ ['Grades','.heading [data-action="prior"]','Bring in previous results','Enter prior graded credits and your previous CGPA to combine them with recorded semester grades.'],
+ ['Attendance','.heading [data-action="simulate"]','Plan absences','Pick a day or a date range. Select classes to see the impact on your personal targets without changing marks.'],
+ ['Attendance','.heading [data-action="upload:sams"]','Reconcile official marks','Paste a date-wise report from SAMS. Review matching sections and select only verified changes before saving.'],
+ ['Tasks','.heading [data-action="upload:deadline"]','Import deadlines','Paste an announcement or choose a calendar or email file. Check the course, section and time for each suggested deadline.'],
+ ['Today','[data-action="transfer"]','Data and connections','Import timetable rows, export a calendar or save and restore a JSON backup. Always use a private device for personal records.'],
  ['Today','nav [data-action="help"]','Replay any section','The question mark opens Help. Choose a topic or replay the whole tour. Finish to return to your original screen.']
 ];
 let stepIndex=0,highlight;

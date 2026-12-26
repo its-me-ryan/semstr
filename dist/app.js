@@ -12,8 +12,8 @@ const base={CED1001:'Forces in Action',MAT1004:'Engineering Mathematics II',CED1
 const palette=['#326aff','#9254d3','#12a087','#e48438','#008ab4','#d55583'];
 const key='semstr.local.v1';
 let db={dark:false,accent:'#2455f5'},persistent=true;
-try{db=JSON.parse(localStorage.getItem(key))||db}catch{persistent=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{persistent=false}}
+if(!onlineBuild)try{db=JSON.parse(localStorage.getItem(key))||db}catch{persistent=false}
+function save(){if(onlineBuild){saveCloud();return}try{localStorage.setItem(key,JSON.stringify(db))}catch{persistent=false}}
 let timer;
 function notify(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',3000)}
 let mode=db.current||'', s=db[mode],page=s?'Today':'Welcome',day,setup,focusDay='2027-01-11',assignmentIndex=0,guideState=null;
@@ -47,12 +47,13 @@ const source=()=>s.base?draft.filter(r=>s.sections.includes(r.code+'.'+r.section
 const sessions=()=>source().concat(s.manual).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 const pendingTasks=()=>s.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due));
 function showDialog(title,content,submit){
+ modal.classList.remove('wide');
  modal.innerHTML=`<div class="between"><h2 id="modalTitle">${title}</h2>${ic('close','close','Close')}</div>${submit?'<form class="stack">'+content+'<button class="primary">'+submit.label+'</button></form>':content}`;
  modal.setAttribute('aria-labelledby','modalTitle');
  if(submit)modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit.run(Object.fromEntries(new FormData(e.target)))};
  if(!modal.open){if(guideState)modal.show();else modal.showModal()};modal.scrollTop=0
 }
-const tabs={Today:'home',Timetable:'date',Attendance:'chart',Tasks:'tasks'};
+const tabs={Today:'home',Timetable:'date',Attendance:'chart',Tasks:'tasks',Grades:'chart'};
 function nav(){
  let desk=page in tabs;
  return `<nav><div class="wrap between">${btn('welcome','<img src="mark.svg" alt="">semstr','brand','','Semstr home')}
@@ -74,8 +75,8 @@ function landing(){
  return `<main class="landing"><div class="wrap hero"><div class="copy"><div class="eyebrow">SNU · Student planner</div><h1>Your semester,<br><em>sorted.<svg viewBox="0 0 250 17" fill="none"><path d="M3 14Q95 -5 246 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h1>
  <p>Track assignments, check your timetable and know how many hours you can skip. All in one place.</p>
  <div class="actions">${btn(db.personal?'personal':'setup',db.personal?'Open my desk':'Set up my desk','primary')}${btn('demo','Try the demo','outline','play')}</div>
- <small class="inline">${icon('lock')} Private preview · Saved on this browser</small></div>
- <div class="art"><img src="desk.svg" alt="A blue spiral notebook, graph paper and a pencil under a flying paper plane"></div></div>
+ <small class="inline">${icon('lock')} ${onlineBuild?'SNU account · Private desk':'Private preview · Saved on this browser'}</small></div>
+ <div class="art"><img src="desk.svg" alt="Three floating glass layers with the Semstr emblem"></div></div>
  <section class="showcase"><div class="wrap cols"><div><div class="eyebrow">Inside Semstr</div><h2>Know where to be.</h2><p>Pick a day to explore a sample week from the Spring 2027 ECE timetable. Each class shows the room and batch.</p></div>
  <div class="card"><div class="between"><h3>January 2027</h3><small>Sample · IST</small></div>${week(focusDay,'focus')}${draft.filter(r=>r.date===focusDay).map((r,i)=>timetableRow(r,i,true)).join('')||'<p class="empty">No classes scheduled.</p>'}</div></div></section></main>`
 }
@@ -97,7 +98,7 @@ function enter(m){assignmentIndex=0;mode=db.current=m;s=db[m];day=today();go('To
 function onboarding(){
  let a=setup;
  return `<main class="wrap setup stack"><small>Personal setup · ${a.step} of 2</small><progress value="${a.step}" max="2"></progress>
- <form id="setup" class="card stack">${a.step===1?`<h1>Make it yours.</h1><p>Your desk stays in this browser. SNU sign-in and automatic imports aren’t connected yet.</p>
+ <form id="setup" class="card stack">${a.step===1?`<h1>Make it yours.</h1><p>${onlineBuild?'Your personal desk syncs to your SNU account. Confirm your courses before you begin.':'Your desk stays in this browser. SNU sign-in is unavailable in this preview.'}</p>
  ${input('name','First name',a.name,'text','required maxlength="30" autocomplete="given-name" pattern=".*[^ ].*"')}${input('target','Personal attendance target (%)',a.target,'number','min="1" max="100" required')}
  ${pick('seed','Starting timetable',['Start empty','Spring 2027 · ECE draft'],a.seed)}
  <small>You can set different targets for each course later.</small>`:`<h1>Review your desk</h1>
@@ -119,7 +120,7 @@ function schedule(d,limit=false){
 function taskCard(all=false){
  let todo=pendingTasks().filter(t=>all||kindOf(t)==='Task'),items=all?todo.concat(s.tasks.filter(t=>t.done)):todo.slice(0,4);
  return `<section class="card"><div class="between"><h2>${all?'Tasks and assignments':'Other tasks'}</h2>${all?'':ic('task','plus','Add task')}</div>
- ${items.map(t=>`<div class="tile"><label class="row grow"><input type="checkbox" data-task="${s.tasks.indexOf(t)}" ${t.done?'checked':''}><span><strong class="${t.done?'done':''}">${esc(t.title)}</strong><small class="${!t.done&&t.due<clock()?'warning':''}">${all?kindOf(t)+' · ':''}${esc(t.course)} · ${t.due.slice(0,10)===today()?'Today':short(t.due.slice(0,10))}, ${t.due.slice(11)}</small></span></label>${ic('task:'+s.tasks.indexOf(t),'edit','Edit task')}</div>`).join('')||'<div class="empty"><p>'+(all?'No tasks yet.':'No other tasks due.')+'</p></div>'}
+ ${items.map(t=>`<div class="tile"><label class="row grow"><input type="checkbox" data-task="${s.tasks.indexOf(t)}" ${t.done?'checked':''}><span><strong class="${t.done?'done':''}">${esc(t.title)}</strong><small class="${!t.done&&t.due<clock()?'warning':''}">${all?kindOf(t)+' · ':''}${esc(t.course)} · ${t.due.slice(0,10)===today()?'Today':short(t.due.slice(0,10))}, ${t.due.slice(11)}${t.priority==='High'?' · High priority':''}${t.minutes?' · '+esc(t.minutes)+' min':''}</small></span></label>${t.steps?btn('steps:'+s.tasks.indexOf(t),'Steps','link'):''}${ic('task:'+s.tasks.indexOf(t),'edit','Edit task')}</div>`).join('')||'<div class="empty"><p>'+(all?'No tasks yet.':'No other tasks due.')+'</p></div>'}
  ${!all&&s.tasks.length?btn('Tasks','View all tasks','link'):''}</section>`
 }
 function att(code,full){
@@ -156,28 +157,28 @@ function dashboard(){
  return '<div class="next card between">'+banner+'</div><div class="'+(s.compact?'stack':'cols')+'"><div class="stack">'+s.widgets.filter((_,i)=>s.compact||i%2===0).map(k=>cards[k]()).join('')+'</div><div class="stack">'+s.widgets.filter((_,i)=>!s.compact&&i%2===1).map(k=>cards[k]()).join('')+'</div></div>'
 }
 function desk(){
- let content=page==='Today'?dashboard():page==='Timetable'?schedule(day):page==='Tasks'?taskCard(true):`<div class="stack"><p>Forecasts combine course hours across all batches you confirmed. Each practical counts as one hour. Other sessions use their scheduled length. Skip budgets count whole classes only. Mark past classes to update the forecast.</p><div class="two">${Object.keys(s.courses).map(k=>att(k,true)).join('')||btn('class','Add a class','outline','plus')}</div></div>`;
- return `<main class="wrap desk"><div class="between"><span class="pill">${mode==='demo'?'Demo · Sample records':'Local desk'}</span><small>${short(today())} · ${clock().slice(-5)} IST</small></div>
- <div class="heading between"><div><h1>${page==='Today'?'Hello, '+esc(s.name):page}</h1><p>${page==='Today'?date(today())+' · '+pendingTasks().length+' open tasks':page==='Timetable'?'Select a class to review its attendance.':page==='Tasks'?'All deadlines use India Standard Time.':'Personal targets by course'}</p></div>
- <div class="actions">${mode==='demo'?btn(db.personal?'personal':'setup',db.personal?'My desk':'Set up my desk','outline'):''}${page==='Timetable'?btn('day:'+today(),'Today','outline')+btn('class','Add class','primary','plus'):page==='Attendance'?btn('settings','Default target','outline'):page==='Today'?btn('assignment','Add assignment','primary','plus'):btn('task','Add task','primary','plus')}</div></div>${content}</main>`
+ let content=page==='Grades'?grades():page==='Today'?dashboard():page==='Timetable'?schedule(day):page==='Tasks'?taskCard(true):`<div class="stack"><p>Forecasts combine course hours across all batches you confirmed. Each practical counts as one hour. Other sessions use their scheduled length. Skip budgets count whole classes only. Mark past classes to update the forecast.</p><div class="two">${Object.keys(s.courses).map(k=>att(k,true)).join('')||btn('class','Add a class','outline','plus')}</div></div>`;
+ return `<main class="wrap desk"><div class="between"><div class="cache"><span class="pill" id="syncLabel">${mode==='demo'?'Demo · Sample records':onlineBuild?esc(cloudLabel()):'Local desk'}</span>${btn('transfer','Data & connections','outline')}</div><small>${short(today())} · ${clock().slice(-5)} IST</small></div>
+ <div class="heading between"><div><h1>${page==='Today'?'Hello, '+esc(s.name):page}</h1><p>${page==='Today'?date(today())+' · '+pendingTasks().length+' open tasks':page==='Timetable'?'Select a class to review its attendance.':page==='Grades'?'Recorded results and what-if estimates':page==='Tasks'?pendingTasks().reduce((sum,t)=>sum+(Number(t.minutes)||0),0)+' min planned · Deadlines in IST':'Personal targets by course'}</p></div>
+ <div class="actions">${mode==='demo'?btn(db.personal?'personal':'setup',db.personal?'My desk':'Set up my desk','outline'):''}${page==='Timetable'?btn('day:'+today(),'Today','outline')+btn('class','Add class','primary','plus'):page==='Attendance'?btn('upload:sams','Import SAMS','outline')+btn('simulate','Plan time off','primary'):page==='Grades'?btn('prior','Prior results','primary'):page==='Today'?btn('assignment','Add assignment','primary','plus'):btn('upload:deadline','Import deadlines','outline')+btn('task','Add task','primary','plus')}</div></div>${content}</main>`
 }
 function settings(){
  showDialog('Customise your desk',input('name','First name',s.name,'text','required maxlength="30" pattern=".*[^ ].*"')+input('target','Default attendance target (%)',s.target,'number','required min="1" max="100"')+
  pick('accent','Accent colour',['Electric blue','Violet','Teal','Coral'],Object.keys(colors).find(k=>colors[k]===db.accent))+
  pick('first','First widget',['Schedule','Tasks','Attendance'],s.widgets[0])+
- '<div class="actions">'+['Schedule','Tasks','Attendance'].map(k=>check(k,k,s.widgets.includes(k))).join('')+'</div>'+check('compact','Single column layout',s.compact)+'<small>The first widget stays visible. This browser stores your desk, including marks and tasks. Use a personal device.</small>',{label:'Save preferences',run:d=>{
+ '<div class="actions">'+['Schedule','Tasks','Attendance'].map(k=>check(k,k,s.widgets.includes(k))).join('')+'</div>'+check('compact','Single column layout',s.compact)+`<small>The first widget stays visible. ${onlineBuild?'Your personal desk is stored in your SNU account.':'This browser stores your desk, including marks and tasks.'} Use a personal device.</small>`,{label:'Save preferences',run:d=>{
  s.name=d.name.trim();s.target=+d.target;db.accent=colors[d.accent];s.compact=!!d.compact;s.widgets=[d.first,...['Schedule','Tasks','Attendance'].filter(x=>d[x]&&d.first!==x)];finish()
  }})
 }
 const colors={'Electric blue':'#2455f5',Violet:'#7445d9',Teal:'#057b71',Coral:'#c44137'};
 function theme(){
- const root=document.documentElement;root.classList.toggle('dark',!!db.dark);
+ const root=document.documentElement;root.classList.toggle('dark',!!db.dark);root.style.setProperty('--a',db.accent);root.style.setProperty('--hue',[0,38,-65,145][Object.values(colors).indexOf(db.accent)]+'deg');
  root.style.setProperty('--accent',db.dark?['#88a7ff','#beabff','#61dbbc','#ffac9d'][Object.values(colors).indexOf(db.accent)]:db.accent)
 }
 function task(i,kind='Task'){
  let t=s.tasks[i]||{};
- showDialog(t.title?'Edit '+kindOf(t).toLowerCase():'New '+kind.toLowerCase(),pick('kind','Type',['Assignment','Task'],t.title?kindOf(t):kind)+input('title','What needs doing?',t.title,'text','required maxlength="90" pattern=".*[^ ].*"')+pick('course','Course',['General',...Object.keys(s.courses)],t.course)+input('due','Due in IST',t.due||today()+'T18:00','datetime-local','required min="2000-01-01T00:00" max="2100-12-31T23:59"')+(t.title?btn('remove:'+i,'Delete task','outline'):''),{label:'Save task',run:d=>{
- assignmentIndex=0;let item={...t,...d,title:d.title.trim()};if(t.title)s.tasks[i]=item;else s.tasks.push(item);finish()
+ showDialog(t.title?'Edit '+kindOf(t).toLowerCase():'New '+kind.toLowerCase(),pick('kind','Type',['Assignment','Task'],t.title?kindOf(t):kind)+input('title','What needs doing?',t.title,'text','required maxlength="90" pattern=".*[^ ].*"')+pick('course','Course',['General',...Object.keys(s.courses)],t.course)+input('due','Due in IST',t.due||today()+'T18:00','datetime-local','required min="2000-01-01T00:00" max="2100-12-31T23:59"')+'<div class="fields">'+pick('priority','Priority',['Normal','High','Low'],t.priority)+input('minutes','Planned minutes',t.minutes||'','number','min="0" max="9999"')+'</div><label>Steps, one per line<textarea name="steps" rows="3" maxlength="1200">'+esc(t.steps||'')+'</textarea></label>'+(t.title?btn('remove:'+i,'Delete task','outline'):''),{label:'Save task',run:d=>{
+ assignmentIndex=0;let item={...t,...d,title:d.title.trim(),checked:t.steps===d.steps?t.checked||[]:[]};if(t.title)s.tasks[i]=item;else s.tasks.push(item);finish()
  }})
 }
 function addClass(){
@@ -204,18 +205,18 @@ function mark(i){
 }
 function help(){
  showDialog('How Semstr works',`<div class="stack"><p>Start with your own timetable or try an example day with sample attendance and tasks.</p>
- <details open><summary>Where does my data go?</summary><p>Only this browser stores your entries. Clearing site data removes them. Use a private device. SNU Google sign-in, cloud sync and university connections are still pending.</p></details>
+ <details open><summary>Where does my data go?</summary><p>${onlineBuild?'Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.':'This browser stores your entries. Clearing site data removes them. Save a backup under Data & connections. This preview does not connect to SNU.'}</p></details>
  <details><summary>How do I review my batches?</summary><p>Choose the ECE draft in setup and keep only matching sections. Other branches can start empty and add weekly classes. Check the full schedule before using forecasts.</p></details>
  <details><summary>How do the hours work?</summary><p>Semstr adds attendance time across all course sections. Practicals count as one hour. Past classes need a mark. Skip hours are the remaining time after reserving enough to hit your target. Allow for whole classes when deciding. Check official records in SAMS.</p></details>
  ${btn('tour:0','Take the full tour','primary')}<div class="actions">${chapters.map(([name,step])=>btn('tour:'+step,name,'outline')).join('')}</div><small>Uses sample data. Back and Next move between steps. Escape returns to your screen.</small>${page==='Welcome'?btn('demo','Open sample desk','outline'):''}</div>`)
 }
 function render(){
  theme();app.innerHTML=nav()+(persistent?'':'<p role="alert" class="notice">Browser storage unavailable. Changes may be lost on reload.</p>')+(page==='Welcome'?landing():page==='Setup'?onboarding():desk())+
- '<footer class="wrap summary between"><span>Semstr · SNU Delhi NCR</span>'+btn('help','Help centre','link','help')+'</footer>';
+ '<footer class="wrap summary between"><span>Semstr 0.3 · SNU Delhi NCR</span>'+btn('help','Help centre','link','help')+'</footer>';
  if($('setup'))$('setup').onsubmit=setupSubmit;
  if($('jump'))$('jump').onchange=e=>{if(e.target.value){day=e.target.value;render()}}
 }
-function finish(){modal.close();save();render();notify(persistent?'Saved on this browser':'Storage unavailable')}
+function finish(){modal.close();save();render();notify(onlineBuild?(mode==='personal'?cloudLabel():'Demo updated'):persistent?'Saved on this browser':'Storage unavailable')}
 function go(t){modal.close();page=t;if(t==='Timetable'&&!day)day=today();save();render();scrollTo(0,0)}
 document.addEventListener('change',e=>{let i=e.target.dataset.task;if(i!==undefined){s.tasks[i].done=e.target.checked;save();render()}});
 document.addEventListener('click',e=>{
@@ -224,6 +225,21 @@ document.addEventListener('click',e=>{
  if(guideState&&!el.closest('#coach'))return;
  if(a in tabs){if(a==='Timetable')day=today();go(a);return}
  switch(a){
+ case 'reconnect':startCloud();break;
+ case 'transfer':transfer();break;
+ case 'upload':chooseImport(v);break;
+ case 'backup':backup();break;
+ case 'restore':restore();break;
+ case 'calendar':exportCalendar();break;
+ case 'simulate':simulate();break;
+ case 'grade':gradeForm(+v);break;
+ case 'scores':scoreForm(+v);break;
+ case 'removeScore':el.closest('.scoreline').remove();break;
+ case 'prior':priorForm();break;
+ case 'steps':{const task=s.tasks[+v],steps=task.steps.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ showDialog(esc(task.title),steps.map((step,i)=>check('part'+i,esc(step),task.checked?.includes(i))).join(''),{label:'Save progress',run:d=>{task.checked=steps.map((x,i)=>i).filter(i=>d['part'+i]);finish()}});break}
+ case 'gcal':case 'gexport':case 'folders':linkServices(a).catch(()=>showDialog('Service unavailable','<p>Check your SNU account permissions.</p>'));break;
+ case 'mail':case 'sync':(a==='mail'?scanMail():checkCloud()).catch(()=>showDialog('Connection unavailable','<p>Check your SNU sign-in, permissions and internet access. No entries were imported.</p>'));break;
  case 'welcome':db.current='';go('Welcome');break;
  case 'close':modal.close();break;
  case 'theme':db.dark=!db.dark;save();theme();document.querySelector('nav').outerHTML=nav();break;
@@ -251,7 +267,8 @@ document.addEventListener('click',e=>{
  case 'target':{let k=Object.keys(s.courses)[+v];showDialog(esc(k)+' target',input('t','Course target (%)',s.targets[k]||'','number','min="1" max="100" placeholder="'+s.target+'"')+'<small>Leave blank to follow your default of '+s.target+'%.</small>',{label:'Save target',run:d=>{if(d.t)s.targets[k]=+d.t;else delete s.targets[k];finish()}});break}
  }
 });
-if(s)day=today();render();
+if(s)day=today();if(onlineBuild)startCloud();else render();
 setInterval(()=>{if(!guideState&&page in tabs&&!modal.open&&mode==='personal'&&!document.hidden&&!document.activeElement.matches('input,select,button'))render()},60000);
+
 
 
