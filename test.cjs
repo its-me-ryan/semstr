@@ -22,3 +22,14 @@ for(let code of new Set(draft.map(r=>r.code)))for(let t=1;t<=100;t++){
  assert.equal(f.need+f.skip,rs.length*60);assert.equal(f.need,60*Math.ceil(rs.length*t/100));
 }
 console.log("All timetable checks passed, including 600 course/target combinations, mixed durations, cancellation and unmarked time.");
+const classify=Function("mode",js.slice(js.indexOf('function kindOf'),js.indexOf('function assignmentBanner'))+';return kindOf');
+assert.equal(classify('personal')({title:'Finish lab record'}),'Task');
+assert.equal(classify('demo')({title:'Finish lab record'}),'Assignment');
+assert.equal(classify('demo')({title:'Finish lab record',kind:'Task'}),'Task');
+const banner=Function('s','mode','clock','today','shift','short','btn','ic','esc','pendingTasks','assignmentIndex',js.slice(js.indexOf('function kindOf'),js.indexOf('function dashboard'))+';return assignmentBanner()');
+const tasks=[{title:'Notes',kind:'Task',due:'2027-01-01T12:00'}, {title:'Submit lab',kind:'Assignment',due:'2027-01-02T12:00'}];
+const sample=()=>banner({tasks},'personal',()=>'',()=>'',()=>'',x=>x,()=>'',()=>'',x=>x,()=>tasks.filter(t=>!t.done),0);
+assert(sample().includes('Submit lab')&&!sample().includes('Notes'));
+tasks[1].done=true;
+assert(sample().includes('No open assignments'));
+console.log("Assignment type and completion checks passed.");
