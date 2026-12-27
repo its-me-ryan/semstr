@@ -2,9 +2,9 @@
 function transfer(){
  const active=onlineBuild&&mode==='personal';
  showDialog('Data & connections',`<div class="stack"><small>${mode==='demo'?'Changes here affect only the demo.':active?'SNU account · '+esc(cloudLabel()):'Browser storage · Private preview'}</small>
- <h3>Bring in academic updates</h3>
+ <h3>Import</h3>
  ${btn('upload:deadline','Blackboard, email or calendar file','outline')}${btn('upload:sams','SAMS attendance report','outline')}${btn('upload:classes','Timetable CSV','outline')}
- ${active?btn('mail','Review recent academic emails','outline')+btn('gcal','Import from Google Calendar','outline')+btn('gexport','Send selected deadlines to Calendar','outline')+btn('folders','Create course folders in Drive','outline')+btn('sync','Check cloud copy','outline'):'<small>Direct Blackboard and ERP access are unavailable. Review all suggestions before saving.</small>'}
+ ${active?advanced(btn('mail','Review recent academic emails','outline')+btn('gcal','Import from Google Calendar','outline')+btn('gexport','Send selected deadlines to Calendar','outline')+btn('folders','Create course folders in Drive','outline')+btn('sync','Check cloud copy','outline')):'<small>Direct Blackboard and ERP access are unavailable. Review all suggestions before saving.</small>'}
  <h3>Keep a copy</h3><div class="actions">${btn('backup','Backup JSON','outline')}${btn('restore','Restore backup','outline')}${btn('calendar','Export calendar','outline')}</div><small>Calendar export includes scheduled classes and unfinished work. Import into an empty calendar to avoid duplicates.</small></div>`)
 }
 function chooseImport(which){
@@ -72,6 +72,7 @@ function validateDesk(d){
  const pct=n=>Number.isFinite(n)&&n>=1&&n<=100;
  check(d&&typeof d.name==='string'&&pct(d.target)&&d.courses&&d.marks&&d.targets&&Array.isArray(d.sections)&&Array.isArray(d.manual)&&Array.isArray(d.tasks)&&Array.isArray(d.widgets)&&d.widgets.length);
  check(d.widgets.every(x=>['Schedule','Tasks','Attendance'].includes(x))&&Object.values(d.targets).every(pct));
+ if(d.electives!==undefined)check(d.electives&&typeof d.electives==='object'&&!Array.isArray(d.electives)&&Object.entries(d.electives).every(([k,v])=>Object.hasOwn(d.courses,k)&&['UWE','CCC'].includes(v)));
  check(d.sections.every(x=>draft.some(r=>x===r.code+'.'+r.section))&&d.manual.every(validRow));
  for(let [k,name] of Object.entries(d.courses))check(/^[A-Z0-9][A-Z0-9 ]{0,14}$/.test(k)&&typeof name==='string');
  for(let v of Object.values(d.marks))check(['Present','Absent','Cancelled'].includes(v));

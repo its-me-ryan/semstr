@@ -2,14 +2,23 @@
 // The tour renders the same views with a separate in-memory example.
 // The original DOM is detached and restored, preserving any partially filled form.
 const chapters=[['Setup',0],['Today',2],['Assignments & tasks',5],['Timetable',9],['Attendance',15],['Personalisation',18],['Grades & imports',21]];
-const steps=[
+const briefSteps=[
+ ['Today','.next','Your next assignment','Browse deadlines here. Mark work done or edit the due date. These are sample records.'],
+ ['Timetable','.heading .actions','Build your week','Add a class or choose UWE / CCC to schedule electives. Review the dates before saving to Google Calendar.'],
+ ['Attendance','.stats','Know what you can skip','Mark completed classes in Timetable. These hours show what you need for your own attendance target.'],
+ ['Tasks','.heading .actions','Capture deadlines','Add a task or review an import. Choose Assignment to show it on Today. Advanced options holds checklists and priority.'],
+ ['Grades','.grade-grid .card','Track grades','Add credits and grades here. Use Advanced options for projections. Open Help for detailed walkthroughs.']
+];
+function quickTour(){steps=briefSteps;tour(0)}
+let steps=briefSteps;
+const fullSteps=[
  ['Setup','#setup','Choose a starting point','Set your name and attendance target. Start empty or choose the draft ECE timetable. This walkthrough uses examples and won’t change your desk.'],
  ['Setup','#setup div:has(>strong):nth-of-type(2)','Confirm your batches','Review lectures, tutorials and practicals separately. Deselect sections that don’t match before confirming. Add missing batches in Timetable.'],
  ['Today','.next','Assignments come first','Your earliest open assignment appears here. Overdue items stay visible. Use the chevrons to browse deadlines. This tour uses sample records.'],
  ['Today','.next .actions','Edit or finish an assignment','Use the pencil to change a deadline. Mark done removes the assignment from this banner. You can reopen it in Tasks.'],
  ['Today','.cols .card','Your day in one place','Review today’s rooms, times and batches. Select the status beside a class to update it. Other tasks and course attendance have separate widgets.'],
  ['Tasks','.heading [data-action="task"]','Create work','Choose Add task here, or Add assignment on Today. You can change the type before saving.'],
- ['Tasks','#dialog form','Set an assignment deadline','Choose Assignment to show it in the banner or Task for a general reminder. Enter a title, course and due time in IST. Add priority, minutes and checklist steps as needed.','newTask'],
+ ['Tasks','#dialog form','Set an assignment deadline','Choose Assignment to show it in the banner or Task for a general reminder. Enter a title, course and due time in IST. Open Advanced options for priority, minutes and checklist steps.','newTask'],
  ['Tasks','.tile','Track progress','The list puts unfinished work first. Tick a box to finish an item. Untick it to restore it, or select the pencil to edit it.'],
  ['Tasks','#dialog [data-action^="remove:"]','Remove an item','Open an existing task to edit its details or delete it. Deletion asks for confirmation.','editTask'],
  ['Timetable','.week','Find a day','Choose a weekday here. Use the date field to jump further, the chevrons to move by week, or Today to return.'],
@@ -48,6 +57,7 @@ function tour(index){
  }
  if(index<0){endTour(true);return}
  if(index>=steps.length){endTour();return}
+ const prev=highlight&&coach.isConnected?[coach.getBoundingClientRect(),ring.getBoundingClientRect()]:null;
  modal.close();
  stepIndex=index;
  const [view,selector,title,body,example]=steps[index];
@@ -59,12 +69,26 @@ function tour(index){
  if(example==='editTask')task(0);
  if(example==='mark')mark(0);
  if(example==='class')addClass();
- if(example==='settings')settings();
+ if(example==='settings'){
+  settings();
+  if(selector.includes('first'))modal.querySelector('details').open=true
+ }
  highlight=document.querySelector(selector)||document.querySelector('main');
  coach.innerHTML=`<div class="between"><small class="blue">${view} · ${index+1} / ${steps.length}</small>${btn('endtour','Exit tour','link')}</div>
  <h3 id="guideTitle">${title}</h3><p id="guideBody">${body}</p>
  <div class="between">${btn('tour:'+(index-1),'Back','outline')}<progress aria-label="Tour progress" value="${index+1}" max="${steps.length}"></progress>${btn('tour:'+(index+1),index===steps.length-1?'Finish':'Next','primary')}</div>`;
- coach.focus({preventScroll:true});placeTour();
+ coach.scrollTop=0;coach.focus({preventScroll:true});placeTour();
+ if(coach.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const timing={duration:270,easing:'cubic-bezier(.2,.75,.25,1)'};
+  for(const [i,node] of [coach,ring].entries()){
+   node.getAnimations().forEach(a=>a.cancel());
+   const box=node.getBoundingClientRect(),old=prev?.[i];
+   const move=old?'translate('+(old.left-box.left)+'px,'+(old.top-box.top)+'px)':'translateY(6px)';
+   const size=old&&i&&box.width&&box.height?' scale('+old.width/box.width+','+old.height/box.height+')':'';
+   node.animate([{transform:move+size,opacity:old?1:0},{transform:'none',opacity:1}],timing)
+  }
+  for(const text of coach.querySelectorAll('h3,p'))text.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],timing)
+ }
 }
 function placeTour(){
  if(!guideState)return;
@@ -90,12 +114,14 @@ function placeTour(){
 }
 function endTour(showHelp=false){
  if(!guideState)return;
- const saved=guideState;
+ const saved=guideState;highlight=null;
  document.body.style.removeProperty('--guide-height');
  modal.close();modal.inert=false;app.inert=false;ring.remove();coach.remove();
  document.body.classList.remove('touring');
  ({page,mode,s,day,setup,assignmentIndex}=saved);guideState=null;
- app.replaceChildren(...saved.original);window.scrollTo(0,saved.scroll);
+ app.replaceChildren(...saved.original);
+ if(onlineBuild&&mode==='personal'&&$('syncLabel'))$('syncLabel').textContent=cloudLabel();
+ window.scrollTo(0,saved.scroll);
  saved.focus?.focus({preventScroll:true});
  if(showHelp)help()
 }

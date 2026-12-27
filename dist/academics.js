@@ -44,7 +44,7 @@ function grades(){
 }
 function gradeForm(i){
  const k=courseKeys()[i],g=getGrade(k),list=['Pending',...Object.keys(gradePoints)];
- showDialog(esc(k)+' grades',num('credits','Credits',g.credits,0,30,.5,true)+pick('grade','Recorded grade',list,g.grade)+pick('plan','What-if grade',list,g.plan)+num('goal','Assessment goal (%)',g.goal,0,100,1,true)+'<small>Use Pending to remove a projection. Enter official results separately.</small>',{label:'Save grades',run:d=>{(s.grades??={})[k]={...g,credits:+d.credits,grade:d.grade,plan:d.plan,goal:+d.goal};finish()}})
+ showDialog(esc(k)+' grades',num('credits','Credits',g.credits,0,30,.5,true)+pick('grade','Recorded grade',list,g.grade)+advanced(pick('plan','What-if grade',list,g.plan)+num('goal','Assessment goal (%)',g.goal,0,100,1,true)+'<small>Use Pending to remove a projection. Enter official results separately.</small>',g.plan!=='Pending'),{label:'Save grades',run:d=>{(s.grades??={})[k]={...g,credits:+d.credits,grade:d.grade,plan:d.plan,goal:+d.goal};finish()}})
 }
 function scoreForm(i){
  const k=courseKeys()[i],g=getGrade(k);
@@ -82,13 +82,86 @@ function saveFile(name,raw,type){
  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
 function backup(){saveFile('Semstr-'+mode+'-'+today()+'.json',JSON.stringify({format:'semstr-1',desk:s},null,2),'application/json')}
-function exportCalendar(){
+function planMeetings(x,existing,marks){
+ if(!goodDate(x.date)||!goodTime(x.start)||!goodTime(x.end)||x.end<=x.start||!x.section)
+  throw Error('Enter a batch, date and valid start and end times.');
+ const count=Number(x.count);
+ if(!Number.isInteger(count)||count<1||count>26)throw Error('Choose 1 to 26 weeks.');
+ const dates=Array.from({length:count},(_,i)=>shift(x.date,i*7));
+ const skip=x.skip.split(',').map(z=>z.trim()).filter(Boolean);
+ if(skip.some(d=>!dates.includes(d)))throw Error('Each skipped date must match a class date. Use YYYY-MM-DD.');
+ const rows=dates.filter(d=>!skip.includes(d)).map(date=>({
+  code:x.code,section:x.section,date,start:x.start,end:x.end,type:x.type,room:x.room.trim(),
+  id:[x.code,x.section,date,x.start].join('-')
+ }));
+ if(!rows.length)throw Error('Keep at least one class date.');
+ for(const r of rows){
+  if(!validRow(r))throw Error('Check the class details.');
+  if(existing.some(z=>r.id===z.id||z.date===r.date&&r.start<z.end&&r.end>z.start&&marks[z.id]!=='Cancelled'))
+   throw Error('Class conflict on '+r.date+'. Check the time or skip that date in Advanced options.')
+ }
+ return rows
+}
+function calendarSeries(rows,marks,types,now){
+ const lastBySlot=new Map(),series=[];
+ for(const r of [...rows].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))){
+  if(!types?.[r.code]||marks[r.id]==='Cancelled'||r.date+'T'+r.end<=now)continue;
+  const key=JSON.stringify([r.code,r.section,r.type,r.start,r.end,r.room,new Date(r.date+'T12:00Z').getUTCDay()]);
+  let group=lastBySlot.get(key);
+  if(!group||shift(group.at(-1).date,7)!==r.date){
+   group=[];lastBySlot.set(key,group);series.push(group)
+  }
+  group.push(r)
+ }
+ return series
+}
+function eventTitle(r){
+ return [s.electives?.[r.code],r.code,s.courses[r.code],r.section].filter(Boolean).join(' · ')
+}
+function googleEvent(rows){
+ const r=rows[0],at=t=>(r.date+'T'+t).replace(/[-:]/g,'')+'00';
+ const query=new URLSearchParams({action:'TEMPLATE',text:eventTitle(r),location:r.room||'',ctz:'Asia/Kolkata',
+  dates:at(r.start)+'/'+at(r.end),details:r.type+' · '+r.section+' · Semstr'});
+ if(rows.length>1)query.set('recur','RRULE:FREQ=WEEKLY;COUNT='+rows.length);
+ return 'https://calendar.google.com/calendar/render?'+query
+}
+let exportGroups=[];
+function electiveCalendar(code){
+ const all=calendarSeries(sessions(),s.marks,s.electives,clock());
+ exportGroups=all.filter(g=>!code||g[0].code===code);
+ if(!code&&!Object.keys(s.electives||{}).length){addClass(true);return}
+ showDialog('UWE & CCC calendar','<div class="stack"><p>Upcoming classes in IST. Check your batch and dates. Save each series once in Google Calendar, or use its calendar file.</p>'+
+ (exportGroups.map((group,i)=>{
+  const r=group[0],last=group.at(-1);
+  return '<section class="series stack"><strong>'+esc(eventTitle(r))+'</strong><small>'+esc(r.type)+' · '+date(r.date,{weekday:'long'})+' · '+r.start+'–'+r.end+' IST'+(r.room?' · '+esc(r.room):'')+'</small>'+
+  '<details><summary>'+short(r.date)+(group.length>1?' – '+short(last.date)+' · '+group.length+' classes':' · One class')+'</summary><p>'+group.map(x=>x.date).join(' · ')+'</p></details>'+
+  '<div class="actions"><a class="calendarLink" target="_blank" rel="noreferrer noopener" href="'+esc(googleEvent(group))+'">Open in Google Calendar ↗</a>'+btn('electiveFile:'+i,'Download .ics','link')+'</div></section>'
+ }).join('')||'<small>No upcoming meetings for this selection.</small>')+
+ '<small>Calendar copies are separate. Edit them in Calendar if the schedule changes.</small>'+
+ (code&&exportGroups.length<all.length?btn('electives','All upcoming electives','outline'):'')+
+ btn('addElective','Add UWE or CCC','outline','plus')+'</div>')
+}
+function downloadElective(i){
+ const group=exportGroups[i];
+ if(group)exportCalendar(group)
+}
+function foldLine(line){
+ let out='',size=0;
+ const encoder=new TextEncoder();
+ for(const c of line){
+  const bytes=encoder.encode(c).length;
+  if(size+bytes>75){out+='\r\n ';size=1}
+  out+=c;size+=bytes
+ }
+ return out
+}
+function exportCalendar(selection){
  const escICS=x=>x.replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/[\r\n]/g,' ');
  const stamp=x=>new Date(x+':00+05:30').toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
- let rows=sessions().filter(r=>s.marks[r.id]!=='Cancelled').map(r=>[r.id,r.code+' '+s.courses[r.code]+' '+r.section,r.date+'T'+r.start,r.date+'T'+r.end,r.room]);
- rows.push(...pendingTasks().map(t=>[t.course+t.title+t.due,t.course+' · '+t.title,t.due,null,'']));
+ let rows=(selection||sessions()).filter(r=>s.marks[r.id]!=='Cancelled').map(r=>[r.id,eventTitle(r),r.date+'T'+r.start,r.date+'T'+r.end,r.room]);
+ if(!selection)rows.push(...pendingTasks().map(t=>[t.course+t.title+t.due,t.course+' · '+t.title,t.due,null,'']));
  let calendar=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Semstr//Semester//EN',...rows.flatMap(([id,title,start,end,room])=>['BEGIN:VEVENT','UID:'+encodeURIComponent(id)+'@semstr.local','DTSTAMP:'+stamp(clock()),'DTSTART:'+stamp(start),...(end?['DTEND:'+stamp(end)]:[]),'SUMMARY:'+escICS(title),'LOCATION:'+escICS(room||''),'END:VEVENT']),'END:VCALENDAR',''];
- saveFile('Semstr.ics',calendar.join('\r\n'),'text/calendar')
+ saveFile(selection?'Semstr-'+selection[0].code+'-'+selection[0].date+'.ics':'Semstr.ics',calendar.map(foldLine).join('\r\n'),'text/calendar')
 }
 function priorForm(){
  showDialog('Prior results',num('prior','Previous CGPA',s.prior?.points??'',0,10,.01,true)+num('credits','Previous graded credits',s.prior?.credits??0,0,500,.5,true),{label:'Save prior results',run:d=>{s.prior={points:+d.prior,credits:+d.credits};finish()}})
