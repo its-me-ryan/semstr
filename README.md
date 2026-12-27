@@ -1,16 +1,28 @@
-# Semstr • v0.2 private preview
+# Semstr 0.3
 
-Open dist/index.html in a modern browser or serve dist/ as a static project. No dependencies, build process, analytics or external API calls. Run node test.cjs from this directory for timetable checks.
+A personal academic dashboard for SNU. Tested against a draft Spring 2027 timetable covering 236 meetings across 11 sections. The demo uses a fixed clock on 8 February 2027. Personal desks use IST. Confirm your own batches, credits and schedule.
 
-Try the demo uses a fixed 8 February 2027 clock and synthetic tasks and marks. Personal setup uses current India time. The optional ECE template is a 236-session draft for review only. Start empty for other branches. Complete the full timetable and review any cancellations before relying on forecasts. SAMS remains authoritative.
+## Local use and hosting
 
-Storage is browser-local under semstr.local.v1. Use a private device. This is separate from the old Study Desk and does not read or migrate old records. Do not store sensitive records in this preview. Clearing site data deletes entries.
+Open dist/index.html in a browser. Use a private device and make a JSON backup before clearing site data or switching browsers. The local build stores your desk in semstr.local.v1. No AI or external asset requests are needed. The Sites preview is private. The static service worker caches the app shell only on a standalone HTTPS origin or localhost, outside the owner-only Sites host. It does not implement cloud sync.
 
-Before student release, add SNU-only identity, per-user storage, sync conflict handling, backup support, offline caching, and approved university imports. No official university sync or authentication is enabled. Keep the project private until reviewed. Never commit student records or credentials.
+Run node test.cjs and node verify.cjs with Node 18+. Run node build.cjs to generate build/Semstr.html and the separate SNU Apps Script package in build/snu. Open Setup.html in that folder for setup. No package installation is required.
 
-## Releases
+## Student deployment
 
-- v0.1 introduced the dashboard, setup, weekly timetable, tasks and attendance.
-- v0.2 replaces the next-class banner with open assignments, ordered by deadline. Other tasks remain separate. Existing personal tasks keep their type until edited. The Help centre offers a 22-step guided tour with six entry points, spotlight, Back, Next and Exit. Left and right keys navigate, and Escape returns to the original page.
+Create a separate Apps Script project with the SNU account. Keep the source private. The web app is designed to run as the accessing user with DOMAIN access, never as the owner. The server checks the active and effective addresses and rejects missing, mismatched or non-snu.edu.in accounts. This is a domain restriction, not an enrolment check. SNU account access, service scopes and real two-account isolation require live validation before sharing the URL. The release does not include passwords, tokens or private academic records.
 
-The walkthrough uses temporary example data. Timetable and attendance figures in the example are illustrative. This build is for private testing only.
+The cloud build uses per-user properties and checks revision numbers to prevent silent overwrites. Personal desk data syncs on save. Wait for Synced before closing. If a revision conflicts, export the local version before loading the cloud copy. Cloud use needs a connection. Local and cloud versions are separate, with JSON backup transfer between them. Demo records are examples.
+
+Optional Google actions require authorisation. Read-only Gmail scans recent matching course and Blackboard notification text on demand for review. It does not modify mail or import attachments. Direct Blackboard and ERP access are not connected. Calendar import reads selected calendars for review. Export sends selected deadlines to a separate calendar and skips identical entries in that calendar. It does not maintain live two-way edits. Drive creates folders only for selected courses. Test these features with sample data before distribution. No external services are contacted by the automated tests.
+
+## Review and limits
+
+SAMS is authoritative. Use complete timetables for forecasts. Each practical counts as one hour, with all components pooled by course. The simulator changes no marks. Import only matching sections. The course-wise SAMS parser recognises P and A and requires matching dates and section labels. Timetable CSV uses one row per meeting without embedded commas. Deadline parsing is best effort. Check all candidates, especially missing times, relative dates and ambiguous section references. Calendar files with recurrences or unsupported time zones may be skipped. Backups support Semstr desks, separate from the previous personal Study Desk.
+
+## History
+
+- v0.1 introduced local onboarding, the timetable, attendance and tasks.
+- v0.2 added the assignments banner and guided tour.
+- v0.3 adds a glass interface, course grades, weighted assessments, absence simulation, deadline and timetable imports, backup and restore, calendar export, expanded tutorials and the separate Google Apps Script build.
+
