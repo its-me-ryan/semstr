@@ -1,0 +1,36 @@
+'use strict'
+const fs=require('node:fs'),esbuild=require('esbuild')
+const url=process.env.SUPABASE_URL, key=process.env.SUPABASE_PUBLISHABLE_KEY
+if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))
+ throw Error('Set the Supabase project URL and publishable key. Secret keys are forbidden.')
+fs.mkdirSync('public',{recursive:true})
+for(const n of fs.readdirSync('dist')){
+ if(!/^[\w-]+\.(js|css|html|webmanifest|svg)$/.test(n)||n==='sw.js')continue
+ let src=fs.readFileSync('dist/'+n,'utf8')
+ const change=(a,b)=>{if(!src.includes(a))throw Error(n+' source drift: '+a);src=src.replace(a,()=>b)}
+ if(n==='index.html')change('<script src="schedule.js">','<script src="host.js"></script><script src="schedule.js">')
+ if(n==='cloud.js'){
+  change("const onlineBuild=typeof google!=='undefined'&&!!google.script?.run;","const onlineBuild=true;")
+  change(src.split('\n').find(l=>l.startsWith('function callSnu(')),'function callSnu(method,...args){return hosted.request(method,...args)}')
+  change("const current=await callSnu('readDesk');","if(!await hosted.start()) {render();hosted.feedback();return}\n const current=await callSnu('readDesk');")
+  change("updateCloud('Synced');render()","updateCloud('Synced');render();hosted.feedback()")
+  change("'+btn('reconnect','Try again','primary')+","'+btn('reconnect','Try again','primary')+btn('logout','Sign out','outline')+")
+  change("if($('syncLabel')&&!guideState)","if($('syncLabel')&&!guideState&&mode==='personal')")
+ }
+ if(n==='app.js'){
+  change("case 'setup':if(db.personal)","case 'logout':hosted.logout();break;\n case 'login':hosted.login();break;\n case 'setup':if(!hosted.authenticated()){hosted.login();break}if(db.personal)")
+  change("case 'gcal':case 'gexport':case 'folders':linkServices(a)","case 'gcal':case 'gexport':case 'folders':if(!hosted.connect(a))break;linkServices(a)")
+  change("case 'mail':case 'sync':(a===","case 'mail':case 'sync':if(a==='mail'&&!hosted.connect(a))break;(a===")
+  change("db.personal?'Open my desk':'Set up my desk'","db.personal?'Open my desk':hosted.authenticated()?'Set up my desk':'Sign in with SNU Google'")
+  change("SNU account · Private desk","SNU Google sign-in · Private desk")
+  change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
+  change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
+  change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google access is optional after sign-in. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
+  change('<span>Semstr 0.3 · SNU Delhi NCR</span>',"<span>Semstr 0.4 · Independent SNU planner</span>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+ }
+ fs.writeFileSync('public/'+n,src)
+}
+esbuild.buildSync({entryPoints:['host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
+ define:{SUPA_URL:JSON.stringify(url),SUPA_KEY:JSON.stringify(key)}})
+for(const n of fs.readdirSync('public').filter(n=>n.endsWith('.js')))new (require('node:vm').Script)(fs.readFileSync('public/'+n,'utf8'),{filename:n})
+console.log('Hosted Semstr build ready.')

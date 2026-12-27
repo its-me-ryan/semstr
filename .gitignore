@@ -1,2 +1,7 @@
 build/
 *.zip
+
+node_modules/
+.vercel/
+.env*
+public/
