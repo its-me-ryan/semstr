@@ -26,7 +26,7 @@ for(const n of fs.readdirSync('dist')){
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
   change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google access is optional after sign-in. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.3 · SNU Delhi NCR</span>',"<span>Semstr 0.4 · Independent SNU planner</span>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.5 · Independent SNU planner</span>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }

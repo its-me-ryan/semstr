@@ -1,4 +1,4 @@
-# Semstr 0.4 on Vercel and Supabase
+# Semstr 0.5 on Vercel and Supabase
 
 Use Node 22 or newer. Run `npm ci --ignore-scripts`, `npm test`, then `npm run build`. The build reads SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Only a publishable browser key is accepted. Vercel serves public/ with the response headers defined in vercel.json. The existing dist/ folder is the separate offline version. Never publish the whole repository as a static folder.
 

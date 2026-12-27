@@ -1,4 +1,9 @@
-# Semstr 0.3
+# Semstr 0.5
+
+Open **Timetable → UWE / CCC** to add an elective. Enter a weekly slot for each batch. The first date counts as week one. Advanced options includes a room and dates to skip. Upcoming sessions are grouped by course, component, batch, room, weekday and time. Holidays and cancellations split series. Check the dates and choose **Open in Google Calendar** to review and save each series, or use the .ics file for the exact individual meetings. Pick one method and check your existing events first. Calendar copies do not follow later edits. No calendar access is required for these two methods.
+
+New desks get a five-step tour with Back, keyboard navigation and reduced-motion support. Open Help for the detailed walkthroughs. Advanced options groups extra task, grade, layout and connection controls. Existing backups, draft IDs and storage keys are unchanged.
+
 
 A personal academic dashboard for SNU. Tested against a draft Spring 2027 timetable covering 236 meetings across 11 sections. The demo uses a fixed clock on 8 February 2027. Personal desks use IST. Confirm your own batches, credits and schedule.
 
