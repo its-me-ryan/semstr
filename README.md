@@ -1,4 +1,8 @@
-# Semstr 0.5
+# Semstr 0.6
+
+The hosted beta uses Google identity only and requires an SNU Workspace identity for every desk. See HOSTING.md for setup and privacy.html for data practices. The separate Apps Script edition below has different permissions.
+
+## Elective calendars and quick tour
 
 Open **Timetable → UWE / CCC** to add an elective. Enter a weekly slot for each batch. The first date counts as week one. Advanced options includes a room and dates to skip. Upcoming sessions are grouped by course, component, batch, room, weekday and time. Holidays and cancellations split series. Check the dates and choose **Open in Google Calendar** to review and save each series, or use the .ics file for the exact individual meetings. Pick one method and check your existing events first. Calendar copies do not follow later edits. No calendar access is required for these two methods.
 

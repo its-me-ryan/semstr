@@ -8,6 +8,11 @@ for(const n of fs.readdirSync('dist')){
  if(!/^[\w-]+\.(js|css|html|webmanifest|svg)$/.test(n)||n==='sw.js')continue
  let src=fs.readFileSync('dist/'+n,'utf8')
  const change=(a,b)=>{if(!src.includes(a))throw Error(n+' source drift: '+a);src=src.replace(a,()=>b)}
+ if(n==='index.html')change('<div id="app"></div>','<div id="app"><a href="/privacy.html">Privacy policy</a></div>')
+ if(n==='data.js'){
+  const connectors=src.split('\n').find(line=>line.includes("btn('mail'"))
+  change(connectors," ${active?btn('sync','Check cloud copy','outline'):''}")
+ }
  if(n==='index.html')change('<script src="schedule.js">','<script src="host.js"></script><script src="schedule.js">')
  if(n==='cloud.js'){
   change("const onlineBuild=typeof google!=='undefined'&&!!google.script?.run;","const onlineBuild=true;")
@@ -25,12 +30,17 @@ for(const n of fs.readdirSync('dist')){
   change("SNU account · Private desk","SNU Google sign-in · Private desk")
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
-  change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google access is optional after sign-in. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.5 · Independent SNU planner</span>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.6 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }
+fs.copyFileSync('privacy.html','public/privacy.html')
 esbuild.buildSync({entryPoints:['host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
  define:{SUPA_URL:JSON.stringify(url),SUPA_KEY:JSON.stringify(key)}})
 for(const n of fs.readdirSync('public').filter(n=>n.endsWith('.js')))new (require('node:vm').Script)(fs.readFileSync('public/'+n,'utf8'),{filename:n})
+for(const n of ['app.js','index.html']){
+ if(!fs.readFileSync('public/'+n,'utf8').includes('href="/privacy.html"'))throw Error('Missing privacy link')
+}
+if(/gmail\.readonly|calendar\.events\.readonly|drive\.file|calendar\.app\.created/.test(fs.readFileSync('public/host.js','utf8')))throw Error('Unexpected Google scope')
 console.log('Hosted Semstr build ready.')

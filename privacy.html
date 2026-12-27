@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Semstr</title>
+<meta name="description" content="How Semstr uses Google sign-in and stores your study records.">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<style>
+main{width:min(720px,90%);margin:2rem auto 4rem;line-height:1.65}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+a{color:var(--accent);text-underline-offset:4px}a.brand{text-decoration:none;color:var(--ink)}
+h1{margin:2.25rem 0 1rem}article{margin:1.75rem 0;padding:clamp(1rem,4vw,2.2rem)}
+h2{margin:1.6rem 0 .5rem}h2:first-child{margin-top:0}p+p{margin-top:.7rem}p{color:var(--ink)}
+</style>
+</head>
+<body><main>
+<header><a class="brand" href="/"><img src="/mark.svg" width="36" height="36" alt="">semstr</a><small>Beta · Updated 28 December 2026</small></header>
+<h1>Privacy policy</h1>
+<p>Semstr is an independent academic planner run by Ryan for the SNU community. This policy covers the hosted app at semstr.vercel.app. You can explore the demo with sample data without signing in.</p>
+<article class="card">
+<h2>Google sign-in</h2>
+<p>Semstr uses Google to sign you in and check that you belong to the SNU Google Workspace. Supabase Auth receives your Google account ID, verified email address, Workspace domain and basic profile information such as your name and profile picture. We use this information to authenticate you, protect your desk and connect you with your saved work.</p>
+<p>The hosted beta requests only basic sign-in permissions. It does not read Gmail, Google Calendar, Drive, Blackboard or ERP. Semstr never asks for your Google password.</p>
+<h2>Your academic records</h2>
+<p>Your desk can contain your chosen name, courses, batches, rooms, timetable, attendance marks, targets, tasks, grades and preferences. Semstr uses these records to display your schedule, calculate estimates and sync changes when you save. Attendance and grade projections are unofficial.</p>
+<p>When you paste text or open an import file, your browser processes it locally. Only the entries you confirm are saved to your desk. A restored backup replaces your desk after confirmation. Avoid importing other people’s personal information.</p>
+<h2>Storage and sharing</h2>
+<p>Vercel hosts the website. Supabase handles sign-in and stores your desk in its Mumbai database region. Google handles authentication. These providers may process technical information such as IP addresses, request times and device details to deliver and secure the service. Service logs and backups may be processed in other regions.</p>
+<p>Account controls limit each student to their own desk. The operator may access records to provide support, investigate security issues or handle deletion requests. We do not sell data, use it for advertising, or use it to train AI models. Our use and transfer of Google user data follows the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noreferrer">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+<p>If you choose “Open in Google Calendar”, your browser sends that class’s event details to Google to prepare a draft. You decide whether to save it there. Calendar copies and downloaded backups stay under your control.</p>
+<h2>Your choices and retention</h2>
+<p>Sign-in state is stored in the current browser tab. Sign out after using a shared device. You can edit your desk or download a copy from <strong>Data &amp; connections → Backup JSON</strong>. Keep that file private. You can also <a href="https://myaccount.google.com/connections" rel="noreferrer">revoke Google access</a>. Revoking access does not delete your saved desk.</p>
+<p>We keep your account and desk until you request deletion or the beta is retired. After verified deletion, copies may remain temporarily in provider backups and security logs until they expire. Delete any local exports and separately saved calendar events yourself.</p>
+<h2>Privacy questions or deletion</h2>
+<p>During the beta, speak to Ryan in person at SNU to ask about your data, request a correction or delete your Semstr account and desk. Be ready to verify which SNU account is yours. Never share passwords, sign-in codes or tokens.</p>
+</article>
+<footer><a href="/">← Return to Semstr</a><small>Independent student project</small></footer>
+</main></body></html>
