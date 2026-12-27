@@ -10,6 +10,7 @@ for(const n of fs.readdirSync('dist')){
  const change=(a,b)=>{if(!src.includes(a))throw Error(n+' source drift: '+a);src=src.replace(a,()=>b)}
  if(n==='index.html')change('<div id="app"></div>','<div id="app"><a href="/privacy.html">Privacy policy</a></div>')
  if(n==='data.js'){
+  change("<h3>Import</h3>","<h3>Import</h3>${btn('erp','ERP timetable PDF','outline')}")
   const connectors=src.split('\n').find(line=>line.includes("btn('mail'"))
   change(connectors," ${active?btn('sync','Check cloud copy','outline'):''}")
  }
@@ -22,7 +23,13 @@ for(const n of fs.readdirSync('dist')){
   change("'+btn('reconnect','Try again','primary')+","'+btn('reconnect','Try again','primary')+btn('logout','Sign out','outline')+")
   change("if($('syncLabel')&&!guideState)","if($('syncLabel')&&!guideState&&mode==='personal')")
  }
+ if(n==='guide.js'){
+  change('Add a class or choose UWE / CCC to schedule electives.', 'Use Import ERP PDF for a weekly grid or UWE / CCC for electives.')
+  change('Add a class for the selected day.', 'Add a single class here or use Import ERP PDF to choose batches and repeat a week across teaching dates.')
+ }
  if(n==='app.js'){
+  change("btn('electives','UWE / CCC'", "btn('erp','Import ERP PDF','outline')+btn('electives','UWE / CCC'")
+  change("case 'transfer':transfer();break;", "case 'erp':import('./erp.mjs').then(m=>m.openERP()).catch(()=>notify('Could not load the importer. Refresh and try again.'));break; case 'transfer':transfer();break;")
   change("case 'setup':if(db.personal)","case 'logout':hosted.logout();break;\n case 'login':hosted.login();break;\n case 'setup':if(!hosted.authenticated()){hosted.login();break}if(db.personal)")
   change("case 'gcal':case 'gexport':case 'folders':linkServices(a)","case 'gcal':case 'gexport':case 'folders':if(!hosted.connect(a))break;linkServices(a)")
   change("case 'mail':case 'sync':(a===","case 'mail':case 'sync':if(a==='mail'&&!hosted.connect(a))break;(a===")
@@ -31,10 +38,14 @@ for(const n of fs.readdirSync('dist')){
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
   change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.6 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.7 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }
+fs.copyFileSync('erp.mjs','public/erp.mjs')
+for(const name of ['pdf.min.mjs','pdf.worker.min.mjs'])
+ fs.copyFileSync('node_modules/pdfjs-dist/legacy/build/'+name,'public/'+name)
+fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','public/pdfjs-LICENSE.txt')
 fs.copyFileSync('privacy.html','public/privacy.html')
 esbuild.buildSync({entryPoints:['host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
  define:{SUPA_URL:JSON.stringify(url),SUPA_KEY:JSON.stringify(key)}})

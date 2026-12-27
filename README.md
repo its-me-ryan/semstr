@@ -1,6 +1,14 @@
-# Semstr 0.6
+# Semstr 0.7
 
 The hosted beta uses Google identity only and requires an SNU Workspace identity for every desk. See HOSTING.md for setup and privacy.html for data practices. The separate Apps Script edition below has different permissions.
+
+## Import a weekly ERP PDF in the hosted beta
+
+In ERP, print My Weekly Schedule to one PDF page with selectable English text and all seven columns. In Timetable, choose Import ERP PDF. Review the detected dates, course codes, section numbers, times and rooms. Only courses with selected meetings are added. Course codes stand in for missing names. Verify credits separately.
+
+The printed week is the default. To create a weekly pattern, choose Repeat weekly or skip dates and enter teaching dates and exclusions. Review the resulting meetings, uncheck exceptions and confirm. A holiday week may omit classes. Use separate imports for varying weeks. Existing meetings and attendance are preserved. Duplicates, clashes and different batches of a known component are skipped. Review changes manually if ERP updates an existing meeting.
+
+Mozilla PDF.js loads on demand from this site and reads the PDF in the browser. No ERP password, external parser or stored PDF is needed. This is a snapshot, with no automatic ERP updates. Scans and multi-page layouts are unsupported. Run node erp-test.mjs with an optional local PDF path to test an export privately.
 
 ## Elective calendars and quick tour
 
