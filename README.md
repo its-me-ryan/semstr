@@ -1,6 +1,12 @@
-# Semstr 0.8
+# Semstr 0.9
 
 The hosted beta uses Google identity only and requires an SNU Workspace identity for every desk. See HOSTING.md for setup and privacy.html for data practices. The separate Apps Script edition below has different permissions.
+
+## Semester changes and GPA in the hosted beta
+
+Choose Grades → Read GPA screenshot. Choose a PNG, JPEG or WebP showing one ERP Student term information page. The browser loads Tesseract.js, its WebAssembly engine and English data from this site. Verify the term, reported GPA and graded credits, and select the current or a previous term. You can also enter a result manually. Only confirmed fields are saved. A reported GPA takes precedence over the current course estimate. The estimated CGPA weights each result by graded credits. Keep terms already covered by Prior results out of individual entries. Retakes and rounding can change the official value.
+
+Choose Grades → Start new semester. Check your final result or mark it pending, name the next term and download the full backup. Verify you have the file before confirming. The new desk keeps GPA summaries, earlier CGPA and preferences. To add a pending term later, use Enter term GPA and choose Previous semester. To go back, back up any new work and use Data & connections → Restore backup. Restoring replaces the active desk.
 
 ## Daily attendance in the hosted beta
 

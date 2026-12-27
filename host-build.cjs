@@ -10,7 +10,25 @@ for(const n of fs.readdirSync('dist')){
  const change=(a,b)=>{if(!src.includes(a))throw Error(n+' source drift: '+a);src=src.replace(a,()=>b)}
  if(n==='index.html')change('<div id="app"></div>','<div id="app"><a href="/privacy.html">Privacy policy</a></div>')
  if(n==='index.html')change('<script src="app.js">','<script src="sams.js"></script><script src="sams-panel.js"></script><script src="app.js">')
+ if(n==='index.html')change('<script src="academics.js">','<script src="term-gpa.js"></script><script src="gpa-ui.js"></script><script src="academics.js">')
+ if(n==='academics.js'){
+  change(src.split('\n').find(l=>l.includes('<b>CGPA ·')), ' ${Semester.overview(real)}</div>')
+  change('Recorded SGPA ·','Course estimate ·')
+  change("s.prior?.points??'',0,10,.01,true","s.prior?.points??'',0,10,.001,true")
+  change("showDialog('Prior results',num(", "showDialog('Prior results','<small>Only include terms outside your individual GPA entries. Set credits to zero to remove this earlier total.</small>'+num(")
+ }
+ if(n==='guide.js'){
+  change('.heading [data-action="prior"]','.heading [data-action="gpaScan"]')
+  change('Enter prior graded credits and your previous CGPA to combine them with recorded semester grades.', 'Read your ERP screenshot here. Confirm the term GPA and credits. Start new semester keeps your GPA history after a backup.')
+ }
+ if(n==='app.js'){
+  change("btn('prior','Prior results','primary')","btn('gpaScan','Read GPA screenshot','primary')")
+  change("case 'prior':priorForm();break;", "case 'prior':priorForm();break; case 'gpaScan':Semester.scan();break; case 'termAdd':Semester.edit();break; case 'termEdit':Semester.edit(+v===-2?s.currentGPA:s.termGPAs[+v],+v);break; case 'newSemester':Semester.begin();break;")
+  change("pick('accent','Accent colour'", "btn('newSemester','Start new semester','outline')+pick('accent','Accent colour'")
+  change("?'Select a class to review its attendance.'","?(s.termName?esc(s.termName)+' · ':'')+'Select a class to review its attendance.'")
+ }
  if(n==='data.js'){
+  change('if(d.prior)check(', 'check(TermGPA.validate(d)); if(d.prior)check(')
   change("<h3>Import</h3>","<h3>Import</h3>${btn('erp','ERP timetable PDF','outline')}")
   const connectors=src.split('\n').find(line=>line.includes("btn('mail'"))
   change(connectors," ${active?btn('sync','Check cloud copy','outline'):''}")
@@ -42,10 +60,20 @@ for(const n of fs.readdirSync('dist')){
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
   change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.8 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.9 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }
+for(const n of ['term-gpa.js','gpa-ui.js'])fs.copyFileSync(n,'public/'+n)
+fs.mkdirSync('public/ocr',{recursive:true})
+fs.copyFileSync('read-gpa.mjs','public/ocr/read.mjs')
+for(const n of ['tesseract.esm.min.js','worker.min.js','worker.min.js.LICENSE.txt'])
+ fs.copyFileSync('node_modules/tesseract.js/dist/'+n,'public/ocr/'+n)
+for(const [input,out] of [
+ ['tesseract.js-core/tesseract-core-lstm.wasm.js','tesseract-core-lstm.wasm.js'],
+ ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','eng.traineddata.gz'],
+ ['tesseract.js/LICENSE.md','tesseract-license.txt'],['tesseract.js-core/LICENSE','core-license.txt']
+])fs.copyFileSync('node_modules/'+input,'public/ocr/'+out)
 require('./sams-build.cjs')
 fs.copyFileSync('erp.mjs','public/erp.mjs')
 for(const name of ['pdf.min.mjs','pdf.worker.min.mjs'])

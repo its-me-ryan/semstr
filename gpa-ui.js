@@ -1,0 +1,124 @@
+'use strict';
+const Semester=(()=>{
+ const T=TermGPA;
+ const button=(id,label,cls='outline')=>'<button type="button" class="'+cls+'" id="'+id+'">'+label+'</button>';
+ const list=d=>(d.termGPAs||[]).map((r,i)=>'<div class="between"><span>'+esc(r.name)+'<small>'+r.credits+' credits · GPA '+r.gpa.toFixed(3)+'</small></span>'+btn('termEdit:'+i,'Edit','link','edit','Edit '+r.name)+'</div>').join('');
+ function overview(real){
+  const r=s.currentGPA,tot=T.tally(s,real);
+  const summary=r?'<div class="between"><div><small>Reported term GPA · '+esc(r.name)+'</small><b class="metric">'+r.gpa.toFixed(3)+'</b><small>'+r.credits+' graded credits</small></div>'+btn('termEdit:-2','Edit reported GPA','link')+'</div>':'';
+  const discrepancy=r&&real.units&&Math.abs(real.points/real.units-r.gpa)>=.0005;
+  return '<div class="stack">'+summary+(discrepancy?'<small class="notice">The course estimate differs from your reported GPA. The reported value is used for this term.</small>':'')+
+    '<div class="between"><div><b>Estimated CGPA · '+tot.value+'</b><small>'+tot.credits+' graded credits · Verify credits and retakes in ERP.</small></div>'+btn('prior','Prior results','outline')+'</div>'+
+    ((s.termGPAs||[]).length?'<details class="advanced"><summary>Previous semesters · '+s.termGPAs.length+'</summary>'+list(s)+'</details>':'')+
+    (s.prior?.credits?'<small>Earlier CGPA · '+s.prior.points.toFixed(3)+' over '+s.prior.credits+' credits</small>':'')+
+    '<div class="actions">'+btn('termAdd','Enter term GPA','link')+btn('newSemester','Start new semester','link')+'</div></div>'
+ }
+ function edit(r={},index=-1,source='manual'){
+  const isNew=index===-1,ocr=source==='image',hasCurrent=!!s.currentGPA;
+  const data=r.gpa==null?'':(+r.gpa).toFixed(3);
+  showDialog(ocr?'Check the screenshot':'Term GPA',
+   (ocr?'<small>'+(data?'Check the detected values against ERP before saving.':'No single GPA was clear. Enter the value printed by ERP or try a closer crop.')+'</small>':'')+
+   (isNew&&!hasCurrent?pick('scope','Apply to',['Current semester','Previous semester'],s.termName&&r.name&&T.key(r.name)!==T.key(s.termName)?'Previous semester':'Current semester'):'<small>'+(index===-2?'Current semester':'Previous semester')+'</small>')+
+   input('term','Semester',r.name??(hasCurrent?'':s.termName||''),'text','required maxlength="48" placeholder="e.g. Spring 2027"')+
+   '<div class="fields">'+num('gpa','Reported term GPA',data,0,10,.001,true)+num('units','Graded credits',r.credits??'',.01,200,.01,true)+'</div>'+
+   '<small>Use the credits ERP counts toward GPA. Confirm any failed or repeated course. Skip terms already included in your previous CGPA.</small>'+
+   (ocr?button('readAgain','Choose another screenshot','link'):'')+
+   (isNew?'':button('eraseGpa','Remove this GPA','link'))+
+   '<p class="warning" id="termError" role="alert"></p>',{label:'Confirm GPA',run:d=>{
+    try{
+     const where=index===-2||isNew&&!hasCurrent&&d.scope==='Current semester'?'current':'prior';
+     const next=T.put(s,{name:d.term.trim(),gpa:+d.gpa,credits:+d.units},where,index);
+     Object.assign(s,next);page='Grades';finish()
+    }catch(e){$('termError').textContent=e.message}
+   }});
+  if(ocr)$('readAgain').onclick=scan;
+  if(!isNew)$('eraseGpa').onclick=()=>{
+   if(!confirm('Remove this GPA entry from your calculations? Your classes and course grades stay unchanged.'))return;
+   if(index===-2)delete s.currentGPA;else s.termGPAs.splice(index,1);
+   finish()
+  }
+ }
+ function scan(){
+  showDialog('Read GPA screenshot','<p>Choose an ERP Student term information screenshot. Include the semester and the GPA line.</p><label>Screenshot<input name="image" type="file" accept="image/png,image/jpeg,image/webp" required></label><small>Reading happens on your device. The image is never uploaded. The first use downloads the text reader.</small><p role="status" id="gpaStatus"></p>'+button('gpaManual','Enter manually','link'),{label:'Read screenshot',run:async d=>{
+    const status=$('gpaStatus'),submit=modal.querySelector('form button.primary'),desk=s;
+    if(submit.disabled)return;
+    submit.disabled=true;status.textContent='Loading the local reader…';
+    try{
+     const {readImage}=await import('./ocr/read.mjs');
+     const result=await readImage(d.image,status);
+     if(status.isConnected&&modal.open&&desk===s&&result)edit(result,-1,'image')
+    }catch(e){
+     status.textContent=/^(Choose a PNG|Crop the screenshot)/.test(e.message)?e.message:'Could not read this image. Try a clearer crop or enter the GPA manually.';
+     submit.disabled=false
+    }
+  }});
+  $('gpaManual').onclick=()=>edit()
+ }
+ function begin(){
+  const desk=s,kind=mode,snapshot=JSON.stringify(desk),rev=cloudRev;
+  const count=Object.keys(desk.courses).length;
+  const raw=JSON.stringify({format:'semstr-1',desk},null,2);
+  const ready=()=>s===desk&&mode===kind&&JSON.stringify(s)===snapshot&&(kind==='demo'||!conflict&&!writing&&cloudRev===rev&&cloudSaved===snapshot);
+  if(!ready()||new Blob([raw]).size>1000000){
+   showDialog('Check your backup','<p>Wait for Synced and resolve any pending changes first. If your desk is too large to restore, keep a backup and reduce its size before switching.</p>'+btn('transfer','Data & connections','outline'));return
+  }
+  const result=desk.currentGPA;
+  const gs=courseKeys().map(getGrade),real=average(gs);
+  const complete=gs.length&&gs.every(r=>r.grade!=='Pending'&&r.credits>0);
+  showDialog('Start new semester',
+   '<p>'+(kind==='demo'?'Demo only. ':'')+'Download a full backup before clearing '+count+' courses, '+sessions().length+' classes, '+Object.keys(desk.marks).length+' attendance marks and '+desk.tasks.length+' tasks. Course grades, assessments and projections stay in the backup.</p>'+
+   '<small>Your prior GPA results, name, default attendance target and layout carry forward. Restore a downloaded file under Data & connections.</small>'+
+   (result?'<div class="notice">Carrying forward '+esc(result.name)+' · '+result.gpa.toFixed(3)+' GPA · '+result.credits+' credits</div>':
+    '<div class="stack"><strong>Finishing semester</strong>'+
+    (real.units?'<small>Course estimate · '+(real.points/real.units).toFixed(3)+' over '+real.units+' graded credits. Check your official result.</small>':'')+
+    input('closing','Semester name',desk.termName||'','text','maxlength="48" placeholder="e.g. Monsoon 2026"')+
+    '<div class="fields">'+num('points','Term GPA',complete?(real.points/real.units).toFixed(3):'',0,10,.001)+num('units','Graded credits',complete?real.units:'',.01,200,.01)+'</div>'+
+    check('pending','Results pending · carry only earlier GPAs for now',false)+'</div>')+
+   input('newName','New semester','','text','required maxlength="48" placeholder="e.g. Spring 2027"')+
+   button('downloadTerm','Download full backup')+
+   '<div id="termConfirm" hidden>'+check('confirmBackup','I saved the backup and verified the GPA details. Clear this semester from my desk.',false)+'</div>'+
+   '<p id="rollError" role="alert" class="warning"></p>',{label:'Clear and start new semester',run:async d=>{
+    const error=$('rollError');
+    if(submit.disabled)return;
+    try{
+     if(!downloaded||!d.confirmBackup)throw Error('Download and confirm your backup first.');
+     if(!ready())throw Error('Your desk changed. Close this window and download a fresh backup.');
+     let end=result;
+     if(!end&&!d.pending){
+      if(!d.points||!d.units||!d.closing?.trim())throw Error('Confirm your term name, GPA and graded credits, or choose results pending.');
+      end={name:d.closing.trim(),credits:+d.units,gpa:+d.points}
+     }
+     validateDesk(JSON.parse(raw).desk);
+     const next=validateDesk(T.rollover(desk,d.newName,end));
+     const json=JSON.stringify(next);
+     if(kind==='personal'){
+      submit.disabled=true;for(const field of modal.querySelectorAll('form input,form button'))field.disabled=true;modal.oncancel=e=>e.preventDefault();modal.querySelector('[data-action="close"]').disabled=true;
+      writing=true;updateCloud('Saving…');
+      try{
+       const saved=await callSnu('writeDesk',json,rev);
+       if(saved.conflict||!saved.rev){conflict=true;updateCloud('Conflict · Data & connections');throw Error('Cloud copy changed. Check the latest desk before switching.')}
+       cloudSaved=json;cloudRev=saved.rev;updateCloud('Synced')
+      }catch(e){
+       if(!conflict){updateCloud('Check cloud copy');throw Error('Could not confirm the cloud save. Keep your backup and check the cloud copy.')}
+       throw e
+      }finally{writing=false;for(const field of modal.querySelectorAll('form input,form button'))field.disabled=false;modal.oncancel=null;modal.querySelector('[data-action="close"]').disabled=false}
+     }
+     s=db[kind]=next;day=today();assignmentIndex=0;page='Timetable';modal.close();render();notify('Started '+next.termName)
+    }catch(e){error.textContent=e.message;submit.disabled=false}
+   }});
+  let downloaded=false;
+  const submit=modal.querySelector('form button.primary'),confirmBox=$('termConfirm').querySelector('input');
+  submit.disabled=true;
+  $('downloadTerm').onclick=()=>{
+   if(!ready()){ $('rollError').textContent='Your desk changed. Reopen this window.';return }
+   saveFile('Semstr-'+kind+'-'+today()+'-backup.json',raw,'application/json');
+   downloaded=true;$('termConfirm').hidden=false
+  };
+  confirmBox.onchange=()=>{submit.disabled=!confirmBox.checked};
+  const form=modal.querySelector('form');
+  form.addEventListener('input',e=>{if(e.target!==confirmBox){confirmBox.checked=false;submit.disabled=true}});
+  if(!result)form.elements.pending.onchange=()=>{for(const k of ['points','units','closing'])form.elements[k].disabled=form.elements.pending.checked}
+ }
+ return {overview,scan,edit,begin}
+})();
+
