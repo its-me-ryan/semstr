@@ -81,5 +81,5 @@ async function request(method,...args){
  }
  throw Error('Optional integrations are unavailable during the beta')
 }
-window.hosted={login,logout,start,connect,request,authenticated:()=>Boolean(user),feedback:()=>{if(notice)notify(notice);notice=''}}
+window.hosted={attendanceId:()=>user?.id,login,logout,start,connect,request,authenticated:()=>Boolean(user),feedback:()=>{if(notice)notify(notice);notice=''}}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})

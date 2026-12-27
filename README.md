@@ -1,6 +1,18 @@
-# Semstr 0.7
+# Semstr 0.8
 
 The hosted beta uses Google identity only and requires an SNU Workspace identity for every desk. See HOSTING.md for setup and privacy.html for data practices. The separate Apps Script edition below has different permissions.
+
+## Daily attendance in the hosted beta
+
+Choose Attendance → Import SAMS → Daily Attendance View. Copy the dated table from SAMS or enter the report date when pasting rows without a date. Every row needs a course code, numbered component, start and end, and a P or A. Semstr compares the exact completed meeting in IST. It ignores missing records, conflicting statuses, cancellations and wrong sections. Only checked changes are saved. Course-wise report remains available.
+
+### Optional Chromium extension for testing
+
+Extract Semstr-Connect.zip from the hosted beta, go to Manage extensions, enable Developer mode and load the extracted folder. On a private desktop browser, sign in to SNUlinks and your personal Semstr desk with the same student account. Open Attendance → Import SAMS → Semstr Connect and explicitly enable it. Use Check SAMS now and Refresh queue to test. Compare the date, times and statuses with the official page before saving. The report cannot verify whose account is open. Never use this on shared profiles.
+
+Checks use the last timetable sent from Semstr on this device. Reopen the desk after changes elsewhere. The alarm targets two hours after the last non-cancelled meeting in IST and can run late if asleep. A second check may run an hour later on the same date. A day that has rolled over needs a manual paste. The browser opens a background tab at the exact daily view and closes it on success if still inactive. Sign-in prompts and unsupported pages can remain open. No attendance is submitted to SNU. Disable checks and clear the queue from the same panel before switching accounts.
+
+The extension is experimental. Live SAMS sign-in, DOM compatibility and cross-browser behavior need validation. Only use it where permitted. The ZIP is built from sams-build.cjs, sams.js, sams-content.js and sams-worker.js. There are no third-party services or remote scripts in the extension.
 
 ## Import a weekly ERP PDF in the hosted beta
 

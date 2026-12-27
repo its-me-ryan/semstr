@@ -1,16 +1,17 @@
 {
   "name": "semstr",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "node host-build.cjs",
-    "test": "node test.cjs && node verify.cjs && node host-test.cjs && node erp-test.mjs"
+    "test": "node test.cjs && node verify.cjs && node host-test.cjs && node erp-test.mjs && node sams-test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
+    "fflate": "0.8.2",
     "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
