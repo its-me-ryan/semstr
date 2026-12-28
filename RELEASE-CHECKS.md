@@ -1,15 +1,24 @@
-# Semstr 0.11.1 · Release checks and rollback
+# Semstr 0.12.0 · Release checks and rollback
 
 **Release check · 28 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-bgqvf2z7v-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1)
+[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-puzd2z0jq-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0)
 
 The website works without Connect. The owner reports External / In production, identity-only sign-in, the signup hook enabled and the Google privacy link saved. Complete the outstanding live checks before broad promotion.
+
+## Continuity and Connect · 0.12.0
+
+Vercel production `dpl_CpsDGK4ZW37B7vPmzeWGJio9LtX2` reached READY. [Connect setup and source](CONNECT.md). The developer ZIP is optional. No schema migration, new scopes or paid services.
+
+- Build and full local suite passed. The Supabase SDK used mocked HTTP for the callback, saved session and read. Simulated cases covered tab-only and remembered restarts, sign-out, duplicate clicks, identical copies, mandatory replacement backup, stale revisions, changed device records, account changes, failed readback and four pairing states.
+- For the live check, use only synthetic records in a private test profile. Opt in, sign in, review **Copy to cloud**, check **Synced**, close the browser and reopen the homepage. Confirm the record and sign out. Reopen to check sign-out. Testers must each use a synced desk. The earlier device result cannot establish cloud isolation. Recheck a fresh SNU signup, outside rejection and two-way isolation with consent.
+- Chrome installation, live portal layouts, actual notifications, remembered SNU sessions and real data transfer remain unverified. Keep manual imports available. No student records are needed for the tests.
+- Rollback to [v0.11.1](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1) via Vercel Instant Rollback to `dpl_BGhNwut1fEU5KqcLfQZCGkKLY6Dr`. Back up both desks, sign out of remembered sessions, disable SAMS and disconnect Connect first. Restore the older extension ZIP if needed. Code rollback does not undo a confirmed copy. Use the cloud backup for that.
 
 ## Appearance patch · 0.11.1
 
 Production `dpl_BGhNwut1fEU5KqcLfQZCGkKLY6Dr` stores mode and accent independently in the current browser. No academic data is moved. The live demo retained dark/teal and light/blue after reload. The device setup page picked up the same dark/teal selection. The full suite passed including both startup paths and blocked preference storage. Connect stays at 0.11.0. Vercel Instant Rollback to `dpl_2fW1oJmKXuokFBrV2EfyNWbTsPwE` restores 0.11.0 without a database migration.
 
-Use a signed-in desk showing **Synced** on each side of the two-account test. **Saved on device** means local storage only. On this build, Data & connections provides a link to open SNU sign-in separately.
+Use a signed-in desk showing **Synced** on each side of the two-account test. **Saved on device** means local storage only. In 0.11.1 the link opened sign-in separately. In 0.12.0 use Copy to cloud.
 
 ## Public device desk
 

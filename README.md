@@ -8,7 +8,7 @@
 
 An independent planner for SNU students. See what's due, plan your week and track attendance against your own targets.
 
-[**Open a device desk**](https://semstr.vercel.app/device.html) · [Try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html)
+[**Open a device desk**](https://semstr.vercel.app/device.html) · [Sign in or try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html)
 
 </div>
 
@@ -35,7 +35,17 @@ An independent planner for SNU students. See what's due, plan your week and trac
 > [!TIP]
 > One browser profile holds one device desk. Anyone using that profile can open it. Use **Data & connections → Backup JSON** before clearing site data or changing devices. The SNU cloud desk has separate storage. Light or dark mode and accent colour stay in the same browser profile across both desks.
 
+## Take your desk with you
+
+Choose **Sign in with SNU Google** on the homepage. On your own browser, tick **Keep me signed in** before signing in to reopen your cloud desk next time. Leave it off on shared devices and sign out when finished.
+
+Already using a device desk? Open **Data & connections → Copy to cloud**. Check the account and the summary before confirming. An existing cloud desk requires a backup and explicit replacement confirmation. There is no automatic merge. The device original stays in this browser. For future updates, work in the desk labelled **Synced**.
+
 ## Semstr Connect
+
+[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download v0.12.0 ZIP](https://github.com/its-me-ryan/semstr/releases/download/v0.12.0/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
+
+![Connect installation in three steps](./connect-guide.svg)
 
 The planner works without an extension. The optional Chrome extension reads academic pages you open and queues changes for review.
 
@@ -77,5 +87,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.11.1**](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.12.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

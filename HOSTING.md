@@ -12,6 +12,6 @@ Use Node 22 or newer. Run `npm ci --ignore-scripts`, `npm test`, then `npm run b
 
 ## Data and migration
 
-Session credentials are tab-scoped. Google provider tokens are excluded from tab storage. Sign out on shared devices. The private desk stores confirmed timetable, marks, grades, preferences and tasks. It does not archive mail, raw imported files or Google tokens. Keep a JSON backup before switching editions. To transfer an existing Semstr desk export Backup JSON under Data & connections, create a new desk, choose Restore backup, review and confirm. The Apps Script test remains separate. No automatic transfer or two-way sync with that test occurs.
+Sessions are tab-scoped by default. Opting in to Keep me signed in persists the Supabase session in browser local storage. The verifier stays in the tab. Google provider tokens are excluded from both stores. Sign out on shared devices. The private desk stores confirmed timetable, marks, grades, preferences and tasks. It does not archive mail, raw imported files or Google tokens. Keep a JSON backup before switching editions. To transfer an existing Semstr desk export Backup JSON under Data & connections, create a new desk, choose Restore backup, review and confirm. The Apps Script test remains separate. No automatic transfer or two-way sync with that test occurs.
 
 A Vercel source upload is independent of GitHub. Future pushes require another deployment until the repository is linked.

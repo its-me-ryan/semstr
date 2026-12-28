@@ -14,8 +14,8 @@ const subtitle=app.split('\n').find(line=>line.includes('SNU Google sign-in · P
 app=edit(app,subtitle,' <small class="inline">${icon("lock")} ${hosted.authenticated()?"SNU cloud desk":"No account needed · Saves in this browser"}</small><div>${hosted.authenticated()?"":btn("login","SNU Google sign-in · Cloud beta","link")}</div></div>')
 app=edit(app,"case 'login':","case 'device':location.assign('/device.html');break; case 'login':")
 app=edit(app,"if(!hosted.authenticated()){hosted.login();break}","if(!hosted.authenticated()){location.assign('/device.html');break}")
-app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><small>Extract the ZIP. In Chrome 120+ open Manage extensions, turn on Developer mode and choose Load unpacked. Select the extracted folder. Refresh your desk and open Data &amp; connections → Semstr Connect → Pair this browser. Use a private profile. Portal formats are still being tested.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
-app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.11.1")
+app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><img src="/connect-guide.svg" alt="Extract ZIP, load unpacked, then pair your desk" style="display:block;width:100%;height:auto"><small>1. Extract the ZIP into a folder you can keep. Use a private desktop Chrome profile (120+).</small><small>2. Open chrome://extensions, turn on Developer mode and choose Load unpacked. Select the folder with manifest.json.</small><small>3. Refresh your desk. Choose Data &amp; connections → Semstr Connect → Pair this browser. Check for Connected.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
+app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.12.0")
 app=edit(app,"${btn('transfer','Data & connections','outline')}</div>","${btn('transfer','Data & connections','outline')}${mode==='personal'?btn('connect','Connect','link'):''}</div>")
 // Store display choices separately from academic records. A change to one
 // preference in a second tab must not overwrite the other preference.
@@ -38,6 +38,9 @@ app=edit(app,"db.dark=!db.dark;save();theme();","db.dark=!db.dark;saveAppearance
 app=edit(app,"db.accent=colors[d.accent];","const previousAccent=db.accent;db.accent=colors[d.accent]||previousAccent;")
 app=edit(app,"d.first!==x)];finish()","d.first!==x)];finish();if(db.accent!==previousAccent)saveAppearance('accent')")
 app=edit(app,'The first widget stays visible.','The first widget stays visible. Theme and accent are saved in this browser.')
+const remember='<label class="inline"><input id="remember" type="checkbox">Keep me signed in on this private browser</label>'
+app=edit(app,'${hosted.authenticated()?"":btn("login","SNU Google sign-in · Cloud beta","link")}', '${hosted.authenticated()?btn("copyDesk","Copy a device desk","link"):btn("login","Sign in with SNU Google","link")+"<br>"+'+JSON.stringify(remember)+'}')
+app=edit(app,"case 'device':","case 'copyDesk':window.DeskTransfer.review();break; case 'device':")
 write('app.js',app)
 let html=edit(read('index.html'),'src="host.js"','src="device.js"')
 for(const name of ['app','cloud','data','gpa-ui']){
@@ -54,6 +57,8 @@ app=edit(app,'Vercel serves the website. Supabase stores your account and privat
 app=edit(app,"btn('logout','Sign out','link')","btn('logout','Leave device desk','link')")
 app=edit(app,"case 'welcome':db.current='';go('Welcome');break;","case 'welcome':hosted.logout();break;")
 app=edit(app,'Check your SNU sign-in, permissions and internet access. No entries were imported.','Check browser storage permissions. Back up any unsaved work before reloading.')
+app=edit(app,'Copy a device desk','Copy to cloud')
+app=edit(app,'window.DeskTransfer.review();', "if(!db.personal||writing||conflict||JSON.stringify(db.personal)!==cloudSaved){notify('Save your device desk before copying.');break}location.assign('/#transfer');")
 write('device-app.js',app)
 let cloud=edit(read('cloud.js'),"function updateCloud(text){","function updateCloud(text){if(text==='Synced')text='Saved on device';")
 cloud=edit(cloud,"updateCloud('Synced');render();hosted.feedback()","if(!current.json){setup={step:1,name:'',target:80};page='Setup'} updateCloud('Synced');render();hosted.feedback()")
@@ -63,7 +68,10 @@ cloud=edit(cloud,"btn('logout','Sign out'","btn('logout','Back to Semstr'")
 cloud=edit(cloud,'Unsaved · Check connection','Unsaved · Export a backup and check storage')
 write('device-cloud.js',cloud.replaceAll('cloud copy','device copy'))
 let localData=edit(read('data.js'),'SNU account · ','Browser only · ').replaceAll('cloud copy','device copy')
-localData=edit(localData,'</small>',`</small>\${active?'<small>Tasks stay in this browser. <a class="blue" href="/" target="_blank" rel="noopener noreferrer">Open Semstr for SNU sign-in</a> to use a separate cloud desk. Your device entries stay here.</small>':''}`)
+localData=edit(localData,'</small>',`</small>\${active?btn('copyDesk','Copy to cloud','primary')+'<small>Review a one-time copy to your SNU account. The original stays here.</small>':''}`)
+write('data.js',edit(read('data.js'),'</small>',`</small>\${active?btn('copyDesk','Copy from this device','outline'):''}`))
+write('index.html',edit(read('index.html'),'</body>','<script src="transfer.js"></script></body>'))
+for(const file of ['transfer.js','connect-guide.svg'])fs.copyFileSync(file,'public/'+file)
 write('device-data.js',localData)
 write('device-gpa-ui.js',read('gpa-ui.js').replaceAll('cloud copy','device copy').replaceAll('Cloud copy','Device copy').replaceAll('the cloud save','the device save').replace('Wait for Synced','Wait for Saved on device'))
 
