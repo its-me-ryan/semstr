@@ -3,7 +3,22 @@ const ConnectWorker=(()=>{
  const bb='https://blackboard.snu.edu.in',popup=chrome.runtime.getURL('popup.html');
  const local=chrome.storage.local;
  chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'}).catch(()=>{});
- const read=async()=> (await local.get('bridge')).bridge;
+ const deadlineMinutes=24*60;
+ // v0.10 cached the alert instant, one hour before each deadline.
+ // Only shift legacy deadline alarms. Never rewrite desk data or opt-in flags.
+ function normalize(entries,lead){
+  return entries.filter(x=>x&&Number.isFinite(x.at)&&['class','deadline'].includes(x.type))
+   .map(({at,type})=>({type,at:type==='deadline'&&lead==null?at-(deadlineMinutes-60)*60000:at}))
+   .filter(x=>x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,1000)
+ }
+ async function read(){
+  const c=(await local.get('bridge')).bridge;
+  if(c&&c.deadlineMinutes==null){
+   c.plan=normalize(c.plan,undefined);c.deadlineMinutes=deadlineMinutes;
+   await local.set({bridge:c});await plan(c)
+  }
+  return c
+ }
  const alarm='semstr-reminder',expire='semstr-expire',watch='semstr-stream';
  const fresh=c=>{c.queue=c.queue.filter(i=>i.at>Date.now()-86400000).slice(-100);c.seen=c.seen.filter(i=>i.at>Date.now()-86400000).slice(-250);return c};
  const save=async c=>{
@@ -77,15 +92,16 @@ const ConnectWorker=(()=>{
   }
   if(!desk||!/^[a-f0-9-]{36}$/i.test(m.owner))return;
   if(c&&c.owner!==m.owner)return {other:true};
-  if(m.kind==='bridgeOn'&&!c){c={owner:m.owner,queue:[],seen:[],last:{},watch:false,remind:false,plan:[]};await save(c)}
+  if(m.kind==='bridgeOn'&&!c){c={owner:m.owner,queue:[],seen:[],last:{},watch:false,remind:false,deadlineMinutes,plan:[]};await save(c)}
   if(!c)return {enabled:false};
   if(m.kind==='bridgeOff'){await clear();return {enabled:false}}
   if(m.kind==='bridgePlan'){
    if(!m.probe&&c.remind&&Array.isArray(m.plan)){
-    c.plan=m.plan.filter(x=>Number.isFinite(x.at)&&x.at>Date.now()&&['class','deadline'].includes(x.type)).slice(0,1000).map(({at,type})=>({at,type})).sort((a,b)=>a.at-b.at);
+    if(m.deadlineMinutes!=null&&m.deadlineMinutes!==deadlineMinutes)return;
+    c.plan=normalize(m.plan,m.deadlineMinutes);
     await plan(c);await save(c)
    }
-   return {enabled:true,remind:c.remind,count:fresh(c).queue.length}
+   return {enabled:true,deadlineMinutes,remind:c.remind,count:fresh(c).queue.length}
   }
   if(m.kind==='bridgeDismiss'){
    const ids=new Set(m.ids||[]);
@@ -96,7 +112,7 @@ const ConnectWorker=(()=>{
   const attendance=await get();
   if(c.watch&&!await chrome.permissions.contains({origins:[bb+'/*']})){c.watch=false;await save(c)}
   if(c.remind&&!await chrome.permissions.contains({permissions:['notifications']})){c.remind=false;c.plan=[];await plan(c);await save(c)}
-  return {enabled:true,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length}:null}
+  return {enabled:true,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length}:null}
  }
  async function run(a){
   const c=await read();if(!c)return;
@@ -106,7 +122,7 @@ const ConnectWorker=(()=>{
   c.plan=c.plan.filter(x=>x.at>now);await save(c);await plan(c);
   if(events.length&&await chrome.permissions.contains({permissions:['notifications']})){
    const kinds=new Set(events.map(e=>e.type));
-   await chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:'Semstr',message:[kinds.has('class')?'Class in about 10 minutes.':'',kinds.has('deadline')?'Work due in about an hour.':''].filter(Boolean).join(' ')})
+   await chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:'Semstr',message:[kinds.has('class')?'Class in about 10 minutes.':'',kinds.has('deadline')?'Work due in about 24 hours.':''].filter(Boolean).join(' ')})
   }
  }
  async function restart(){const c=await read();if(c){await save(c);await plan(c)}}

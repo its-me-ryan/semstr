@@ -1,15 +1,19 @@
-# Semstr 0.10 · Restricted student beta
+# Semstr 0.10.1 · Restricted student beta
 
 **Release check · 28 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-6yk3px5fl-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.10)
+[App](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-428lsov58-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.10.1)
 
 The website works without Connect. Google login remains identity-only and External / Testing. Keep the ₹0 setup. No Store registration, paid plan, Google publication or invitations are part of this release.
+
+## Reminder correction · 0.10.1
+
+Version 0.10 scheduled a single one-hour deadline alert in error. This update schedules one alert 24 hours ahead in IST. Alerts whose scheduled time has passed are skipped. There is no second alert at one hour. Reminders remain optional. To preserve your on/off setting, replace the files **in the same unpacked folder** and click Reload on Semstr Connect in Manage extensions. Refresh your signed-in desk. The extension migrates its local alarm schedule without changing any desk records.
 
 ## Using Connect
 
 1. On a private desktop browser with the same student account on each site, extract the ZIP. In Chrome 120+ open Manage extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. For upgrades replace the extracted files and click Reload. Refresh the Semstr tab. This is a developer installation.
 2. Open a personal desk → Data & connections → Semstr Connect → Pair this browser. Pin Connect. On Blackboard or an SNU report, choose Read this page. On Gmail select only the academic notice first. Review the source, batch, date and time before saving. Dismiss after verifying Synced. A different due date for the same task can move its deadline. Unclear numeric dates, conflicting batches and ambiguous submissions may be skipped.
-3. Optional popup settings enable visible Blackboard checks after reload and generic desktop alerts for classes in 10 minutes and work due in one hour. Open the synced desk to refresh times after changes. Browser sleep, sign-out or an expired SNU session can interrupt checks. Connect does not browse hidden course pages or submit work.
+3. Optional popup settings enable visible Blackboard checks after reload and generic desktop alerts 10 minutes before class and 24 hours before unfinished deadlines, including assignments, exams and quizzes. Open the synced desk to refresh times after changes. Browser sleep, sign-out or an expired SNU session can interrupt checks. Connect does not browse hidden course pages or submit work.
 4. Separately enable daily SAMS in Attendance → Import SAMS → Semstr Connect. Disable it there before switching accounts. Disconnect imports and reminders in the popup or desk. Only use these features where permitted by SNU.
 
 | Source | Supported review | Fallback |
@@ -21,6 +25,7 @@ The website works without Connect. Google login remains identity-only and Extern
 
 ## Verification and open steps
 
+- Timing regression tests covered assignments, exams, quizzes, IST month boundaries, completed tasks, the unchanged class alert and migration with reminders on and off. Browser notifications were simulated.
 - Local build and npm test passed, including synthetic portal layouts, compiled reader and simulated extension worker, reminders, opt-in, duplicate handling, batch checks, isolation, backup and rollover. Local Postgres tested two dummy owners, stale writes and denied access.
 - Production demo loaded, the manual deadline preview produced the expected time and all ten files in the downloaded ZIP matched the tested package. The extension was not installed in a signed-in student browser. Portal tests use fixtures.
 - Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The separate dashboard Auth Hooks switch requires sign-in to verify.

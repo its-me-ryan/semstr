@@ -7,10 +7,11 @@ const Connect=(()=>{
  const rules='Only use a private browser with the same student signed in on each site. Check every suggestion. Unreviewed imports expire after 24 hours.';
  const at=t=>t?DailySams.local(t).replace('T',' ')+' IST':'Never';
  const action=(id,label)=>'<button class="outline" type="button" id="'+id+'">'+esc(label)+'</button>';
+ const deadlineMinutes=24*60;
  function reminders(){
   const when=(date,minutes)=>Date.parse(date+':00+05:30')-minutes*60000;
   return [...sessions().filter(r=>s.marks[r.id]!=='Cancelled').map(r=>({type:'class',at:when(r.date+'T'+r.start,10)})),
-    ...s.tasks.filter(t=>!t.done).map(t=>({type:'deadline',at:when(t.due,60)}))].filter(x=>x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,1000)
+    ...s.tasks.filter(t=>!t.done).map(t=>({type:'deadline',at:when(t.due,deadlineMinutes)}))].filter(x=>x.at>Date.now()).sort((a,b)=>a.at-b.at).slice(0,1000)
  }
  let sent='',opened=false;
  window.addEventListener('focus',()=>{if(!modal.open){sent='';sync().catch(()=>{})}});
@@ -21,8 +22,8 @@ const Connect=(()=>{
   if(sent===key)return;
   const status=await ask('bridgePlan',{probe:true});
   if(status?.enabled&&!status.remind)sent=key;
-  if(status?.enabled&&status.remind&&s===db.personal&&mode==='personal'&&key===hosted.attendanceId()+JSON.stringify(reminders())){
-   const done=await ask('bridgePlan',{plan:reminders()});if(done?.remind)sent=key
+  if(status?.enabled&&status.remind&&status.deadlineMinutes===deadlineMinutes&&s===db.personal&&mode==='personal'&&key===hosted.attendanceId()+JSON.stringify(reminders())){
+   const done=await ask('bridgePlan',{plan:reminders(),deadlineMinutes});if(done?.remind)sent=key
   }
  }
  function eligible(i){
@@ -80,7 +81,8 @@ const Connect=(()=>{
    if(!state.enabled){box.innerHTML='<p>'+rules+'</p><small>Pairing allows this extension to hold your desk ID, check times and academic suggestions locally. Use the toolbar popup to enable Blackboard watch and reminders separately. SAMS has its own switch.</small>'+action('pairDesk','Pair this browser');$('pairDesk').onclick=()=>refresh('bridgeOn');return}
    sent='';sync().catch(()=>{});
    const list=state.queue;
-   box.innerHTML='<p>'+rules+'</p><small>Open a report and choose Read this page in the extension. For Gmail, select the notice first. Optional Blackboard watch checks visible pages. Reminders run 10 minutes before class and one hour before unfinished deadlines.</small>'+
+   box.innerHTML='<p>'+rules+'</p><small>Open a report and choose Read this page in the extension. For Gmail, select the notice first. Optional Blackboard watch checks visible pages. Reminders run 10 minutes before class and 24 hours before unfinished deadlines, including assignments, exams and quizzes.</small>'+
+   (state.deadlineMinutes!==deadlineMinutes?'<p class="warning">Your old extension uses one-hour alerts. Replace the files in the same folder, click Reload in Manage extensions and refresh Semstr for 24-hour alerts.</p>'+install():'')+
    '<strong>'+list.length+' queued · Blackboard watch '+(state.watch?'on':'off')+' · Reminders '+(state.remind?'on':'off')+'</strong>'+
    ['Blackboard','SNU','Selected email'].map(x=>'<small>'+x+' · Last checked '+at(state.last[x]?.at)+(state.last[x]?' · '+state.last[x].count+' found':'')+'</small>').join('')+
    '<small>SAMS · '+(state.sams?'Last checked '+at(state.sams.at)+' · '+esc(state.sams.error||state.sams.count+' reports'):'Off')+'</small>'+
