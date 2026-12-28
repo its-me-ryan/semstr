@@ -7,7 +7,7 @@ require('./sams-build.cjs')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const manifest=JSON.parse(source('manifest.json'))
-assert.equal(manifest.version,'0.12.0')
+assert.equal(manifest.version,'0.13.0')
 assert(!JSON.stringify(manifest).includes('<all_urls>'))
 for(const file of Object.keys(zip))if(file.endsWith('.js'))new vm.Script(source(file))
 const bb='https://blackboard.snu.edu.in',snu='https://example.snu.edu.in',gmail='https://mail.google.com'
@@ -86,7 +86,7 @@ async function exercise(){
  runtime:{id:'demo',getURL:n=>'chrome-extension://demo/'+n,onInstalled:on('installed'),onStartup:on('start'),onMessage:on('msg')},
  notifications:{create:async a=>notifications.push(a)},scripting:{registerContentScripts:async()=>{},unregisterContentScripts:async()=>{}}}
  let time=now
- const context=vm.createContext({Date:class extends Date{static now(){return time}},crypto:globalThis.crypto,TextEncoder,chrome,importScripts:(...files)=>files.forEach(f=>vm.runInContext(source(f),context))})
+ const context=vm.createContext({Date:class extends Date{static now(){return time}},crypto:globalThis.crypto,TextEncoder,URL,chrome,importScripts:(...files)=>files.forEach(f=>vm.runInContext(source(f),context))})
  vm.runInContext(source('sams-worker.js'),context)
  const owner='00000000-0000-0000-0000-000000000011'
  const desk={id:'demo',origin:S.site,frameId:0,tab:{id:1}},portal={...desk,origin:bb},popup={id:'demo',url:'chrome-extension://demo/popup.html'}
@@ -107,6 +107,62 @@ async function exercise(){
  assert.equal(info.last.Blackboard.at,now)
  await send('bridgeDismiss',desk,{ids:[info.queue[0].id]})
  assert.equal((await send('stream',portal,{data})).added,0)
+ const mem={},seenTabs=[],tabList=[{id:6,url:bb+'/list'},{id:7,url:'https://erp.snu.edu.in/schedule'},{id:8,url:'https://mail.google.com/mail'}]
+ chrome.storage.session={get:async()=>structuredClone(mem),set:async v=>Object.assign(mem,v),remove:async k=>delete mem[k]}
+ let active,opened=0
+ chrome.tabs={query:async()=>[active],get:async id=>tabList.find(t=>t.id===id),create:async()=>({id:100+opened++})}
+ chrome.scripting.executeScript=async({target,files})=>{
+  assert.equal(files[0],'linked.js')
+  seenTabs.push(target.tabId)
+  return [{result:{source:['Blackboard','SNU','Selected email'][target.tabId-6],items:[]}}]
+ }
+ const control=(setting,on,extra)=>send('bridgeControl',desk,{setting,on,...extra})
+ chrome.permissions.contains=async()=>false
+ const request=await control('remind',true)
+ assert.match(request.controls.message,/Chrome approval/)
+ const approval=mem.approval,tab={...popup,tab:{id:100},frameId:0}
+ assert(!request.remind)
+ chrome.permissions.contains=async()=>true
+ assert(!(await send('approveFeature',tab,{id:'bad',setting:'remind'})).enabled)
+ assert((await send('approveFeature',tab,{id:approval.id,setting:'remind'})).enabled)
+ assert(!(await send('approveFeature',tab,{id:approval.id,setting:'remind'})).enabled)
+ assert(!(await control('remind',false)).remind)
+ opened=0
+ for(active of tabList)assert((await send('linkReport',popup)).linked)
+ assert.equal((await send('bridgeInfo')).controls.links.SNU,1)
+ assert((await send('bridgeCheck',desk,{owner:owner.replace('11','33')})).other)
+ assert.equal(seenTabs.length,0)
+ await send('bridgeCheck')
+ assert.deepEqual(seenTabs.splice(0),[6,7,8])
+ await control('Blackboard',false);await control('auto',true)
+ assert(alarms.has('semstr-auto'))
+ await events.alarm({name:'semstr-auto'})
+ assert.deepEqual(seenTabs.splice(0),[7])
+ await control('Selected email',false)
+ await control('once',false,{when:time+120000})
+ assert.equal(alarms.get('semstr-once'),time+120000)
+ time+=120000;await events.alarm({name:'semstr-once'});await events.alarm({name:'semstr-once'})
+ assert.deepEqual(seenTabs.splice(0),[7])
+ await control('once',false,{when:time+120000})
+ await control('auto',false)
+ assert(!alarms.has('semstr-auto')&&!alarms.has('semstr-once'))
+ await events.alarm({name:'semstr-auto'})
+ assert.equal(seenTabs.length,0)
+ await send('enable',desk,{days:[],manual:true})
+ assert(storage.config.paused)
+ await send('bridgeCheck')
+ assert.equal(opened,1)
+ await control('auto',true);assert(!storage.config.paused)
+ await control('auto',false);assert(storage.config.paused)
+ await send('disable')
+ tabList[1].url='https://wrong.example'
+ const report=(await send('bridgeCheck')).controls.report
+ assert.match(report.results.join(' '),/relink/)
+ await control('clearLinks',true);assert.equal(mem.links,undefined)
+ await control('Blackboard',true);await control('Selected email',true)
+ console.log('Connect switches, owner binding, scheduled run, manual pause, SAMS, origin drift and unlink passed.')
+
+ await send('watch',popup,{on:true})
  const oldPlan=[{type:'class',at:time+120000},{type:'deadline',at:time+60000+23*3600000},{type:'deadline',at:time+3600000}]
  delete storage.bridge.deadlineMinutes
  storage.bridge.plan=structuredClone(oldPlan)

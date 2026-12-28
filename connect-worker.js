@@ -30,12 +30,12 @@ const ConnectWorker=(()=>{
   await chrome.alarms.clear(alarm);
   if(c.remind&&c.plan.length)await chrome.alarms.create(alarm,{when:Math.max(Date.now()+1000,c.plan[0].at)})
  }
- async function unwatch(){
+ async function unwatch(revoke=true){
   await chrome.scripting.unregisterContentScripts({ids:[watch]}).catch(()=>{});
-  await chrome.permissions.remove({origins:[bb+'/*']}).catch(()=>{})
+  if(revoke)await chrome.permissions.remove({origins:[bb+'/*']}).catch(()=>{})
  }
  async function clear(){
-  await local.remove('bridge');await chrome.alarms.clear(alarm);await chrome.alarms.clear(expire);
+  await unlink();await chrome.alarms.clear(autoAlarm);await chrome.alarms.clear(onceAlarm);await local.remove('bridge');await chrome.alarms.clear(alarm);await chrome.alarms.clear(expire);
   await unwatch();await chrome.permissions.remove({permissions:['notifications']}).catch(()=>{});await badge('')
  }
  async function add(c,data,auto){
@@ -43,7 +43,7 @@ const ConnectWorker=(()=>{
   const at=Date.now();fresh(c);
   let added=0;
   for(const item of data.items){
-   if(!['week','attendance','due','notice','submitted','cancel','gpa'].includes(item?.type)||auto&&!['due','notice','submitted','cancel'].includes(item.type))continue;
+   if(!['week','attendance','due','notice','submitted','cancel','gpa'].includes(item?.type)||auto&&data.source==='Blackboard'&&!['due','notice','submitted','cancel'].includes(item.type))continue;
    const raw=JSON.stringify(item);if(raw.length>32000)continue;
    if(c.queue.some(q=>JSON.stringify(q.item)===raw))continue;
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))).join('.');
@@ -54,6 +54,106 @@ const ConnectWorker=(()=>{
   c.last[data.source]={at,count:data.items.length,added};
   await save(c);return {added,count:data.items.length,total:c.queue.length}
  }
+ // A link is a tab-specific activeTab grant, never a cookie or saved portal URL.
+ const autoAlarm='semstr-auto',onceAlarm='semstr-once'
+ const sources=['Blackboard','SNU','Selected email']
+ const settings=c=>({Blackboard:true,SNU:true,'Selected email':true,...c.sources})
+ const links=async c=>((await chrome.storage.session?.get('links'))?.links||[]).filter(x=>x.owner===c.owner)
+ async function unlink(){await chrome.storage.session?.remove('links');await chrome.storage.session?.remove('approval')}
+ async function link(c){
+  const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
+  if(!tab?.url)return {error:'Open the report and click Connect again.'}
+  const u=new URL(tab.url)
+  const source=u.origin===bb?'Blackboard':u.origin==='https://mail.google.com'?'Selected email':
+    u.protocol==='https:'&&/(^|\.)snu\.edu\.in$/i.test(u.hostname)&&u.origin!==new URL(DailySams.page).origin?'SNU':null
+  if(!source)return {error:'Link a Blackboard list, ERP report or Gmail selection. Use the SAMS switch for attendance.'}
+  const list=(await links(c)).filter(x=>x.tab!==tab.id)
+  if(list.length>=10)return {error:'Ten tabs linked. Clear links in Semstr to start again.'}
+  list.push({tab:tab.id,origin:u.origin,owner:c.owner,source})
+  await chrome.storage.session.set({links:list})
+  return {linked:source,off:!settings(c)[source]}
+ }
+ async function timers(c){
+  await chrome.alarms.clear(autoAlarm);await chrome.alarms.clear(onceAlarm)
+  if(c.auto&&(settings(c).SNU||settings(c).Blackboard))
+   await chrome.alarms.create(autoAlarm,{delayInMinutes:30,periodInMinutes:30})
+  if(c.once>Date.now())await chrome.alarms.create(onceAlarm,{when:c.once})
+  else delete c.once
+ }
+ async function bulk(c,reason){
+  const enabled=settings(c),all=await links(c),results=[]
+  for(const source of sources){
+   if(!enabled[source])continue
+   const name=source==='SNU'?'ERP':source
+   if(source==='Selected email'&&reason==='auto'){results.push('Gmail · select text for an explicit check');continue}
+   const list=all.filter(x=>x.source===source)
+   if(!list.length){results.push(name+' · link a tab in the popup');continue}
+   let ok=0,added=0
+   for(const x of list){
+    try{
+     const tab=await chrome.tabs.get(x.tab)
+     if(!tab.url||tab.pendingUrl||new URL(tab.url).origin!==x.origin||tab.discarded)continue
+     const [out]=await chrome.scripting.executeScript({target:{tabId:x.tab},files:['linked.js']})
+     if(out?.result?.source!==source)continue
+     const data=out.result
+     if(source==='SNU')data.items=data.items.filter(i=>['week','due','gpa'].includes(i.type))
+     const res=await add(c,data,true)
+     if(res){ok++;added+=res.added}
+    }catch{}
+   }
+   results.push(name+' · '+ok+'/'+list.length+' tabs read · '+added+' new'+(ok<list.length?' · reopen and relink unavailable tabs':''))
+  }
+  const cfg=await get()
+  if(cfg&&cfg.owner===c.owner&&reason!=='auto'){
+   try{await check(cfg,true);results.push('SAMS · requested, refresh for results')}
+   catch{results.push('SAMS · could not start')}
+  }
+  c.report={at:Date.now(),results:results.length?results:['No import sources enabled.']}
+  await save(c)
+ }
+ async function controls(c,m){
+  const k=m.setting,on=m.on===true
+  if(sources.includes(k)){
+   c.sources={...settings(c),[k]:on}
+   if(k==='Blackboard'&&!on&&c.watch){c.watch=false;await unwatch(false)}
+  }else if(k==='auto'){
+   c.auto=on
+   const cfg=await get()
+   if(cfg&&cfg.owner===c.owner){
+    cfg.paused=!on;await chrome.alarms.clear('retry');await saveConfig(cfg);await schedule(cfg)
+   }
+   if(!on){delete c.once;if(c.watch){c.watch=false;await unwatch(false)}}
+  }else if(k==='once'){
+   if(m.when===0)delete c.once
+   else if(Number.isSafeInteger(m.when)&&m.when>Date.now()&&m.when<=Date.now()+31*86400000)c.once=m.when
+   else return 'Choose a future time within 31 days.'
+  }else if(k==='clearLinks'){await unlink();delete c.once;delete c.report}
+  else if(k==='watch'||k==='remind'){
+   const permission=k==='watch'?{origins:[bb+'/*']}:{permissions:['notifications']}
+   if(k==='watch'&&on&&(!c.auto||!settings(c).Blackboard))return 'Enable Automatic and Blackboard first.'
+   if(on&&!await chrome.permissions.contains(permission)){
+    if(m.approved)return 'Permission unavailable. Check Chrome permissions.'
+    const id=crypto.randomUUID()
+    await chrome.storage.session.set({approval:{owner:c.owner,id,k,until:Date.now()+120000}})
+    await chrome.tabs.create({url:popup+'#'+k+'-'+id})
+    return 'Chrome approval opens in a new tab. Return here after approval and refresh the queue.'
+   }
+   if(k==='watch'){
+    if(on){
+     await chrome.scripting.unregisterContentScripts({ids:[watch]}).catch(()=>{})
+     await chrome.scripting.registerContentScripts([{id:watch,matches:[bb+'/*'],js:['watch.js'],runAt:'document_idle'}])
+    }else await unwatch(false)
+    c.watch=on
+   }else{
+    c.remind=on
+    if(!on)c.plan=[]
+    await plan(c)
+   }
+  }else return 'Unknown control.'
+  await timers(c);await save(c)
+ }
+
+
  async function handle(m,sender){
   if(sender.id!==chrome.runtime.id)return;
   const fromPopup=sender.url===popup&&!sender.tab,desk=sender.origin===DailySams.site&&sender.frameId===0&&sender.tab;
@@ -63,9 +163,17 @@ const ConnectWorker=(()=>{
    if(!c?.watch||!await chrome.permissions.contains({origins:[bb+'/*']})||sender.origin!==bb||!sender.tab||sender.frameId!==0||m.data?.source!=='Blackboard')return;
    return add(c,m.data,true)
   }
+  if(m.kind==='approveFeature'&&sender.tab&&sender.frameId===0&&sender.url?.split('#')[0]===popup){
+   const grant=(await chrome.storage.session.get('approval')).approval
+   if(!c||!grant||grant.id!==m.id||grant.k!==m.setting||grant.owner!==c.owner||grant.until<Date.now())return {error:'Expired request. Start again in your desk.'}
+   await chrome.storage.session.remove('approval')
+   const error=await controls(c,{setting:grant.k,on:true,approved:true})
+   return error?{error}:{enabled:true}
+  }
   if(fromPopup){
    if(m.kind==='resetBridge'){await clear();return {enabled:false}}
    if(!c)return {enabled:false};
+   if(m.kind==='linkReport')return link(c);
    if(m.kind==='portal'){
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     const url=new URL(tab.url);
@@ -79,7 +187,10 @@ const ConnectWorker=(()=>{
     else if(await chrome.permissions.contains({origins:[bb+'/*']})){
      await chrome.scripting.unregisterContentScripts({ids:[watch]}).catch(()=>{});
      await chrome.scripting.registerContentScripts([{id:watch,matches:[bb+'/*'],js:['watch.js'],runAt:'document_idle'}]);
-     c.watch=true
+     c.watch=true;c.auto=true
+     const cfg=await get()
+     if(cfg?.owner===c.owner&&cfg.paused){cfg.paused=false;await saveConfig(cfg);await schedule(cfg)}
+     c.sources={...settings(c),Blackboard:true};await timers(c)
     }
     await save(c)
    }
@@ -94,7 +205,11 @@ const ConnectWorker=(()=>{
   if(c&&c.owner!==m.owner)return {other:true};
   if(m.kind==='bridgeOn'&&!c){c={owner:m.owner,device:m.device===true,queue:[],seen:[],last:{},watch:false,remind:false,deadlineMinutes,plan:[]};await save(c)}
   if(!c)return {enabled:false};
+  if(c.auto==null){const existing=await get();c.auto=!!(c.watch||existing?.owner===c.owner&&!existing.paused);await save(c)}
   if(m.kind==='bridgeOff'){await clear();return {enabled:false}}
+  let message=''
+  if(m.kind==='bridgeControl')message=await controls(c,m)||''
+  if(m.kind==='bridgeCheck')await bulk(c,'now')
   if(m.kind==='bridgePlan'){
    if(!m.probe&&c.remind&&Array.isArray(m.plan)){
     if(m.deadlineMinutes!=null&&m.deadlineMinutes!==deadlineMinutes)return;
@@ -108,14 +223,26 @@ const ConnectWorker=(()=>{
    c.queue=c.queue.filter(q=>{if(!ids.has(q.id))return true;c.seen.push({at:Date.now(),digest:q.digest});return false});
    await save(c)
   }
-  if(m.kind==='bridgeReset'){c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
+  if(m.kind==='bridgeReset'){await unlink();delete c.once;delete c.report;await timers(c);c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
   const attendance=await get();
   if(c.watch&&!await chrome.permissions.contains({origins:[bb+'/*']})){c.watch=false;await save(c)}
   if(c.remind&&!await chrome.permissions.contains({permissions:['notifications']})){c.remind=false;c.plan=[];await plan(c);await save(c)}
-  return {enabled:true,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length}:null}
+  const linked=await links(c)
+  const controlsState={auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:settings(c),once:c.once,report:c.report,message,
+   links:Object.fromEntries(sources.map(k=>[k,linked.filter(x=>x.source===k).length]))}
+  return {enabled:true,controls:controlsState,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length,busy:!!attendance.active}:null}
  }
  async function run(a){
   const c=await read();if(!c)return;
+  if(a.name===autoAlarm){if(c.auto)await bulk(c,'auto');return}
+  if(a.name===onceAlarm){
+   if(!c.once||c.once>Date.now()+1000)return
+   const delay=Date.now()-c.once
+   delete c.once;await save(c)
+   if(delay<=300000)await bulk(c,'once')
+   else{c.report={at:Date.now(),results:['Scheduled check missed. Use Check all now.']};await save(c)}
+   return
+  }
   if(a.name===expire){await save(c);return}
   if(a.name!==alarm||!c.remind)return;
   const now=Date.now(),events=c.plan.filter(x=>x.at<=now&&now-x.at<300000);
@@ -125,7 +252,7 @@ const ConnectWorker=(()=>{
    await chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:'Semstr',message:[kinds.has('class')?'Class in about 10 minutes.':'',kinds.has('deadline')?'Work due in about 24 hours.':''].filter(Boolean).join(' ')})
   }
  }
- async function restart(){const c=await read();if(c){await save(c);await plan(c)}}
- return {handle,run,restart}
+ async function restart(){const c=await read();if(c){if(c.once&&c.once<=Date.now())c.report={at:Date.now(),results:["Missed check. Relink your tabs and check again."]};await timers(c);await save(c);await plan(c)}}
+ return {handle,run,restart,timers}
 })();
 

@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const {zipSync,strToU8}=require('fflate');
 const S=require('./sams.js');
 const manifest={
- manifest_version:3,name:'Semstr Connect',version:'0.12.0',minimum_chrome_version:'120',
+ manifest_version:3,name:'Semstr Connect',version:'0.13.0',minimum_chrome_version:'120',
  description:'Review SNU timetables, results, attendance and deadlines. Optional Blackboard watch and local reminders.',
  host_permissions:[S.site+'/*'],permissions:['storage','alarms','activeTab','scripting'],optional_permissions:['notifications'],optional_host_permissions:['https://blackboard.snu.edu.in/*'],
  action:{default_title:'Semstr Connect',default_popup:'popup.html',default_icon:'icon.png'},
@@ -23,7 +23,7 @@ const parser=section('dist/parser.js','const goodDate','function parseIcs').repl
 const grid=section('erp.mjs','const weekdays','export async function readERP').replace('export function parseGrid','function parseGrid');
 const bundle=['const shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);',parser,grid,
  fs.readFileSync('sams.js','utf8'),fs.readFileSync('term-gpa.js','utf8'),fs.readFileSync('connect-read.js','utf8')].join('\n');
-for(const [name,tail] of [['read.js','return scanPortal(false)'],['watch.js',"if(!globalThis.semstrWatching){\n globalThis.semstrWatching=true;\n let last='',timer;\n const scan=async()=>{\n  if(document.visibilityState!=='visible'||!chrome.runtime?.id)return;\n  if(!await chrome.runtime.sendMessage({kind:'watching'}).catch(()=>false))return;\n  const data=scanPortal(true);\n  if(!data)return;\n  const current=JSON.stringify(data);\n  if(last===current&&Date.now()-globalThis.lastRead<60000)return;globalThis.lastRead=Date.now();\n  last=current;chrome.runtime.sendMessage({kind:'stream',data}).catch(()=>{})\n };\n const changed=()=>{if(!timer)timer=setTimeout(()=>{timer=null;scan()},1700)};\n new MutationObserver(changed).observe(document.body,{childList:true,subtree:true,characterData:true});\n document.addEventListener('visibilitychange',changed);\n changed()\n}"]]){
+for(const [name,tail] of [['linked.js',"if(location.origin==='https://mail.google.com'&&!String(document.getSelection()||'').trim())return null;return scanPortal(false)"],['read.js','return scanPortal(false)'],['watch.js',"if(!globalThis.semstrWatching){\n globalThis.semstrWatching=true;\n let last='',timer;\n const scan=async()=>{\n  if(document.visibilityState!=='visible'||!chrome.runtime?.id)return;\n  if(!await chrome.runtime.sendMessage({kind:'watching'}).catch(()=>false))return;\n  const data=scanPortal(true);\n  if(!data)return;\n  const current=JSON.stringify(data);\n  if(last===current&&Date.now()-globalThis.lastRead<60000)return;globalThis.lastRead=Date.now();\n  last=current;chrome.runtime.sendMessage({kind:'stream',data}).catch(()=>{})\n };\n const changed=()=>{if(!timer)timer=setTimeout(()=>{timer=null;scan()},1700)};\n new MutationObserver(changed).observe(document.body,{childList:true,subtree:true,characterData:true});\n document.addEventListener('visibilitychange',changed);\n changed()\n}"]]){
  const script='(()=>{\n'+bundle+'\n'+tail+'\n})()';
  new (require('node:vm').Script)(script);
  entries[name]=strToU8(script)

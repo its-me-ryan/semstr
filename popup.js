@@ -9,6 +9,12 @@ async function refresh(note){
  el('watch').textContent=(current?.watch?'Stop':'Start')+' Blackboard watch';
  el('remind').textContent=(current?.remind?'Disable':'Enable')+' class and deadline reminders'
 }
+el('link').onclick=async()=>{
+ try{
+  const r=await send('linkReport')
+  el('status').textContent=r?.linked?(r.linked==='SNU'?'ERP':r.linked)+' linked. '+(r.off?'Enable it in the desk.':'Use Check all in Semstr.'):r?.error||'Pair your desk first.'
+ }catch{el('status').textContent='Could not link this tab. Use Read this page.'}
+};
 el('scan').onclick=async()=>{
  el('scan').disabled=true;el('status').textContent='Reading visible academic entries…';
  try{
@@ -34,4 +40,20 @@ el('open').onclick=async()=>{
  await chrome.tabs.update(tab.id,{active:true})
 };
 el('clear').onclick=async()=>{await send('resetBridge');await refresh()};
-refresh();
+const request=location.hash.match(/^#(watch|remind)-([a-f0-9-]{36})$/)
+if(!request)refresh()
+else{
+ const [,setting,id]=request
+ el('pairState').textContent=setting==='watch'?'Allow Blackboard watch?':'Allow desktop reminders?'
+ el('status').textContent=setting==='watch'?'Connect will read visible Blackboard lists and queue academic suggestions for review.':'Connect can notify you before class and unfinished deadlines.'
+ el('open').textContent='Continue to Chrome approval'
+ el('open').onclick=async()=>{
+  try{
+   const ok=await chrome.permissions.request(setting==='watch'?{origins:['https://blackboard.snu.edu.in/*']}:{permissions:['notifications']})
+   if(!ok){el('status').textContent='Permission declined. Close this tab to return.';return}
+   const result=await chrome.runtime.sendMessage({kind:'approveFeature',id,setting})
+   el('status').textContent=result?.enabled?'Enabled. Close this tab and return to Semstr.':result?.error||'Check the setting in your desk.'
+   el('open').hidden=true;el('open').style.display='none'
+  }catch{el('status').textContent='Permission unavailable. Return to your desk and try again.'}
+ }
+}

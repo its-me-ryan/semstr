@@ -12,8 +12,9 @@ const save=async cfg=>{
  await chrome.storage.local.set({config:cfg});
  await badge(cfg.queue.length?String(cfg.queue.length):cfg.error?'!':'')
 };
+const saveConfig=save;
 async function schedule(cfg){
- await chrome.alarms.clear('daily');
+ await chrome.alarms.clear('daily');if(cfg.paused)return;
  const next=cfg.days.find(d=>d.date>=date()&&d.date>cfg.done);
  if(next)await chrome.alarms.create('daily',{when:Math.max(Date.now()+5000,next.when)});
 }
@@ -46,7 +47,7 @@ async function receive(cfg,msg,sender){
  }
 }
 async function onMessage(msg,sender){
- if(['stream','watching','resetBridge','portal','watch','remind','summary','bridgeOn','bridgeOff','bridgeInfo','bridgePlan','bridgeDismiss','bridgeReset'].includes(msg?.kind))return ConnectWorker.handle(msg,sender);
+ if(['approveFeature','linkReport','bridgeControl','bridgeCheck','stream','watching','resetBridge','portal','watch','remind','summary','bridgeOn','bridgeOff','bridgeInfo','bridgePlan','bridgeDismiss','bridgeReset'].includes(msg?.kind))return ConnectWorker.handle(msg,sender);
  if(!sender.tab||sender.frameId!==0)return;
  let cfg=await get();
  if(msg.kind==='bridgeSamsReset'&&sender.origin===S.site&&cfg&&cfg.owner===msg.owner){
@@ -63,6 +64,9 @@ async function onMessage(msg,sender){
  if(msg.kind==='enable'){
   if(cfg&&cfg.owner!==msg.owner)return {other:true};
   cfg??={owner:msg.owner,days:[],queue:[],done:'',error:''}
+  const paired=(await chrome.storage.local.get('bridge')).bridge
+  if(paired?.owner===msg.owner&&msg.manual!==true){paired.auto=true;await ConnectWorker.timers(paired);await chrome.storage.local.set({bridge:paired})}
+  cfg.paused=msg.manual===true
  }
  if(!cfg)return {enabled:false};
  if(cfg.owner!==msg.owner)return {other:true};
@@ -76,7 +80,7 @@ async function onMessage(msg,sender){
  if(msg.kind==='dismiss'){cfg.queue=cfg.queue.filter(r=>r.date!==msg.date);await save(cfg)}
  if(msg.kind==='check')await check(cfg,true);
  if(msg.kind==='status')await save(cfg);
- return {enabled:true,queue:cfg.queue,at:cfg.at,error:cfg.error,busy:!!cfg.active}
+ return {enabled:true,queue:cfg.queue,at:cfg.at,error:cfg.error,paused:!!cfg.paused,busy:!!cfg.active}
 }
 let chain=Promise.resolve();
 const serial=f=>chain=chain.then(f,f);
@@ -89,6 +93,7 @@ async function run({name}){
  if(name==='timeout'&&cfg.active){
   delete cfg.active;cfg.error='SAMS unavailable. Sign in via SNUlinks and check again.';await save(cfg)
  }
+ if(cfg.paused)return;
  if(name==='daily'){
   const due=cfg.days.find(d=>d.date>=date()&&d.date>cfg.done&&d.when<=Date.now());
   if(due){
