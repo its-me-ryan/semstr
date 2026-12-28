@@ -1,9 +1,15 @@
-# Semstr 0.11.0 · Release checks and rollback
+# Semstr 0.11.1 · Release checks and rollback
 
 **Release check · 28 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-ca68id4je-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.0)
+[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-bgqvf2z7v-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1)
 
-The website works without Connect. Google login remains identity-only and External / Testing. Keep the ₹0 setup. No Store registration, paid plan, Google publication or invitations are part of this release.
+The website works without Connect. The owner reports External / In production, identity-only sign-in, the signup hook enabled and the Google privacy link saved. Complete the outstanding live checks before broad promotion.
+
+## Appearance patch · 0.11.1
+
+Production `dpl_BGhNwut1fEU5KqcLfQZCGkKLY6Dr` stores mode and accent independently in the current browser. No academic data is moved. The live demo retained dark/teal and light/blue after reload. The device setup page picked up the same dark/teal selection. The full suite passed including both startup paths and blocked preference storage. Connect stays at 0.11.0. Vercel Instant Rollback to `dpl_2fW1oJmKXuokFBrV2EfyNWbTsPwE` restores 0.11.0 without a database migration.
+
+Use a signed-in desk showing **Synced** on each side of the two-account test. **Saved on device** means local storage only. On this build, Data & connections provides a link to open SNU sign-in separately.
 
 ## Public device desk
 
@@ -22,7 +28,7 @@ The full local suite passed again. The deployed Supabase signup function admitte
 | Fresh SNU signup | Use a consenting new SNU account with Google sign-in. Confirm setup opens and a dummy task survives reload. | Pending |
 | Separate SNU desks | Each student adds a distinct dummy task in their own browser. After both see Synced, reload and confirm only the owner's marker appears. Remove both markers. | Pending |
 | Outside Google account | Use a consenting non-SNU account. Confirm denial and no new desk. Record whether Google or Semstr prevented access. | Pending |
-| Google branding | Check the privacy link in the existing Semstr project before publishing identity-only login. | Pending |
+| Google branding | Privacy link and production status reported by the project owner. | Owner confirmed |
 | Connect | Verify each source below with the installed 0.11.0 build. Save no real records during checks. | Simulated only |
 
 ## Live Connect checklist
@@ -40,8 +46,8 @@ Use the same account in a private Chrome profile. Do not share passwords, tokens
 - Timing regression tests covered assignments, exams, quizzes, IST month boundaries, completed tasks, the unchanged class alert and migration with reminders on and off. Browser notifications were simulated.
 - Local build and npm test passed, including synthetic portal layouts, compiled reader and simulated extension worker, reminders, opt-in, duplicate handling, batch checks, isolation, backup and rollover. Local Postgres tested two dummy owners, stale writes and denied access.
 - The extension was not installed in a signed-in student browser. Portal tests use fixtures.
-- Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The separate dashboard Auth Hooks switch requires sign-in to verify.
-- Keep SNU cloud access in testing. Test installation on a clean Chrome profile and compare each portal with the official result. Live two-student isolation is pending. With consent, use two separate SNU profiles and one distinct dummy task per desk. Wait for Synced, reload both, verify each sees only its own test task, then remove both. Verify a new SNU signup, denial of a real outside account and the Google branding privacy link before wider access. Never share passwords or tokens. Recheck free-project health before January.
+- Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The owner confirmed the dashboard hook is enabled.
+- Keep the pilot limited while verifying account isolation. Test installation on a clean Chrome profile and compare each portal with the official result. Live two-student isolation is pending. With consent, use two separate SNU profiles and one distinct dummy task per desk. Wait for Synced, reload both, verify each sees only its own test task, then remove both. Verify a new SNU signup, denial of a real outside account and the Google branding privacy link before wider access. Never share passwords or tokens. Recheck free-project health before January.
 - **Legacy rollback** — preserve [v0.9](https://github.com/its-me-ryan/semstr/releases/tag/v0.9) at fb196bf. Back up the desk, disable both sets of checks, remove the new extension and restore the previous Vercel deployment `dpl_HoAWuAxkKmPsL7nxZ6q9e4GUFT9a` using Instant Rollback. Reload the site. No database migration is needed. Reinstall the earlier ZIP only if required.
 
 [Detailed usage and legacy editions](GUIDE.md) · [Hosting guide](HOSTING.md)

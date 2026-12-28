@@ -33,7 +33,7 @@ An independent planner for SNU students. See what's due, plan your week and trac
 | **Grades** | Review an ERP GPA screenshot, track weighted grades and keep GPA history when starting a new semester. |
 
 > [!TIP]
-> One browser profile holds one device desk. Anyone using that profile can open it. Use **Data & connections → Backup JSON** before clearing site data or changing devices. The SNU cloud beta has separate storage.
+> One browser profile holds one device desk. Anyone using that profile can open it. Use **Data & connections → Backup JSON** before clearing site data or changing devices. The SNU cloud desk has separate storage. Light or dark mode and accent colour stay in the same browser profile across both desks.
 
 ## Semstr Connect
 
@@ -77,5 +77,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.11.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.11.1**](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

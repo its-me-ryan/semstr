@@ -15,8 +15,29 @@ app=edit(app,subtitle,' <small class="inline">${icon("lock")} ${hosted.authentic
 app=edit(app,"case 'login':","case 'device':location.assign('/device.html');break; case 'login':")
 app=edit(app,"if(!hosted.authenticated()){hosted.login();break}","if(!hosted.authenticated()){location.assign('/device.html');break}")
 app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><small>Extract the ZIP. In Chrome 120+ open Manage extensions, turn on Developer mode and choose Load unpacked. Select the extracted folder. Refresh your desk and open Data &amp; connections → Semstr Connect → Pair this browser. Use a private profile. Portal formats are still being tested.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
-app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.11.0")
+app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.11.1")
 app=edit(app,"${btn('transfer','Data & connections','outline')}</div>","${btn('transfer','Data & connections','outline')}${mode==='personal'?btn('connect','Connect','link'):''}</div>")
+// Store display choices separately from academic records. A change to one
+// preference in a second tab must not overwrite the other preference.
+app=edit(app,"function theme(){",`const appearanceKey='semstr.appearance.v1.'
+function loadAppearance(){
+ try{
+  db.dark=localStorage.getItem(appearanceKey+'dark')==='true'
+  const value=localStorage.getItem(appearanceKey+'accent')
+  if(Object.values(colors).includes(value))db.accent=value
+ }catch{}
+}
+function saveAppearance(field){
+ try{localStorage.setItem(appearanceKey+field,String(db[field]))}
+ catch{notify('Theme changed for this tab only. Allow site storage to keep it.')}
+}
+loadAppearance()
+if(document.documentElement)theme()
+function theme(){`)
+app=edit(app,"db.dark=!db.dark;save();theme();","db.dark=!db.dark;saveAppearance('dark');theme();")
+app=edit(app,"db.accent=colors[d.accent];","const previousAccent=db.accent;db.accent=colors[d.accent]||previousAccent;")
+app=edit(app,"d.first!==x)];finish()","d.first!==x)];finish();if(db.accent!==previousAccent)saveAppearance('accent')")
+app=edit(app,'The first widget stays visible.','The first widget stays visible. Theme and accent are saved in this browser.')
 write('app.js',app)
 let html=edit(read('index.html'),'src="host.js"','src="device.js"')
 for(const name of ['app','cloud','data','gpa-ui']){
@@ -41,6 +62,8 @@ cloud=edit(cloud,'Check that you’re signed into the correct SNU account. No cl
 cloud=edit(cloud,"btn('logout','Sign out'","btn('logout','Back to Semstr'")
 cloud=edit(cloud,'Unsaved · Check connection','Unsaved · Export a backup and check storage')
 write('device-cloud.js',cloud.replaceAll('cloud copy','device copy'))
-write('device-data.js',edit(read('data.js'),'SNU account · ','Browser only · ').replaceAll('cloud copy','device copy'))
+let localData=edit(read('data.js'),'SNU account · ','Browser only · ').replaceAll('cloud copy','device copy')
+localData=edit(localData,'</small>',`</small>\${active?'<small>Tasks stay in this browser. <a class="blue" href="/" target="_blank" rel="noopener noreferrer">Open Semstr for SNU sign-in</a> to use a separate cloud desk. Your device entries stay here.</small>':''}`)
+write('device-data.js',localData)
 write('device-gpa-ui.js',read('gpa-ui.js').replaceAll('cloud copy','device copy').replaceAll('Cloud copy','Device copy').replaceAll('the cloud save','the device save').replace('Wait for Synced','Wait for Saved on device'))
 
