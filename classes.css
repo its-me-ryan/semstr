@@ -1,0 +1,17 @@
+.registrar{padding:.55rem .85rem;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--panel);gap:6px;flex-wrap:wrap}
+.registrar .link{display:inline-flex;align-items:center;gap:7px;padding:4px}
+.classPanel.stack{gap:11px}
+.classPanel [hidden],#whenBox[hidden]{display:none!important}
+.classPanel .choices{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+.classPanel .choices label{flex:1;position:relative;cursor:pointer;min-width:0}
+.classPanel .choices input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.classPanel .choices span{display:block;text-align:center;padding:9px 2px;border-radius:11px;font-weight:600;color:var(--muted)}
+.classPanel .choices.days span{font-size:.81rem}
+.classPanel .choices input:checked+span{background:var(--accent);color:var(--on)}
+.classPanel .choices input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+.classPanel .fields{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.classPanel label{min-width:0}
+.classPanel small:empty{display:none}
+.dateLine{border-bottom:1px solid var(--line);padding-bottom:8px}
+.dateLine strong{min-width:64px}.dateLine span{overflow-wrap:anywhere}
+@media(max-width:440px){dialog:has(.classPanel){padding:15px}.classPanel .choices{gap:1px}.classPanel input,.classPanel select{font-size:16px;max-width:100%;padding-inline:7px}.classPanel .choices.days span{font-size:12px}}

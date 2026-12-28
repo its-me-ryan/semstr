@@ -1,0 +1,338 @@
+{
+ "terms": [
+  {
+   "name": "Spring 2027",
+   "url": "https://snu.edu.in/site/assets/files/24802/academic_calendar_spring_2027.pdf",
+   "start": "2027-01-11",
+   "end": "2027-04-29",
+   "events": [
+    {
+     "date": "2027-01-01",
+     "type": "closed",
+     "text": "New Year’s Day"
+    },
+    {
+     "date": "2027-01-08",
+     "type": "info",
+     "text": "I Grade clearance exam"
+    },
+    {
+     "date": "2027-01-11",
+     "type": "start",
+     "text": "Start of classes for all students"
+    },
+    {
+     "date": "2027-01-14",
+     "type": "info",
+     "text": "Makar Sankranti"
+    },
+    {
+     "date": "2027-01-15",
+     "type": "info",
+     "text": "I Grade Result Submission Day"
+    },
+    {
+     "date": "2027-01-18",
+     "type": "info",
+     "text": "Last date to drop half semester CCC courses"
+    },
+    {
+     "date": "2027-01-19",
+     "type": "info",
+     "text": "Last date to add half semester CCC courses"
+    },
+    {
+     "date": "2027-01-25",
+     "type": "info",
+     "text": "Last Date to add full semester UG courses"
+    },
+    {
+     "date": "2027-01-26",
+     "type": "closed",
+     "text": "Republic Day"
+    },
+    {
+     "date": "2027-02-01",
+     "type": "info",
+     "text": "Last date to drop full semester UG courses & last date to add/drop PG and PhD courses"
+    },
+    {
+     "date": "2027-02-13",
+     "type": "info",
+     "text": "Deans’ List Felicitation Ceremony"
+    },
+    {
+     "date": "2027-02-19",
+     "type": "closed",
+     "text": "Breeze / No Class Day"
+    },
+    {
+     "date": "2027-02-20",
+     "type": "closed",
+     "text": "Breeze / No Class Day"
+    },
+    {
+     "date": "2027-02-21",
+     "type": "info",
+     "text": "Breeze"
+    },
+    {
+     "date": "2027-02-22",
+     "type": "info",
+     "text": "Registration open for Second half CCC's"
+    },
+    {
+     "date": "2027-02-26",
+     "type": "halfEnd",
+     "text": "First Half finishes"
+    },
+    {
+     "date": "2027-02-27",
+     "type": "info",
+     "text": "Buffer Day"
+    },
+    {
+     "date": "2027-03-01",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-02",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-03",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-04",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-05",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-06",
+     "type": "closed",
+     "text": "Maha Shivaratri / No Class day"
+    },
+    {
+     "date": "2027-03-08",
+     "type": "exam",
+     "text": "Mid Term Examinations"
+    },
+    {
+     "date": "2027-03-09",
+     "type": "closed",
+     "text": "No Class Day"
+    },
+    {
+     "date": "2027-03-10",
+     "type": "closed",
+     "text": "* Eid"
+    },
+    {
+     "date": "2027-03-11",
+     "type": "halfStart",
+     "text": "Second Half Begins"
+    },
+    {
+     "date": "2027-03-18",
+     "type": "info",
+     "text": "Last date to drop second half CCC courses"
+    },
+    {
+     "date": "2027-03-19",
+     "type": "info",
+     "text": "Last date to add second half CCC courses"
+    },
+    {
+     "date": "2027-03-22",
+     "type": "closed",
+     "text": "Holi"
+    },
+    {
+     "date": "2027-03-26",
+     "type": "info",
+     "text": "Good Friday"
+    },
+    {
+     "date": "2027-04-08",
+     "type": "closed",
+     "text": "SNU Day / No class day"
+    },
+    {
+     "date": "2027-04-14",
+     "type": "closed",
+     "text": "Ambedkar Jayanti"
+    },
+    {
+     "date": "2027-04-15",
+     "type": "info",
+     "text": "Ram Navami"
+    },
+    {
+     "date": "2027-04-19",
+     "type": "info",
+     "text": "Mahavir Jayanti"
+    },
+    {
+     "date": "2027-04-29",
+     "type": "end",
+     "text": "Last Teaching Day"
+    },
+    {
+     "date": "2027-04-30",
+     "type": "info",
+     "text": "Buffer Day"
+    },
+    {
+     "date": "2027-05-01",
+     "type": "info",
+     "text": "Buffer Day"
+    },
+    {
+     "date": "2027-05-03",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-04",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-05",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-06",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-07",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-08",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-10",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-11",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-12",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-13",
+     "type": "exam",
+     "text": "End Term Examinations"
+    },
+    {
+     "date": "2027-05-17",
+     "type": "info",
+     "text": "Id-Ul-Zuha (Bakrid) Last Day for Viewing Answer Sheets"
+    },
+    {
+     "date": "2027-05-19",
+     "type": "info",
+     "text": "Result Submission Day"
+    },
+    {
+     "date": "2027-05-20",
+     "type": "info",
+     "text": "Buddha Purnima"
+    },
+    {
+     "date": "2027-05-21",
+     "type": "info",
+     "text": "Result Declaration Day"
+    },
+    {
+     "date": "2027-05-28",
+     "type": "info",
+     "text": "Reserve day for convocation"
+    },
+    {
+     "date": "2027-05-29",
+     "type": "info",
+     "text": "Reserve day for convocation"
+    }
+   ],
+   "revision": "08565ca686055174"
+  },
+  {
+   "name": "Summer 2027",
+   "url": "https://snu.edu.in/site/assets/files/24802/academic_calendar_summer_2027.pdf",
+   "start": "2027-06-07",
+   "end": "2027-07-21",
+   "events": [
+    {
+     "date": "2027-06-07",
+     "type": "start",
+     "text": "Start of Summer 2027"
+    },
+    {
+     "date": "2027-06-12",
+     "type": "info",
+     "text": "Last date to add Summer semester courses"
+    },
+    {
+     "date": "2027-07-21",
+     "type": "end",
+     "text": "Summer Last Teaching Day"
+    },
+    {
+     "date": "2027-07-23",
+     "type": "exam",
+     "text": "Summer End Term Exam"
+    },
+    {
+     "date": "2027-07-24",
+     "type": "exam",
+     "text": "Summer End Term Exam"
+    },
+    {
+     "date": "2027-07-26",
+     "type": "exam",
+     "text": "Summer End Term Exam"
+    },
+    {
+     "date": "2027-07-27",
+     "type": "info",
+     "text": "Asnwer Sheet Viewing Day"
+    },
+    {
+     "date": "2027-07-28",
+     "type": "info",
+     "text": "Result Submission Day"
+    },
+    {
+     "date": "2027-07-30",
+     "type": "info",
+     "text": "Result Declaration Day"
+    }
+   ],
+   "revision": "dd92297d495e4766"
+  }
+ ],
+ "checked": 1798492270223
+}
