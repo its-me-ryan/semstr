@@ -61,7 +61,7 @@ const samsPanel=(()=>{
  function open(){
   showDialog('Import SAMS','<div class="stack"><small>Choose the view you copied from SNUlinks → SAMS.</small>'+
    button('dailyPaste','Daily Attendance View')+button('regularPaste','Course-wise report')+
-   '<details class="advanced"><summary>Semstr Connect · optional beta</summary><div id="samsConnect" class="stack"><p>Checking extension…</p></div></details></div>');
+   '<details class="advanced"><summary>Semstr Connect · Daily checks</summary><div id="samsConnect" class="stack"><p>Checking extension…</p></div></details></div>');
   $('dailyPaste').onclick=daily;$('regularPaste').onclick=()=>chooseImport('sams');
   const box=$('samsConnect');
   const install='<a class="blue" href="/Semstr-Connect.zip" download>Download extension ZIP</a><small>Experimental for desktop Chrome, Edge, Brave and Opera. Live SAMS compatibility is unverified. Extract the ZIP, open Manage extensions, turn on Developer mode and choose Load unpacked. Select the extracted folder and reload Semstr. Enable only on a private device.</small>';
@@ -79,7 +79,7 @@ const samsPanel=(()=>{
     $('samsEnable').onclick=()=>refresh('enable',{days:days()});return
    }
    const next=days().find(x=>x.when>Date.now());
-   box.innerHTML=info+'<small>'+esc(state.busy?'Checking SAMS. Refresh shortly.':state.error||'Checks enabled.')+'</small>'+
+   box.innerHTML=info+'<small>Last checked · '+(state.at?S.local(state.at).replace('T',' ')+' IST':'Never')+'</small><small>'+esc(state.busy?'Checking SAMS. Refresh shortly.':state.error||'Checks enabled.')+'</small>'+
     (next?'<small>Next planned time · '+S.local(next.when).replace('T',' ')+' IST</small>':'')+
     state.queue.map((r,i)=>button('dailyQ'+i,'Review '+r.date+' · '+r.rows.length+' records')).join('')+
     button('samsRefresh','Refresh queue')+button('samsNow','Check SAMS now')+button('samsOff','Disable and clear local reports');
@@ -89,6 +89,6 @@ const samsPanel=(()=>{
   }
   refresh()
  }
- return {open,sync,disconnect:()=>ask('disable')}
+ return {open,sync,ask,review,disconnect:()=>ask('disable')}
 })();
 

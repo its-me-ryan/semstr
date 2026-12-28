@@ -2,6 +2,9 @@
 (async()=>{
  const S=DailySams;
  if(location.origin===S.site){
+  chrome.runtime.onMessage.addListener((msg,sender)=>{
+   if(sender.id===chrome.runtime.id&&msg.kind==='showDesk')window.postMessage({channel:'semstr-show-connect'},S.site)
+  });
   window.addEventListener('message',async e=>{
    if(e.origin!==S.site||e.source!==window||e.data?.channel!=='semstr-sams-request'||typeof e.data.id!=='string')return;
    const {id,request}=e.data;
@@ -13,6 +16,9 @@
   return
  }
  if(location.href!==S.page||!await chrome.runtime.sendMessage({kind:'probe'}).catch(()=>false))return;
+ if(chrome.runtime.onMessage)chrome.runtime.onMessage.addListener((m,sender,reply)=>{
+  if(sender.id===chrome.runtime.id&&m.kind==='sameReport')reply(location.href===S.page&&document.visibilityState==='hidden')
+ });
  const clean=x=>x.innerText.trim().replace(/\s+/g,' ');
  const expected=['course code','course component','course description','class start time','class end time','attendance status'];
  let left=25;

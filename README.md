@@ -1,63 +1,30 @@
-# Semstr 0.9
+# Semstr 0.10 · Restricted student beta
 
-The hosted beta uses Google identity only and requires an SNU Workspace identity for every desk. See HOSTING.md for setup and privacy.html for data practices. The separate Apps Script edition below has different permissions.
+**Release check · 28 December 2026 IST**  
+[App](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-6yk3px5fl-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.10)
 
-## Semester changes and GPA in the hosted beta
+The website works without Connect. Google login remains identity-only and External / Testing. Keep the ₹0 setup. No Store registration, paid plan, Google publication or invitations are part of this release.
 
-Choose Grades → Read GPA screenshot. Choose a PNG, JPEG or WebP showing one ERP Student term information page. The browser loads Tesseract.js, its WebAssembly engine and English data from this site. Verify the term, reported GPA and graded credits, and select the current or a previous term. You can also enter a result manually. Only confirmed fields are saved. A reported GPA takes precedence over the current course estimate. The estimated CGPA weights each result by graded credits. Keep terms already covered by Prior results out of individual entries. Retakes and rounding can change the official value.
+## Using Connect
 
-Choose Grades → Start new semester. Check your final result or mark it pending, name the next term and download the full backup. Verify you have the file before confirming. The new desk keeps GPA summaries, earlier CGPA and preferences. To add a pending term later, use Enter term GPA and choose Previous semester. To go back, back up any new work and use Data & connections → Restore backup. Restoring replaces the active desk.
+1. On a private desktop browser with the same student account on each site, extract the ZIP. In Chrome 120+ open Manage extensions, enable Developer mode, choose Load unpacked and select the folder containing manifest.json. For upgrades replace the extracted files and click Reload. Refresh the Semstr tab. This is a developer installation.
+2. Open a personal desk → Data & connections → Semstr Connect → Pair this browser. Pin Connect. On Blackboard or an SNU report, choose Read this page. On Gmail select only the academic notice first. Review the source, batch, date and time before saving. Dismiss after verifying Synced. A different due date for the same task can move its deadline. Unclear numeric dates, conflicting batches and ambiguous submissions may be skipped.
+3. Optional popup settings enable visible Blackboard checks after reload and generic desktop alerts for classes in 10 minutes and work due in one hour. Open the synced desk to refresh times after changes. Browser sleep, sign-out or an expired SNU session can interrupt checks. Connect does not browse hidden course pages or submit work.
+4. Separately enable daily SAMS in Attendance → Import SAMS → Semstr Connect. Disable it there before switching accounts. Disconnect imports and reminders in the popup or desk. Only use these features where permitted by SNU.
 
-## Daily attendance in the hosted beta
+| Source | Supported review | Fallback |
+| --- | --- | --- |
+| Blackboard | Visible due dates, changes, quizzes, exams, exact submission matches, notices and explicit dated cancellations | Paste a notice or use ICS |
+| ERP | Seven-column weekly grid, exam schedule rows, term GPA | Print the timetable PDF, use CSV or import a GPA screenshot |
+| SAMS | Dated P/A rows including earlier days, plus scheduled same-day checks | Paste a day or course report |
+| Gmail | User-selected deadline text | Paste, TXT or EML |
 
-Choose Attendance → Import SAMS → Daily Attendance View. Copy the dated table from SAMS or enter the report date when pasting rows without a date. Every row needs a course code, numbered component, start and end, and a P or A. Semstr compares the exact completed meeting in IST. It ignores missing records, conflicting statuses, cancellations and wrong sections. Only checked changes are saved. Course-wise report remains available.
+## Verification and open steps
 
-### Optional Chromium extension for testing
+- Local build and npm test passed, including synthetic portal layouts, compiled reader and simulated extension worker, reminders, opt-in, duplicate handling, batch checks, isolation, backup and rollover. Local Postgres tested two dummy owners, stale writes and denied access.
+- Production demo loaded, the manual deadline preview produced the expected time and all ten files in the downloaded ZIP matched the tested package. The extension was not installed in a signed-in student browser. Portal tests use fixtures.
+- Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The separate dashboard Auth Hooks switch requires sign-in to verify.
+- Keep testing restricted. Test installation on a clean Chrome profile and compare each portal with the official result. Confirm real Google sign-in and save/reload with Ryan and one consenting second student using separate profiles and dummy records. Verify isolation, outside-account rejection and Google branding before considering broader access. Never share passwords or tokens. Recheck free-project health before January.
+- **Rollback** — preserve [v0.9](https://github.com/its-me-ryan/semstr/releases/tag/v0.9) at fb196bf. Back up the desk, disable both sets of checks, remove the new extension and restore the previous Vercel deployment `dpl_HoAWuAxkKmPsL7nxZ6q9e4GUFT9a` using Instant Rollback. Reload the site. No database migration is needed. Reinstall the earlier ZIP only if required.
 
-Extract Semstr-Connect.zip from the hosted beta, go to Manage extensions, enable Developer mode and load the extracted folder. On a private desktop browser, sign in to SNUlinks and your personal Semstr desk with the same student account. Open Attendance → Import SAMS → Semstr Connect and explicitly enable it. Use Check SAMS now and Refresh queue to test. Compare the date, times and statuses with the official page before saving. The report cannot verify whose account is open. Never use this on shared profiles.
-
-Checks use the last timetable sent from Semstr on this device. Reopen the desk after changes elsewhere. The alarm targets two hours after the last non-cancelled meeting in IST and can run late if asleep. A second check may run an hour later on the same date. A day that has rolled over needs a manual paste. The browser opens a background tab at the exact daily view and closes it on success if still inactive. Sign-in prompts and unsupported pages can remain open. No attendance is submitted to SNU. Disable checks and clear the queue from the same panel before switching accounts.
-
-The extension is experimental. Live SAMS sign-in, DOM compatibility and cross-browser behavior need validation. Only use it where permitted. The ZIP is built from sams-build.cjs, sams.js, sams-content.js and sams-worker.js. There are no third-party services or remote scripts in the extension.
-
-## Import a weekly ERP PDF in the hosted beta
-
-In ERP, print My Weekly Schedule to one PDF page with selectable English text and all seven columns. In Timetable, choose Import ERP PDF. Review the detected dates, course codes, section numbers, times and rooms. Only courses with selected meetings are added. Course codes stand in for missing names. Verify credits separately.
-
-The printed week is the default. To create a weekly pattern, choose Repeat weekly or skip dates and enter teaching dates and exclusions. Review the resulting meetings, uncheck exceptions and confirm. A holiday week may omit classes. Use separate imports for varying weeks. Existing meetings and attendance are preserved. Duplicates, clashes and different batches of a known component are skipped. Review changes manually if ERP updates an existing meeting.
-
-Mozilla PDF.js loads on demand from this site and reads the PDF in the browser. No ERP password, external parser or stored PDF is needed. This is a snapshot, with no automatic ERP updates. Scans and multi-page layouts are unsupported. Run node erp-test.mjs with an optional local PDF path to test an export privately.
-
-## Elective calendars and quick tour
-
-Open **Timetable → UWE / CCC** to add an elective. Enter a weekly slot for each batch. The first date counts as week one. Advanced options includes a room and dates to skip. Upcoming sessions are grouped by course, component, batch, room, weekday and time. Holidays and cancellations split series. Check the dates and choose **Open in Google Calendar** to review and save each series, or use the .ics file for the exact individual meetings. Pick one method and check your existing events first. Calendar copies do not follow later edits. No calendar access is required for these two methods.
-
-New desks get a five-step tour with Back, keyboard navigation and reduced-motion support. Open Help for the detailed walkthroughs. Advanced options groups extra task, grade, layout and connection controls. Existing backups, draft IDs and storage keys are unchanged.
-
-
-A personal academic dashboard for SNU. Tested against a draft Spring 2027 timetable covering 236 meetings across 11 sections. The demo uses a fixed clock on 8 February 2027. Personal desks use IST. Confirm your own batches, credits and schedule.
-
-## Local use and hosting
-
-Open dist/index.html in a browser. Use a private device and make a JSON backup before clearing site data or switching browsers. The local build stores your desk in semstr.local.v1. No AI or external asset requests are needed. The Sites preview is private. The static service worker caches the app shell only on a standalone HTTPS origin or localhost, outside the owner-only Sites host. It does not implement cloud sync.
-
-Run node test.cjs and node verify.cjs with Node 18+. Run node build.cjs to generate build/Semstr.html and the separate SNU Apps Script package in build/snu. Open Setup.html in that folder for setup. No package installation is required.
-
-## Student deployment
-
-Create a separate Apps Script project with the SNU account. Keep the source private. The web app is designed to run as the accessing user with DOMAIN access, never as the owner. The server checks the active and effective addresses and rejects missing, mismatched or non-snu.edu.in accounts. This is a domain restriction, not an enrolment check. SNU account access, service scopes and real two-account isolation require live validation before sharing the URL. The release does not include passwords, tokens or private academic records.
-
-The cloud build uses per-user properties and checks revision numbers to prevent silent overwrites. Personal desk data syncs on save. Wait for Synced before closing. If a revision conflicts, export the local version before loading the cloud copy. Cloud use needs a connection. Local and cloud versions are separate, with JSON backup transfer between them. Demo records are examples.
-
-Optional Google actions require authorisation. Read-only Gmail scans recent matching course and Blackboard notification text on demand for review. It does not modify mail or import attachments. Direct Blackboard and ERP access are not connected. Calendar import reads selected calendars for review. Export sends selected deadlines to a separate calendar and skips identical entries in that calendar. It does not maintain live two-way edits. Drive creates folders only for selected courses. Test these features with sample data before distribution. No external services are contacted by the automated tests.
-
-## Review and limits
-
-SAMS is authoritative. Use complete timetables for forecasts. Each practical counts as one hour, with all components pooled by course. The simulator changes no marks. Import only matching sections. The course-wise SAMS parser recognises P and A and requires matching dates and section labels. Timetable CSV uses one row per meeting without embedded commas. Deadline parsing is best effort. Check all candidates, especially missing times, relative dates and ambiguous section references. Calendar files with recurrences or unsupported time zones may be skipped. Backups support Semstr desks, separate from the previous personal Study Desk.
-
-## History
-
-- v0.1 introduced local onboarding, the timetable, attendance and tasks.
-- v0.2 added the assignments banner and guided tour.
-- v0.3 adds a glass interface, course grades, weighted assessments, absence simulation, deadline and timetable imports, backup and restore, calendar export, expanded tutorials and the separate Google Apps Script build.
-
+[Detailed usage and legacy editions](GUIDE.md) · [Hosting guide](HOSTING.md)

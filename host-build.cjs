@@ -9,7 +9,7 @@ for(const n of fs.readdirSync('dist')){
  let src=fs.readFileSync('dist/'+n,'utf8')
  const change=(a,b)=>{if(!src.includes(a))throw Error(n+' source drift: '+a);src=src.replace(a,()=>b)}
  if(n==='index.html')change('<div id="app"></div>','<div id="app"><a href="/privacy.html">Privacy policy</a></div>')
- if(n==='index.html')change('<script src="app.js">','<script src="sams.js"></script><script src="sams-panel.js"></script><script src="app.js">')
+ if(n==='index.html')change('<script src="app.js">','<script src="sams.js"></script><script src="sams-panel.js"></script><script src="connect-panel.js"></script><script src="app.js">')
  if(n==='index.html')change('<script src="academics.js">','<script src="term-gpa.js"></script><script src="gpa-ui.js"></script><script src="academics.js">')
  if(n==='academics.js'){
   change(src.split('\n').find(l=>l.includes('<b>CGPA ·')), ' ${Semester.overview(real)}</div>')
@@ -23,18 +23,19 @@ for(const n of fs.readdirSync('dist')){
  }
  if(n==='app.js'){
   change("btn('prior','Prior results','primary')","btn('gpaScan','Read GPA screenshot','primary')")
-  change("case 'prior':priorForm();break;", "case 'prior':priorForm();break; case 'gpaScan':Semester.scan();break; case 'termAdd':Semester.edit();break; case 'termEdit':Semester.edit(+v===-2?s.currentGPA:s.termGPAs[+v],+v);break; case 'newSemester':Semester.begin();break;")
+  change("case 'prior':priorForm();break;", "case 'prior':priorForm();break; case 'connect':Connect.open();break; case 'gpaScan':Semester.scan();break; case 'termAdd':Semester.edit();break; case 'termEdit':Semester.edit(+v===-2?s.currentGPA:s.termGPAs[+v],+v);break; case 'newSemester':Semester.begin();break;")
   change("pick('accent','Accent colour'", "btn('newSemester','Start new semester','outline')+pick('accent','Accent colour'")
   change("?'Select a class to review its attendance.'","?(s.termName?esc(s.termName)+' · ':'')+'Select a class to review its attendance.'")
  }
  if(n==='data.js'){
   change('if(d.prior)check(', 'check(TermGPA.validate(d)); if(d.prior)check(')
-  change("<h3>Import</h3>","<h3>Import</h3>${btn('erp','ERP timetable PDF','outline')}")
+  change("<h3>Import</h3>","${btn('connect','Semstr Connect','outline')}<h3>Import</h3>${btn('erp','ERP timetable PDF','outline')}")
   const connectors=src.split('\n').find(line=>line.includes("btn('mail'"))
   change(connectors," ${active?btn('sync','Check cloud copy','outline'):''}")
  }
  if(n==='index.html')change('<script src="schedule.js">','<script src="host.js"></script><script src="schedule.js">')
  if(n==='cloud.js'){
+  change("if(JSON.stringify(db.personal)!==cloudSaved)saveCloud()", "if(JSON.stringify(db.personal)!==cloudSaved)saveCloud();else Connect.sync().catch(()=>{})")
   change("const onlineBuild=typeof google!=='undefined'&&!!google.script?.run;","const onlineBuild=true;")
   change(src.split('\n').find(l=>l.startsWith('function callSnu(')),'function callSnu(method,...args){return hosted.request(method,...args)}')
   change("const current=await callSnu('readDesk');","if(!await hosted.start()) {render();hosted.feedback();return}\n const current=await callSnu('readDesk');")
@@ -43,13 +44,14 @@ for(const n of fs.readdirSync('dist')){
   change("if($('syncLabel')&&!guideState)","if($('syncLabel')&&!guideState&&mode==='personal')")
  }
  if(n==='guide.js'){
+  change('Import timetable rows, export a calendar or save and restore a JSON backup. Always use a private device for personal records.', 'Pair Semstr Connect on a private browser for optional imports and reminders. Manual imports, calendar export and backups also work without it.')
   change('Paste a date-wise report from SAMS.', 'Choose Daily Attendance View to paste one day, or Course-wise report for multiple dates.')
   change('Add a class or choose UWE / CCC to schedule electives.', 'Use Import ERP PDF for a weekly grid or UWE / CCC for electives.')
   change('Add a class for the selected day.', 'Add a single class here or use Import ERP PDF to choose batches and repeat a week across teaching dates.')
  }
  if(n==='app.js'){
   change("case 'upload':chooseImport(v);break;", "case 'upload':if(v==='sams')samsPanel.open();else chooseImport(v);break;")
-  change("if($('setup'))$('setup').onsubmit", "if(page in tabs&&!guideState)queueMicrotask(()=>samsPanel.sync().catch(()=>{}));if($('setup'))$('setup').onsubmit")
+  change("if($('setup'))$('setup').onsubmit", "if(page in tabs&&!guideState)queueMicrotask(()=>{samsPanel.sync().catch(()=>{});Connect.sync().catch(()=>{})});if($('setup'))$('setup').onsubmit")
   change("btn('electives','UWE / CCC'", "btn('erp','Import ERP PDF','outline')+btn('electives','UWE / CCC'")
   change("case 'transfer':transfer();break;", "case 'erp':import('./erp.mjs').then(m=>m.openERP()).catch(()=>notify('Could not load the importer. Refresh and try again.'));break; case 'transfer':transfer();break;")
   change("case 'setup':if(db.personal)","case 'logout':hosted.logout();break;\n case 'login':hosted.login();break;\n case 'setup':if(!hosted.authenticated()){hosted.login();break}if(db.personal)")
@@ -60,7 +62,7 @@ for(const n of fs.readdirSync('dist')){
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
   change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.9 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.10 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }

@@ -1,8 +1,12 @@
 'use strict';
-importScripts('sams.js');
+importScripts('sams.js','connect-worker.js');
 const S=DailySams, get=async()=> (await chrome.storage.local.get('config')).config;
 const date=()=>S.local(Date.now()).slice(0,10);
-const badge=text=>chrome.action.setBadgeText({text});
+const badge=async text=>{
+ const {bridge,config}=await chrome.storage.local.get(['bridge','config']);
+ const n=(config?.queue.length||0)+(bridge?.queue.length||0);
+ await chrome.action.setBadgeText({text:n?String(n):config?.error?'!':text})
+};
 const save=async cfg=>{
  cfg.queue=cfg.queue.filter(r=>Date.parse(date())-Date.parse(r.date)<7*86400000).slice(-7);
  await chrome.storage.local.set({config:cfg});
@@ -28,21 +32,33 @@ async function receive(cfg,msg,sender){
   cfg.queue=cfg.queue.filter(r=>r.date!==report.date);
   cfg.queue.push(report)
  }
- cfg.error=report.rows.length?'':report.empty?'No classes reported by SAMS.':'No usable entries. Check the daily table.';
+ cfg.at=Date.now();cfg.error=report.rows.length?'':report.empty?'No classes reported by SAMS.':'No usable entries. Check the daily table.';
  delete cfg.active;
  await chrome.alarms.clear('timeout');
  await save(cfg);
  // Close only the inactive tab created by this request, while still on this page.
- if(!sender.tab.active)await chrome.tabs.remove(active.tab).catch(()=>{})
+ if(!sender.tab.active){
+  const tab=chrome.tabs.get?await chrome.tabs.get(active.tab).catch(()=>null):sender.tab;
+  if(tab&&!tab.active&&!tab.pendingUrl){
+   const same=!chrome.tabs.get||await chrome.tabs.sendMessage(active.tab,{kind:'sameReport'},{frameId:0}).catch(()=>false);
+   if(same)await chrome.tabs.remove(active.tab).catch(()=>{})
+  }
+ }
 }
 async function onMessage(msg,sender){
+ if(['stream','watching','resetBridge','portal','watch','remind','summary','bridgeOn','bridgeOff','bridgeInfo','bridgePlan','bridgeDismiss','bridgeReset'].includes(msg?.kind))return ConnectWorker.handle(msg,sender);
  if(!sender.tab||sender.frameId!==0)return;
  let cfg=await get();
+ if(msg.kind==='bridgeSamsReset'&&sender.origin===S.site&&cfg&&cfg.owner===msg.owner){
+  cfg.queue=[];cfg.done='';cfg.error='';cfg.days=[];delete cfg.at;delete cfg.active;
+  for(const k of ['daily','retry','timeout'])await chrome.alarms.clear(k);
+  await save(cfg);return true
+ }
  if(msg.kind==='probe')return !!cfg?.active&&cfg.active.tab===sender.tab.id&&sender.url===S.page&&cfg.active.date===date();
  if(msg.kind==='result')return cfg&&receive(cfg,msg,sender);
  if(sender.origin!==S.site||!['paired','status','enable','disable','plan','check','dismiss'].includes(msg.kind)||!/^[a-f0-9-]{36}$/i.test(msg.owner))return;
  if(msg.kind==='disable'&&cfg?.owner===msg.owner){
-  await chrome.alarms.clearAll();await chrome.storage.local.remove('config');await badge('');return {enabled:false}
+  for(const k of ['daily','retry','timeout'])await chrome.alarms.clear(k);await chrome.storage.local.remove('config');await badge('');return {enabled:false}
  }
  if(msg.kind==='enable'){
   if(cfg&&cfg.owner!==msg.owner)return {other:true};
@@ -60,7 +76,7 @@ async function onMessage(msg,sender){
  if(msg.kind==='dismiss'){cfg.queue=cfg.queue.filter(r=>r.date!==msg.date);await save(cfg)}
  if(msg.kind==='check')await check(cfg,true);
  if(msg.kind==='status')await save(cfg);
- return {enabled:true,queue:cfg.queue,error:cfg.error,busy:!!cfg.active}
+ return {enabled:true,queue:cfg.queue,at:cfg.at,error:cfg.error,busy:!!cfg.active}
 }
 let chain=Promise.resolve();
 const serial=f=>chain=chain.then(f,f);
@@ -68,6 +84,7 @@ chrome.runtime.onMessage.addListener((m,s,respond)=>{
  serial(()=>onMessage(m,s)).then(respond,()=>respond({error:'Check failed. Reopen SAMS and try again.'}));return true
 });
 async function run({name}){
+ if(name.startsWith('semstr-'))return ConnectWorker.run({name});
  const cfg=await get();if(!cfg)return;
  if(name==='timeout'&&cfg.active){
   delete cfg.active;cfg.error='SAMS unavailable. Sign in via SNUlinks and check again.';await save(cfg)
@@ -88,10 +105,11 @@ async function run({name}){
 }
 chrome.alarms.onAlarm.addListener(a=>serial(()=>run(a)));
 async function restart(){
+ if(typeof ConnectWorker!=='undefined')await ConnectWorker.restart();
  const cfg=await get();if(!cfg)return;
  delete cfg.active;await save(cfg);await schedule(cfg)
 }
 chrome.runtime.onStartup.addListener(()=>serial(restart));
 chrome.runtime.onInstalled.addListener(()=>serial(restart));
-chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:DailySams.site+'/'}));
+
 

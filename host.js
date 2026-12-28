@@ -62,6 +62,7 @@ async function login(){
 }
 async function logout(){
  if(dirty()&&!confirm('There are unsaved changes. Sign out and discard them?'))return
+ if(typeof Connect!=='undefined')await Connect.disconnect().catch(()=>{})
  try{await sdk().auth.signOut({scope:'local'})}finally{
   user=null;sessionStorage.removeItem('semstr-auth');sessionStorage.removeItem('semstr-grant')
   window.onbeforeunload=null

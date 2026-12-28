@@ -161,3 +161,12 @@ function confirmRows(grid,d,plan){
  $('erpBack').onclick=()=>selectSlots(grid,d)
 }
 
+
+export function reviewWeek(grid){
+ if(!grid||!validDate(grid.first)||plus(grid.first,6)!==grid.last||!Array.isArray(grid.rows)||!grid.rows.length||grid.rows.length>140||
+    ![grid.skipped,grid.duplicates].every(n=>Number.isInteger(n)&&n>=0)||
+    grid.rows.some(r=>!validRow({...r,id:'review'})||r.date<grid.first||r.date>grid.last||!/^(LEC|TUT|PRAC)\d{1,3}$/.test(r.section))){
+  showDialog('Check ERP','<p>Could not verify the week. Try the ERP PDF.</p>');return
+ }
+ selectSlots(grid)
+}

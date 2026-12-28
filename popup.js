@@ -1,0 +1,33 @@
+'use strict';
+const el=id=>document.getElementById(id),send=(kind,on)=>chrome.runtime.sendMessage({kind,on});
+let current;
+async function refresh(note){
+ current=await send('summary');
+ el('paired').hidden=!current?.enabled;
+ el('status').textContent=note||(current?.enabled?current.count+' waiting for review. Open Data & connections → Semstr Connect.':'Open your desk → Data & connections → Semstr Connect → Pair this browser.');
+ el('watch').textContent=(current?.watch?'Stop':'Start')+' Blackboard watch';
+ el('remind').textContent=(current?.remind?'Disable':'Enable')+' class and deadline reminders'
+}
+el('scan').onclick=async()=>{
+ el('scan').disabled=true;el('status').textContent='Reading visible academic entries…';
+ try{
+  const result=await send('portal');
+  el('status').textContent=result?.error||(result?.count?result.added+' new · '+result.total+' queued. Review in Semstr.':'No matches. Check the page or use manual import.')
+ }catch{el('status').textContent='Could not read this tab. Try manual import in Semstr.'}
+ finally{el('scan').disabled=false}
+};
+for(const key of ['watch','remind'])el(key).onclick=async()=>{
+ try{
+  const on=!current[key];
+  if(on&&!await chrome.permissions.request(key==='watch'?{origins:['https://blackboard.snu.edu.in/*']}:{permissions:['notifications']}))return refresh('Permission declined. Manual imports still work.');
+  await send(key,on);await refresh(on?(key==='watch'?'Reload Blackboard while signed in.':'Open your Semstr desk to schedule reminders.'):'Turned off.')
+ }catch{await refresh('Unable to change this setting. Check extension permissions.')}
+};
+el('open').onclick=async()=>{
+ const [tab]=await chrome.tabs.query({url:'https://semstr.vercel.app/*',currentWindow:true});
+ if(!tab)return chrome.tabs.create({url:'https://semstr.vercel.app/#connect'});
+ await chrome.tabs.sendMessage(tab.id,{kind:'showDesk'}).catch(()=>{});
+ await chrome.tabs.update(tab.id,{active:true})
+};
+el('clear').onclick=async()=>{await send('resetBridge');await refresh()};
+refresh();
