@@ -65,7 +65,7 @@ const samsPanel=(()=>{
   $('dailyPaste').onclick=daily;$('regularPaste').onclick=()=>chooseImport('sams');
   const box=$('samsConnect');
   const install='<a class="blue" href="/Semstr-Connect.zip" download>Download extension ZIP</a><small>Experimental for desktop Chrome, Edge, Brave and Opera. Live SAMS compatibility is unverified. Extract the ZIP, open Manage extensions, turn on Developer mode and choose Load unpacked. Select the extracted folder and reload Semstr. Enable only on a private device.</small>';
-  if(!owner()){box.innerHTML=install+'<small>Sign in and open your personal desk to enable checks.</small>';return}
+  if(!owner()){box.innerHTML=install+'<small>Open a device or SNU cloud desk to enable checks.</small>';return}
   async function refresh(kind='status',extra={}){
    box.textContent='Checking…';
    const state=await ask(kind,extra);

@@ -1,0 +1,46 @@
+'use strict'
+// Produce separate entry points. Device desks never load host.js or its SDK.
+const fs=require('node:fs')
+const read=n=>fs.readFileSync('public/'+n,'utf8'),write=(n,s)=>fs.writeFileSync('public/'+n,s)
+const edit=(source,from,to)=>{
+ if(!source.includes(from))throw Error('Missing build anchor '+from)
+ return source.replace(from,()=>to)
+}
+let app=read('app.js')
+const previous=app.split('\n').find(line=>line.includes("Sign in with SNU Google"))
+const buttons='<div class="actions">${hosted.authenticated()?btn(db.personal?"personal":"setup",db.personal?"Open my desk":"Set up my desk","primary"):btn("device","Start on this device","primary")}${btn("demo","Try the demo","outline","play")}</div>'
+app=edit(app,previous,' '+buttons)
+const subtitle=app.split('\n').find(line=>line.includes('SNU Google sign-in · Private desk'))
+app=edit(app,subtitle,' <small class="inline">${icon("lock")} ${hosted.authenticated()?"SNU cloud desk":"No account needed · Saves in this browser"}</small><div>${hosted.authenticated()?"":btn("login","SNU Google sign-in · Cloud beta","link")}</div></div>')
+app=edit(app,"case 'login':","case 'device':location.assign('/device.html');break; case 'login':")
+app=edit(app,"if(!hosted.authenticated()){hosted.login();break}","if(!hosted.authenticated()){location.assign('/device.html');break}")
+app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><small>Extract the ZIP. In Chrome 120+ open Manage extensions, turn on Developer mode and choose Load unpacked. Select the extracted folder. Refresh your desk and open Data &amp; connections → Semstr Connect → Pair this browser. Use a private profile. Portal formats are still being tested.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
+app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.11.0")
+app=edit(app,"${btn('transfer','Data & connections','outline')}</div>","${btn('transfer','Data & connections','outline')}${mode==='personal'?btn('connect','Connect','link'):''}</div>")
+write('app.js',app)
+let html=edit(read('index.html'),'src="host.js"','src="device.js"')
+for(const name of ['app','cloud','data','gpa-ui']){
+ html=edit(html,'src="'+name+'.js"','src="device-'+name+'.js"')
+}
+html=edit(html,'href="site.webmanifest"','href="device.webmanifest"')
+write('device.webmanifest',JSON.stringify({...JSON.parse(read('site.webmanifest')),name:'Semstr · Device desk',start_url:'/device.html'}))
+write('device.html',edit(html,'<title>Semstr','<title>Device desk · Semstr'))
+fs.copyFileSync('device.js','public/device.js')
+app=edit(app,'SNU cloud desk','Saved in this browser only')
+app=edit(app,'Your desk syncs through Supabase using your SNU Google sign-in. Confirm your courses before you begin.','Use a private browser profile. Anyone using it can open this desk. Clearing site data or closing a private window removes your work. Export a backup regularly.')
+app=edit(app,'Your private desk uses Supabase storage.','This desk saves only in this browser.')
+app=edit(app,'Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.','Your desk stays in this browser profile. Export a JSON backup under Data &amp; connections before clearing site data or changing browsers. A cloud desk is separate.')
+app=edit(app,"btn('logout','Sign out','link')","btn('logout','Leave device desk','link')")
+app=edit(app,"case 'welcome':db.current='';go('Welcome');break;","case 'welcome':hosted.logout();break;")
+app=edit(app,'Check your SNU sign-in, permissions and internet access. No entries were imported.','Check browser storage permissions. Back up any unsaved work before reloading.')
+write('device-app.js',app)
+let cloud=edit(read('cloud.js'),"function updateCloud(text){","function updateCloud(text){if(text==='Synced')text='Saved on device';")
+cloud=edit(cloud,"updateCloud('Synced');render();hosted.feedback()","if(!current.json){setup={step:1,name:'',target:80};page='Setup'} updateCloud('Synced');render();hosted.feedback()")
+cloud=edit(cloud,'Opening your SNU desk','Opening this browser’s desk')
+cloud=edit(cloud,'Check that you’re signed into the correct SNU account. No cloud data was replaced.','Use a current browser with site storage enabled. If your saved desk won’t open, keep site data intact. No data was replaced.')
+cloud=edit(cloud,"btn('logout','Sign out'","btn('logout','Back to Semstr'")
+cloud=edit(cloud,'Unsaved · Check connection','Unsaved · Export a backup and check storage')
+write('device-cloud.js',cloud.replaceAll('cloud copy','device copy'))
+write('device-data.js',edit(read('data.js'),'SNU account · ','Browser only · ').replaceAll('cloud copy','device copy'))
+write('device-gpa-ui.js',read('gpa-ui.js').replaceAll('cloud copy','device copy').replaceAll('Cloud copy','Device copy').replaceAll('the cloud save','the device save').replace('Wait for Synced','Wait for Saved on device'))
+

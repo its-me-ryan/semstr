@@ -76,9 +76,9 @@ const Connect=(()=>{
    box.textContent='Checking extension…';
    const state=await ask(kind,extra);
    if(!box.isConnected||!modal.open)return;
-   if(!state||state.error&&!state.enabled){box.nextElementSibling.open=true;box.innerHTML='<strong>Use Semstr without an extension or install Connect.</strong>'+'<small>Pair from your personal desk after signing in. Live portal formats need testing.</small>';return}
+   if(!state||state.error&&!state.enabled){box.nextElementSibling.open=true;box.innerHTML='<strong>Use Semstr without an extension or install Connect.</strong>'+'<small>Pair from your device or SNU cloud desk. Live portal formats need testing.</small>';return}
    if(state.other){box.textContent='Another desk is paired. Disconnect it from the extension popup before switching.';return}
-   if(!state.enabled){box.innerHTML='<p>'+rules+'</p><small>Pairing allows this extension to hold your desk ID, check times and academic suggestions locally. Use the toolbar popup to enable Blackboard watch and reminders separately. SAMS has its own switch.</small>'+action('pairDesk','Pair this browser');$('pairDesk').onclick=()=>refresh('bridgeOn');return}
+   if(!state.enabled){box.innerHTML='<p>'+rules+'</p><small>Pairing allows this extension to hold your desk ID, check times and academic suggestions locally. Use the toolbar popup to enable Blackboard watch and reminders separately. SAMS has its own switch.</small>'+action('pairDesk','Pair this browser');$('pairDesk').onclick=()=>refresh('bridgeOn',{device:hosted.device===true});return}
    sent='';sync().catch(()=>{});
    const list=state.queue;
    box.innerHTML='<p>'+rules+'</p><small>Open a report and choose Read this page in the extension. For Gmail, select the notice first. Optional Blackboard watch checks visible pages. Reminders run 10 minutes before class and 24 hours before unfinished deadlines, including assignments, exams and quizzes.</small>'+
@@ -91,7 +91,7 @@ const Connect=(()=>{
    list.map(({item:i,source,at:t},j)=>'<div class="stack"><small>'+esc(source)+' · '+at(t)+'</small>'+
     (i.type==='week'?action('view'+j,'Review week · '+i.grid.first):i.type==='gpa'?action('view'+j,'Review GPA · '+i.name):i.type==='attendance'?action('view'+j,'Review attendance · '+i.report.date):
      '<span>'+esc(i.code+' · '+i.title)+'<small>'+esc(i.type==='notice'?'Check Blackboard for the update':suggestion(i)?.text||'Already recorded, past or unmatched')+'</small></span>')+action('dismiss'+j,'Dismiss')+'</div>').join('')+
-    action('refreshDesk','Refresh queue')+action('unlinkDesk','Disconnect imports and reminders')+'<small>Disconnect clears this local queue. Manage SAMS separately. Dismiss items after checking your cloud save.</small>';
+    action('refreshDesk','Refresh queue')+action('unlinkDesk','Disconnect imports and reminders')+'<small>Disconnect clears this local queue. Manage SAMS separately. Dismiss items after checking your save status.</small>';
    if($('deadlines'))$('deadlines').onclick=()=>review(list);
    list.forEach(({item:i,id},j)=>{
     $('dismiss'+j).onclick=()=>refresh('bridgeDismiss',{ids:[id]});

@@ -86,6 +86,7 @@ fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','public/pdfjs-LICENSE.txt')
 fs.copyFileSync('privacy.html','public/privacy.html')
 esbuild.buildSync({entryPoints:['host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
  define:{SUPA_URL:JSON.stringify(url),SUPA_KEY:JSON.stringify(key)}})
+require('./public-build.cjs')
 for(const n of fs.readdirSync('public').filter(n=>n.endsWith('.js')))new (require('node:vm').Script)(fs.readFileSync('public/'+n,'utf8'),{filename:n})
 for(const n of ['app.js','index.html']){
  if(!fs.readFileSync('public/'+n,'utf8').includes('href="/privacy.html"'))throw Error('Missing privacy link')

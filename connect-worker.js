@@ -88,11 +88,11 @@ const ConnectWorker=(()=>{
     if(!c.remind){c.plan=[];await chrome.permissions.remove({permissions:['notifications']}).catch(()=>{})}
     await plan(c);await save(c)
    }
-   return {enabled:true,watch:c.watch,remind:c.remind,count:fresh(c).queue.length}
+   return {enabled:true,device:!!c.device,watch:c.watch,remind:c.remind,count:fresh(c).queue.length}
   }
   if(!desk||!/^[a-f0-9-]{36}$/i.test(m.owner))return;
   if(c&&c.owner!==m.owner)return {other:true};
-  if(m.kind==='bridgeOn'&&!c){c={owner:m.owner,queue:[],seen:[],last:{},watch:false,remind:false,deadlineMinutes,plan:[]};await save(c)}
+  if(m.kind==='bridgeOn'&&!c){c={owner:m.owner,device:m.device===true,queue:[],seen:[],last:{},watch:false,remind:false,deadlineMinutes,plan:[]};await save(c)}
   if(!c)return {enabled:false};
   if(m.kind==='bridgeOff'){await clear();return {enabled:false}}
   if(m.kind==='bridgePlan'){

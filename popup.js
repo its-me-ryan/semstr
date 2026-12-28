@@ -24,8 +24,11 @@ for(const key of ['watch','remind'])el(key).onclick=async()=>{
  }catch{await refresh('Unable to change this setting. Check extension permissions.')}
 };
 el('open').onclick=async()=>{
- const [tab]=await chrome.tabs.query({url:'https://semstr.vercel.app/*',currentWindow:true});
- if(!tab)return chrome.tabs.create({url:'https://semstr.vercel.app/#connect'});
+ const state=await send('summary')
+ const route=state?.device?'/device.html':'/'
+ const tabs=await chrome.tabs.query({url:'https://semstr.vercel.app/*',currentWindow:true})
+ const tab=tabs.find(t=>t.url&&new URL(t.url).pathname===route)
+ if(!tab)return chrome.tabs.create({url:'https://semstr.vercel.app'+route+'#connect'});
  await chrome.tabs.sendMessage(tab.id,{kind:'showDesk'}).catch(()=>{});
  await chrome.tabs.update(tab.id,{active:true})
 };
