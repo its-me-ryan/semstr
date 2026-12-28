@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 194" role="img" aria-labelledby="title">
+<title id="title">Extract the Connect folder, load it in Chrome, then pair your desk</title>
+<rect width="720" height="194" rx="24" fill="#eff3ff"/>
+<g stroke="#9eafe4" stroke-width="3" fill="none" stroke-linecap="round"><path d="M209 80h37l-7-7m7 7-7 7m210-7h37l-7-7m7 7-7 7"/></g>
+<g fill="#fff" stroke="#3159dc" stroke-width="3" stroke-linejoin="round">
+<path d="M69 118V49q0-7 7-7h31l12 13h55q6 0 6 7v56z" fill="#b8caff"/>
+<path d="M69 118l11-48h111l-11 48z"/>
+<path d="M133 77v23m-10-10 10 10 10-10" fill="none" stroke-linecap="round"/>
+<rect x="296" y="37" width="128" height="86" rx="10"/>
+<path d="M296 58h128"/>
+<rect x="310" y="73" width="58" height="22" rx="5" fill="#3159dc"/>
+<rect x="377" y="70" width="35" height="19" rx="10" fill="#179975" stroke="none"/>
+<circle cx="402" cy="79.5" r="7" stroke="none"/>
+<path d="M350 86l5 27 6-7 7 9 5-4-7-9 9-3z" stroke-width="2"/>
+<rect x="539" y="39" width="98" height="81" rx="12"/>
+<path d="M552 59h68m-68 15h46m-46 15h29" stroke="#adc3ff" stroke-linecap="round" stroke-width="6"/>
+<circle cx="628" cy="99" r="27" fill="#118765" stroke="#eff3ff" stroke-width="5"/>
+<path d="M617 99l7 7 14-15" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+</g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" font-size="19" font-weight="650" fill="#1b347c">
+<text x="128" y="161">1. Extract ZIP</text><text x="360" y="161">2. Load unpacked</text><text x="593" y="161">3. Pair desk</text>
+</g></svg>
