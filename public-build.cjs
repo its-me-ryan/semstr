@@ -15,7 +15,7 @@ app=edit(app,subtitle,' <small class="inline">${icon("lock")} ${hosted.authentic
 app=edit(app,"case 'login':","case 'device':location.assign('/device.html');break; case 'login':")
 app=edit(app,"if(!hosted.authenticated()){hosted.login();break}","if(!hosted.authenticated()){location.assign('/device.html');break}")
 app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><img src="/connect-guide.svg" alt="Extract ZIP, load unpacked, then pair your desk" style="display:block;width:100%;height:auto"><small>1. Extract the ZIP into a folder you can keep. Use a private desktop Chrome profile (120+).</small><small>2. Open chrome://extensions, turn on Developer mode and choose Load unpacked. Select the folder with manifest.json.</small><small>3. Refresh your desk. Choose Data &amp; connections → Semstr Connect → Pair this browser. Check for Connected.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
-app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.12.0")
+app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.13.0")
 app=edit(app,"${btn('transfer','Data & connections','outline')}</div>","${btn('transfer','Data & connections','outline')}${mode==='personal'?btn('connect','Connect','link'):''}</div>")
 // Store display choices separately from academic records. A change to one
 // preference in a second tab must not overwrite the other preference.
@@ -38,6 +38,64 @@ app=edit(app,"db.dark=!db.dark;save();theme();","db.dark=!db.dark;saveAppearance
 app=edit(app,"db.accent=colors[d.accent];","const previousAccent=db.accent;db.accent=colors[d.accent]||previousAccent;")
 app=edit(app,"d.first!==x)];finish()","d.first!==x)];finish();if(db.accent!==previousAccent)saveAppearance('accent')")
 app=edit(app,'The first widget stays visible.','The first widget stays visible. Theme and accent are saved in this browser.')
+// Only the sandboxed demo and historic backups use the sample schedule.
+app=app.replace(/<section class="showcase">[\s\S]*?<\/section><\/main>/,'</main>')
+app=edit(app,app.split('\n').find(l=>l.includes("pick('seed'")),' <p>Start with your own timetable. Import your ERP PDF, connect a portal tab or add classes manually.</p>')
+app=edit(app,app.split('\n').find(l=>l.includes("a.seed===")),' <p class="notice">Your timetable starts empty. Confirm your own batches to populate Attendance and Grades.</p>`}')
+app=edit(app,'+setup.target,Object.keys(data)','+setup.target,[]')
+app=edit(app,"enter('personal');quickTour()", "enter('personal');showDialog('Add your timetable','<div class=\"stack\"><p>Confirm your own classes to start Grades and Attendance.</p>'+btn('erp','Upload ERP PDF','primary')+btn('connect','Connect a portal','outline')+btn('upload:classes','Upload timetable CSV','outline')+btn('class','Add class manually','outline')+btn('quick','Optional tour with sample data','link')+'</div>')")
+app=edit(app,'Choose the ECE draft in setup and keep only matching sections. Other branches can start empty and add weekly classes.','Import your timetable and confirm lecture, tutorial and practical batches separately. Check credits under Grades.')
+app=edit(app,"case 'erp':","case 'removeDraft':removeDraft();break; case 'erp':")
+app=edit(app,'<div class="heading between">',"${page==='Timetable'&&mode==='personal'&&s.base?'<div class=\"notice\">This desk includes legacy sample classes. '+btn('removeDraft','Remove sample timetable','outline')+'</div>':''}<div class=\"heading between\">")
+app=edit(app,"<div class=\"heading between\">","${['Attendance','Grades'].includes(page)&&!courseKeys().length?'<div class=\"notice\">Confirm your timetable to populate both Grades and Attendance. '+btn('erp','Upload ERP PDF','outline')+(mode==='personal'?btn('connect','Connect','link'):'')+'</div>':''}<div class=\"heading between\">")
+app=app.replaceAll('Object.keys(s.courses)', 'courseKeys()')
+app=edit(app,'Confirm your courses before you begin.', 'Add your courses after setup.')
+app+='\n'+removeDraft.toString()+'\n'+applyTimetable.toString()
+function removeDraft(){
+ if(mode!=='personal'||!s.base||guideState||writing||conflict)return
+ const desk=s,signature=JSON.stringify(s)
+ showDialog('Remove sample timetable?', '<p>This removes '+source().length+' draft sessions from the timetable and forecasts. Manual and imported meetings stay. Grades and marks remain stored. Only scheduled courses appear in the two tabs.</p><button type="button" class="outline" id="draftBackup">Download backup</button><p id="draftNote" role="status"></p>',{label:'Remove sample classes',run:()=>{
+  if(!ready||desk!==s||signature!==JSON.stringify(s)||writing||conflict){$('draftNote').textContent='Save a backup first. If your desk changed, reopen this review.';return}
+  s.sections=[];s.base=false;finish()
+ }})
+ let ready=false
+ $('draftBackup').onclick=()=>{backup();ready=true;$('draftNote').textContent='Check the download before confirming.'}
+}
+// Common transaction for uploaded CSV, ERP PDF and Connect weekly reports.
+function applyTimetable(rows,names={}){
+ if(!rows.length||!rows.every(validRow)||conflict)return 'Check the schedule and resolve any sync conflict.'
+ const courses={...s.courses},known=sessions()
+ const batch=r=>DailySams.component(r.section)||r.section.toUpperCase()
+ for(const r of rows){
+  if(known.some(o=>o.id===r.id||o.date===r.date&&r.start<o.end&&r.end>o.start&&s.marks[o.id]!=='Cancelled'||o.code===r.code&&r.type===o.type&&batch(r)!==batch(o)))return 'A batch or class time conflicts. Review the selected rows.'
+  known.push(r)
+  if(!courses[r.code]||courses[r.code]===r.code)courses[r.code]=names[r.code]||r.code
+ }
+ const next={...s,courses,manual:s.manual.concat(rows)}
+ if(new Blob([JSON.stringify(next)]).size>850000)return 'Too many entries. Try a shorter range.'
+ validateDesk(next)
+ Object.assign(s,next)
+ day=rows[0].date;page='Timetable'
+ return ''
+}
+let academics=read('academics.js')
+academics=edit(academics,'const courseKeys=()=>Object.keys(s.courses);','const courseKeys=()=>[...new Set(sessions().map(r=>r.code))].sort();')
+academics=edit(academics,'credits:credits[k]||0',"credits:mode==='demo'||s.base&&s.sections.some(x=>x.startsWith(k+'.'))?credits[k]||0:0")
+academics=edit(academics,'Recorded · ${g.credits} credits',"${g.credits?'Recorded · '+g.credits+' credits':'Confirm course credits'}")
+academics=edit(academics,'esc(s.courses[k])','esc(s.courses[k]||k)')
+write('academics.js',academics)
+let imports=read('data.js')
+imports=edit(imports,'apply(ids);finish()', "const problem=apply(ids);if(typeof problem==='string'&&problem){$('reviewError').textContent=problem;return}finish()")
+imports=edit(imports,"for(let i of ids){let {meeting:r,name}=accepted[i];s.courses[r.code]??=name;s.manual.push(r)}day=accepted[ids[0]].meeting.date;page='Timetable'","return applyTimetable(ids.map(i=>accepted[i].meeting),Object.fromEntries(ids.map(i=>[accepted[i].meeting.code,accepted[i].name])))")
+imports=edit(imports,'code=code.toUpperCase();','code=code.toUpperCase().replace(/^([A-Z]{2,6}) +([0-9]{3,5})$/,"$1$2");')
+imports=edit(imports,'!Object.hasOwn(s.courses,t.code)','!courseKeys().includes(t.code)')
+write('data.js',imports)
+let tour=read('guide.js').replace("seed:'Spring 2027 · ECE draft',",'')
+tour=edit(tour,'Start empty or choose the draft ECE timetable.','Your timetable starts empty.')
+tour=edit(tour,'#setup div:has(>strong):nth-of-type(2)','#setup .notice')
+tour=edit(tour,'Deselect sections that don’t match before confirming.','Choose matching sections during import.')
+write('guide.js',tour)
+
 const remember='<label class="inline"><input id="remember" type="checkbox">Keep me signed in on this private browser</label>'
 app=edit(app,'${hosted.authenticated()?"":btn("login","SNU Google sign-in · Cloud beta","link")}', '${hosted.authenticated()?btn("copyDesk","Copy a device desk","link"):btn("login","Sign in with SNU Google","link")+"<br>"+'+JSON.stringify(remember)+'}')
 app=edit(app,"case 'device':","case 'copyDesk':window.DeskTransfer.review();break; case 'device':")
@@ -51,7 +109,7 @@ write('device.webmanifest',JSON.stringify({...JSON.parse(read('site.webmanifest'
 write('device.html',edit(html,'<title>Semstr','<title>Device desk · Semstr'))
 fs.copyFileSync('device.js','public/device.js')
 app=edit(app,'SNU cloud desk','Saved in this browser only')
-app=edit(app,'Your desk syncs through Supabase using your SNU Google sign-in. Confirm your courses before you begin.','Use a private browser profile. Anyone using it can open this desk. Clearing site data or closing a private window removes your work. Export a backup regularly.')
+app=edit(app,'Your desk syncs through Supabase using your SNU Google sign-in. Add your courses after setup.','Use a private browser profile. Anyone using it can open this desk. Clearing site data or closing a private window removes your work. Export a backup regularly.')
 app=edit(app,'Your private desk uses Supabase storage.','This desk saves only in this browser.')
 app=edit(app,'Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.','Your desk stays in this browser profile. Export a JSON backup under Data &amp; connections before clearing site data or changing browsers. A cloud desk is separate.')
 app=edit(app,"btn('logout','Sign out','link')","btn('logout','Leave device desk','link')")

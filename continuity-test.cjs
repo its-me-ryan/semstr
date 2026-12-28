@@ -84,11 +84,16 @@ async function run(){
  }
  const doc={},window=new EventTarget(),box={isConnected:true,nextElementSibling:{}}
  let state=null
- const C=vm.runInNewContext(read('connect-panel.js')+'\nConnect',{window,mode:'personal',hosted:{device:true},showDialog(){},
-  btn:()=>'',esc:x=>x,$:k=>k==='connectBox'?box:doc,modal:{open:true},samsPanel:{ask:async()=>state}})
+ const C=vm.runInNewContext(read('connect-panel.js')+'\nConnect',{window,mode:'personal',DailySams:require('./sams.js'),hosted:{device:true},showDialog(){},
+  btn:(_,label)=>label,esc:x=>x,$:k=>k==='connectBox'?box:doc,modal:{open:true},samsPanel:{ask:async()=>state}})
  for(const [value,status] of [[null,'not detected'],[{enabled:false},'Ready to pair'],[{other:true},'another desk'],[{enabled:true,queue:[],last:{},deadlineMinutes:1440},'Connected · Device desk']]){
   state=value;C.open();await new Promise(r=>setImmediate(r));assert(box.innerHTML.includes(status))
  }
+ state={enabled:true,queue:[],last:{},deadlineMinutes:1440,controls:{auto:false,sources:{SNU:true},links:{SNU:1}}}
+ C.open();await new Promise(r=>setImmediate(r))
+ assert.match(box.innerHTML,/Check all now/)
+ assert.match(box.innerHTML,/Timetable CSV/)
+ assert.match(box.innerHTML,/Schedule once/)
  console.log('Passed simulated sign-in restart, sign-out, copy safety, readback and Connect setup states.')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

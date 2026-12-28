@@ -121,7 +121,7 @@ function selectSlots(grid,prev={}){
   '<p>'+first+' to '+last+' · IST<br>'+rows.length+' meetings · '+duplicates+' repeated blocks removed</p>'+
   (last<today()?'<p class="warning">This week is in the past. Check the term before importing.</p>':'')+
   (skipped?'<p class="warning">'+skipped+' incomplete or unsupported blocks skipped. Check ERP.</p>':'')+
-  '<small>Check each lecture, tutorial and practical batch separately. ERP gives course codes only. A single week can miss holidays and alternating classes.</small>'+
+  '<small>Check each lecture, tutorial and practical batch separately. Grades and Attendance follow the selected courses. Confirm credits in Grades. A single week can miss holidays and alternating classes.</small>'+
   '<div class="actions"><button type="button" class="link" id="erpAll">Select all</button><button type="button" class="link" id="erpClear">Clear</button></div>'+
   '<div id="erpSlots" class="stack">'+rows.map((r,i)=>check('r'+i,slot(r),!!prev['r'+i])).join('')+'</div>'+
   '<details class="advanced" '+(prev.from&& (prev.from!==first||prev.to!==last||prev.omit)?'open':'')+'><summary>Repeat weekly or skip dates</summary><div class="stack">'+
@@ -152,11 +152,9 @@ function confirmRows(grid,d,plan){
    if(s!==current||!rows.every(validRow)||rows.some(r=>sessions().some(o=>o.id===r.id||o.date===r.date&&r.start<o.end&&r.end>o.start))){
     $('erpFinal').textContent='Timetable changed. Go back and review again.';return
    }
-   const courses={...s.courses};
-   for(const r of rows)courses[r.code]??=r.code;
-   const next={...s,courses,manual:s.manual.concat(rows)};
-   if(new Blob([JSON.stringify(next)]).size>850000){$('erpFinal').textContent='Too many entries. Try a shorter range.';return}
-   s.courses=courses;s.manual=next.manual;day=rows[0].date;page='Timetable';finish()
+   const issue=applyTimetable(rows)
+   if(issue){$('erpFinal').textContent=issue;return}
+   finish()
   }}:undefined);
  $('erpBack').onclick=()=>selectSlots(grid,d)
 }

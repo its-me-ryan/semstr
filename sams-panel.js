@@ -14,7 +14,7 @@ const samsPanel=(()=>{
     if(e.source===window&&e.origin===S.site&&e.data?.channel==='semstr-sams-response'&&e.data.id===id)finish(e.data.result)
    }
    window.addEventListener('message',onMessage);
-   const timer=setTimeout(()=>finish(null),2500);
+   const timer=setTimeout(()=>finish(null),kind==='bridgeCheck'?30000:5000);
    window.postMessage({channel:'semstr-sams-request',id,request:{kind,owner:account,...extra}},S.site)
   })
  }
@@ -78,8 +78,8 @@ const samsPanel=(()=>{
     box.innerHTML=info+'<small>On this device the extension keeps your desk identifier, check times and up to seven daily reports. Disabling clears these. Use only where permitted by SNU.</small>'+button('samsEnable','Enable attendance checks');
     $('samsEnable').onclick=()=>refresh('enable',{days:days()});return
    }
-   const next=days().find(x=>x.when>Date.now());
-   box.innerHTML=info+'<small>Last checked · '+(state.at?S.local(state.at).replace('T',' ')+' IST':'Never')+'</small><small>'+esc(state.busy?'Checking SAMS. Refresh shortly.':state.error||'Checks enabled.')+'</small>'+
+   const next=!state.paused&&days().find(x=>x.when>Date.now());
+   box.innerHTML=(state.paused?'<small>Manual mode. Scheduled SAMS checks are paused. Choose Automatic under Connect to resume.</small>':info)+'<small>Last checked · '+(state.at?S.local(state.at).replace('T',' ')+' IST':'Never')+'</small><small>'+esc(state.busy?'Checking SAMS. Refresh shortly.':state.error||(state.paused?'Manual only.':'Checks enabled.'))+'</small>'+
     (next?'<small>Next planned time · '+S.local(next.when).replace('T',' ')+' IST</small>':'')+
     state.queue.map((r,i)=>button('dailyQ'+i,'Review '+r.date+' · '+r.rows.length+' records')).join('')+
     button('samsRefresh','Refresh queue')+button('samsNow','Check SAMS now')+button('samsOff','Disable and clear local reports');
