@@ -3,8 +3,9 @@ const el=id=>document.getElementById(id),send=(kind,on)=>chrome.runtime.sendMess
 let current;
 async function refresh(note){
  current=await send('summary');
+ el('pairState').textContent=current?.enabled?'Connected · '+(current.device?'Device desk':'SNU cloud desk'):'Installed · Ready to pair'
  el('paired').hidden=!current?.enabled;
- el('status').textContent=note||(current?.enabled?current.count+' waiting for review. Open Data & connections → Semstr Connect.':'Open your desk → Data & connections → Semstr Connect → Pair this browser.');
+ el('status').textContent=note||(current?.enabled?current.count+' waiting for review. Open Data & connections → Semstr Connect.':'Refresh your desk, then choose Data & connections → Semstr Connect → Pair this browser.');
  el('watch').textContent=(current?.watch?'Stop':'Start')+' Blackboard watch';
  el('remind').textContent=(current?.remind?'Disable':'Enable')+' class and deadline reminders'
 }

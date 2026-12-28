@@ -7,7 +7,7 @@ require('./sams-build.cjs')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const manifest=JSON.parse(source('manifest.json'))
-assert.equal(manifest.version,'0.11.0')
+assert.equal(manifest.version,'0.12.0')
 assert(!JSON.stringify(manifest).includes('<all_urls>'))
 for(const file of Object.keys(zip))if(file.endsWith('.js'))new vm.Script(source(file))
 const bb='https://blackboard.snu.edu.in',snu='https://example.snu.edu.in',gmail='https://mail.google.com'
