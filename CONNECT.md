@@ -1,6 +1,6 @@
 # Semstr Connect for desktop Chrome
 
-[Download the extension](https://semstr.vercel.app/Semstr-Connect.zip) · [Versioned ZIP and source](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0) · [Open Semstr](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html)
+[Download the extension](https://semstr.vercel.app/Semstr-Connect.zip) · [Versioned ZIP and source](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0) · [Open Semstr](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html)
 
 ![Extract the ZIP, load the folder and pair your desk](./connect-guide.svg)
 
@@ -9,6 +9,20 @@
 1. **Extract the ZIP** into a folder you can keep. Use Chrome 120+ in a private browser profile you control. This is an optional developer install. The website works on its own.
 2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Semstr Connect from Chrome’s extensions menu.
 3. Refresh the [device desk](https://semstr.vercel.app/device.html) or your [SNU cloud desk](https://semstr.vercel.app/). Open **Data & connections → Semstr Connect → Pair this browser**. Check the popup and Semstr for **Connected** and the correct desk type.
+
+### Control checks from your desk
+
+After pairing, open **Connect** in Semstr. Each browser profile has its own pairing and settings. Use the same student account in all linked tabs.
+
+1. **Link a report.** Open an ERP report or Blackboard list in Chrome. From the extension popup, choose **Link this tab for checks**. Repeat for other reports, up to ten tabs. Keep them open and signed in. Chrome grants access per tab. Relink after closing a tab, restarting Chrome or changing sites.
+2. **Choose sources.** Switch Blackboard, ERP, selected Gmail text, SAMS, live Blackboard watch and desktop reminders on or off. Watch needs Automatic and Blackboard. Approve optional Chrome permissions in the new tab, then return and refresh the queue.
+3. **Choose timing.** Manual pauses recurring scans and exposes file uploads. Automatic checks linked ERP and Blackboard tabs every 30 minutes and runs enabled SAMS checks two hours after the last class. An optional live watch also observes visible Blackboard lists. Reminders have their own switch.
+4. **Run one check.** Choose **Check all now** or **Schedule once** in IST within the next 31 days. This reads enabled linked tabs and requests SAMS separately if enabled. Keep Chrome running. If Chrome misses a check by over five minutes, run it again. Switching from Automatic to Manual cancels the scheduled run. Refresh for late SAMS results.
+5. **Review suggestions.** Check all queues candidates. You decide what to save. For a timetable, choose batches and dates. Weekly reports, PDFs and CSVs add confirmed meetings. A repeated or conflicting slot cannot replace existing marks. Check Grades for credits and Attendance for hours.
+
+**Gmail privacy.** Link a Gmail tab only if you want its selected text included in explicit checks. Make sure the right notice is selected at the time of the check. Recurring scans skip Gmail. For one manual notice, use **Read this page** or paste it directly.
+
+**Earlier desks.** If you used the old sample schedule, open **Timetable → Remove sample timetable**. Download and verify the backup before confirming. Saved manual meetings, grades, targets and marks remain stored. Only courses with scheduled meetings appear in the two tabs.
 
 ### First import
 

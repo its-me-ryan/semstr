@@ -21,8 +21,8 @@ An independent planner for SNU students. See what's due, plan your week and trac
 
 ## Start your semester
 
-1. **Open a [device desk](https://semstr.vercel.app/device.html).** Enter a first name, set a personal attendance target and choose **Start empty**. The Spring 2027 ECE timetable is an optional draft.
-2. **Build your timetable.** In **Timetable → Import ERP PDF**, choose your weekly schedule. Confirm lecture, tutorial and practical batches separately. Add electives under **UWE / CCC**.
+1. **Open a [device desk](https://semstr.vercel.app/device.html).** Enter a first name and set a personal attendance target. All new desks start empty. Sample records appear only if you request a demo or tour.
+2. **Build your timetable.** In **Timetable → Import ERP PDF**, choose your weekly schedule. Confirm lecture, tutorial and practical batches separately. Add electives under **UWE / CCC**. Confirmed meetings populate Attendance and Grades. Enter credits in Grades when ERP supplies only a course code.
 3. **Add your first deadline.** Choose **Add assignment** or import a notice under **Data & connections**. Check the course and due time in IST before saving.
 
 | View | What you can do |
@@ -43,9 +43,11 @@ Already using a device desk? Open **Data & connections → Copy to cloud**. Chec
 
 ## Semstr Connect
 
-[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download v0.12.0 ZIP](https://github.com/its-me-ryan/semstr/releases/download/v0.12.0/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
+[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download v0.13.0 ZIP](https://github.com/its-me-ryan/semstr/releases/download/v0.13.0/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
 
 ![Connect installation in three steps](./connect-guide.svg)
+
+In **Connect**, choose **Manual** for file uploads or **Automatic** for recurring checks. Link each open report once from the Chrome popup. Use **Check all now** or **Schedule once** to scan enabled sources. Review each suggestion before saving. [See timing and access limits](CONNECT.md#control-checks-from-your-desk).
 
 The planner works without an extension. The optional Chrome extension reads academic pages you open and queues changes for review.
 
@@ -64,7 +66,7 @@ The planner works without an extension. The optional Chrome extension reads acad
 3. Refresh Semstr and select **Connect → Pair this browser**. Pair one desk at a time on a private profile.
 4. Open a signed-in academic page and select **Read this page** in the extension. For Gmail, select just the notice first. Review suggestions in Semstr before saving.
 
-Enable Blackboard watch and desktop alerts separately in the popup. Alerts run **24 hours before unfinished deadlines** and **10 minutes before class**. For daily checks, use **Attendance → Import SAMS → Semstr Connect**. Keep Chrome running and stay signed into SNU.
+Use the switches in Connect to enable Blackboard watch and desktop alerts, then approve the Chrome prompt. Alerts run **24 hours before unfinished deadlines** and **10 minutes before class**. For daily checks, use **Attendance → Import SAMS → Semstr Connect**. Keep Chrome running and stay signed into SNU.
 
 Portal layouts are still being tested. Check the last scan time and compare suggestions with the official page. Disconnect Connect and disable daily SAMS separately before switching accounts.
 
@@ -87,5 +89,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.12.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.13.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

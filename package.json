@@ -1,13 +1,13 @@
 {
   "name": "semstr",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "node host-build.cjs",
-    "test": "node test.cjs && node verify.cjs && node host-test.cjs && node erp-test.mjs && node sams-test.cjs && node gpa-test.cjs && node connect-test.cjs && node startup-test.cjs && node device-test.cjs && node appearance-test.cjs && node continuity-test.cjs"
+    "test": "node test.cjs && node verify.cjs && node host-test.cjs && node erp-test.mjs && node sams-test.cjs && node gpa-test.cjs && node connect-test.cjs && node startup-test.cjs && node device-test.cjs && node appearance-test.cjs && node continuity-test.cjs && node timetable-test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",

@@ -1,9 +1,17 @@
-# Semstr 0.12.0 · Release checks and rollback
+# Semstr 0.13.0 · Release checks and rollback
 
-**Release check · 28 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-puzd2z0jq-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0)
+**Release check · 29 December 2026 IST**  
+[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-32f42zpu6-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0)
 
 The website works without Connect. The owner reports External / In production, identity-only sign-in, the signup hook enabled and the Google privacy link saved. Complete the outstanding live checks before broad promotion.
+
+## Desk controls and timetable · 0.13.0
+
+Production `dpl_DPhfNX13TUFLA6qpskgYDniZqTLY` reached READY. [Connect guide](CONNECT.md). No database migration or added Chrome permissions.
+
+- Local build and full suite passed on both generated desk variants. Synthetic CSV and ERP review covered empty setup, independent batches, timetable-driven grade and attendance cards, duplicate and conflict rejection, saved grades, targets and marks, and backup-gated sample removal.
+- Simulated extension tests covered tab linking, origin changes, account separation, controls, permission confirmation, manual pause, one-time alarms, disabled sources, SAMS and recurring checks skipping Gmail. Live Chrome installation, portal sessions, real alarms and two-account cloud isolation still need student-browser testing. Use only consented dummy data.
+- To roll back, export desk backups, clear linked tabs and disable SAMS and Connect. Restore production `dpl_CpsDGK4ZW37B7vPmzeWGJio9LtX2` in Vercel and reinstall [v0.12.0](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0). A code rollback cannot restore changed desk records.
 
 ## Continuity and Connect · 0.12.0
 
