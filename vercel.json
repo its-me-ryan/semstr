@@ -1,4 +1,5 @@
 {
+  "functions":{"api/calendar.js":{"includeFiles":"node_modules/@napi-rs/canvas*/**","maxDuration":30}},
   "framework": null,
   "buildCommand":"npm run build",
   "installCommand":"npm ci --ignore-scripts --include=dev",

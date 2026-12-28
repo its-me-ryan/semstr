@@ -1,9 +1,19 @@
-# Semstr 0.13.0 · Release checks and rollback
+# Semstr 0.14.0 · Release checks and rollback
 
 **Release check · 29 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-32f42zpu6-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0)
+[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Preview](https://semstr-8xwiqy9w1-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.14.0)
 
 The website works without Connect. The owner reports External / In production, identity-only sign-in, the signup hook enabled and the Google privacy link saved. Complete the outstanding live checks before broad promotion.
+
+## Class editor and registrar feed · 0.14.0
+
+**Production verified on 29 December 2026 IST.** Vercel deployment `dpl_8L7CEe62djVm4rGDGSKiuvM89Dgs` serves [Semstr](https://semstr.vercel.app/). The [calendar feed](https://semstr.vercel.app/api/calendar) returned HTTP 200 with Monsoon 2026, Spring 2027 and Summer 2027. In the live sample desk, the calendar showed 11 January through 29 April. A Friday CCC for the second half produced seven meetings, and the course appeared in Attendance and Grades. We closed the Google Calendar export without creating external events. Signed-in cloud saves and university portals were outside this demo check.
+
+[Preview](https://semstr-8xwiqy9w1-ryanbhathija-8237.vercel.app) · [Calendar index](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) · [Class guide](GUIDE.md)
+
+The full suite passed locally, including half terms, multiple weekdays, batch and time conflicts, closure and exam suggestions, updated dates and offline fallback. The registrar parser was checked against Monsoon 2026, Spring 2027 and Summer 2027. The hosted endpoint reads only public PDFs from the university index. There is no student input or credential. Recheck on calendar layout changes. Exam exceptions, changed weekday schedules and external Google Calendar copies need manual review.
+
+Connect stays at v0.13.0. No database migration. For rollback, export a desk backup and use Vercel Instant Rollback to `dpl_DPhfNX13TUFLA6qpskgYDniZqTLY` ([v0.13.0](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0)). Code rollback does not undo classroom or attendance edits.
 
 ## Desk controls and timetable · 0.13.0
 

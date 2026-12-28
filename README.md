@@ -22,7 +22,7 @@ An independent planner for SNU students. See what's due, plan your week and trac
 ## Start your semester
 
 1. **Open a [device desk](https://semstr.vercel.app/device.html).** Enter a first name and set a personal attendance target. All new desks start empty. Sample records appear only if you request a demo or tour.
-2. **Build your timetable.** In **Timetable → Import ERP PDF**, choose your weekly schedule. Confirm lecture, tutorial and practical batches separately. Add electives under **UWE / CCC**. Confirmed meetings populate Attendance and Grades. Enter credits in Grades when ERP supplies only a course code.
+2. **Build your timetable.** In **Timetable → Import ERP PDF**, choose your weekly schedule. Confirm lecture, tutorial and practical batches separately. Use **Add class** or **Add UWE / CCC** for single meetings and weekly series. Confirmed meetings populate Attendance and Grades. Enter credits in Grades when ERP supplies only a course code.
 3. **Add your first deadline.** Choose **Add assignment** or import a notice under **Data & connections**. Check the course and due time in IST before saving.
 
 | View | What you can do |
@@ -34,6 +34,10 @@ An independent planner for SNU students. See what's due, plan your week and trac
 
 > [!TIP]
 > One browser profile holds one device desk. Anyone using that profile can open it. Use **Data & connections → Backup JSON** before clearing site data or changing devices. The SNU cloud desk has separate storage. Light or dark mode and accent colour stay in the same browser profile across both desks.
+
+## Plan around the academic calendar
+
+Open **SNU calendar** from Today or Timetable. The planner checks the [official registrar page](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) on launch and hourly while open. Select a term, choose weekdays and review the dates before saving. **Review closure dates** lets you update affected future meetings. Verify exceptions with your instructor. See the [class guide](GUIDE.md) for half-term CCCs, timetable imports and Google Calendar exports.
 
 ## Take your desk with you
 
@@ -89,5 +93,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.13.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.14.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.14.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

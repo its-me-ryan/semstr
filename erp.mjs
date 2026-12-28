@@ -117,6 +117,9 @@ function slot(r){
 }
 function selectSlots(grid,prev={}){
  const {first,last,rows,duplicates,skipped}=grid;
+ const term=typeof Classes!=='undefined'&&Classes.termFor(first);
+ const useTerm=term&&term.start<=last;
+
  showDialog('Choose your classes',
   '<p>'+first+' to '+last+' · IST<br>'+rows.length+' meetings · '+duplicates+' repeated blocks removed</p>'+
   (last<today()?'<p class="warning">This week is in the past. Check the term before importing.</p>':'')+
@@ -124,6 +127,7 @@ function selectSlots(grid,prev={}){
   '<small>Check each lecture, tutorial and practical batch separately. Grades and Attendance follow the selected courses. Confirm credits in Grades. A single week can miss holidays and alternating classes.</small>'+
   '<div class="actions"><button type="button" class="link" id="erpAll">Select all</button><button type="button" class="link" id="erpClear">Clear</button></div>'+
   '<div id="erpSlots" class="stack">'+rows.map((r,i)=>check('r'+i,slot(r),!!prev['r'+i])).join('')+'</div>'+
+  (useTerm?'<button type="button" id="erpTerm" class="outline">Use '+esc(term.name)+' teaching dates</button><small>Fills the semester range and skips university closures and exam dates. Check the dates below.</small>':'')+
   '<details class="advanced" '+(prev.from&& (prev.from!==first||prev.to!==last||prev.omit)?'open':'')+'><summary>Repeat weekly or skip dates</summary><div class="stack">'+
   '<small>Defaults to this week only. For a semester, choose your teaching dates. Every selected slot repeats weekly within that range.</small>'+
   input('from','First date',prev.from||first,'date','required')+input('to','Last date',prev.to||last,'date','required')+
@@ -135,6 +139,14 @@ function selectSlots(grid,prev={}){
     confirmRows(grid,d,project(selection,d.from,d.to,d.omit,sessions()))
    }catch(e){$('erpError').textContent=e.message}
   }});
+ if(useTerm)$('erpTerm').onclick=()=>{
+  const form=modal.querySelector('form')
+  form.elements.from.value=term.start;form.elements.to.value=term.end
+  const skip=term.events.filter(e=>['closed','exam'].includes(e.type)&&e.date>=term.start&&e.date<=term.end).map(e=>e.date)
+  const old=form.elements.omit.value.split(/[\s,]+/).filter(d=>d>=term.start&&d<=term.end)
+  form.elements.omit.value=[...new Set(old.concat(skip))].sort().join(', ')
+  form.querySelector('details').open=true
+ }
  for(const id of ['erpAll','erpClear'])$(id).onclick=()=>{for(const el of $('erpSlots').querySelectorAll('input'))el.checked=id==='erpAll'}
 }
 function confirmRows(grid,d,plan){

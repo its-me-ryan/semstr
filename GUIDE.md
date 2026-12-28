@@ -26,7 +26,15 @@ Mozilla PDF.js loads on demand from this site and reads the PDF in the browser. 
 
 ## Elective calendars and quick tour
 
-Open **Timetable → UWE / CCC** to add an elective. Enter a weekly slot for each batch. The first date counts as week one. Advanced options includes a room and dates to skip. Upcoming sessions are grouped by course, component, batch, room, weekday and time. Holidays and cancellations split series. Check the dates and choose **Open in Google Calendar** to review and save each series, or use the .ics file for the exact individual meetings. Pick one method and check your existing events first. Calendar copies do not follow later edits. No calendar access is required for these two methods.
+Choose **Timetable → Add class** or **Add UWE / CCC**. Pick Regular, UWE (university-wide elective) or CCC (common core curriculum). Enter your course code, name, component, batch and time in IST. A saved course can fill in those details. Choose **Once** for a single class or **Weekly** for a series. For different times or batches, add each slot separately.
+
+For weekly meetings, choose an SNU teaching term or custom dates and select the weekdays. When the registrar lists the two halves, choose the correct half for a short course. **Review dates** shows every proposed meeting. University closures and exams start unchecked. Restricted holidays remain selectable. Time clashes are blocked. Check your registration before saving. **Edit details** takes you back without adding classes.
+
+Open **SNU calendar** from Today or Timetable. Semstr checks the [registrar’s calendar list](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) on opening and hourly while open. The shared feed may be cached for about an hour. Use **Refresh dates** for another check. If a document changes format or is unavailable, verify the source PDF. Saved dates remain available. A new calendar never changes existing meetings by itself. Review affected closure dates and choose which future classes to cancel. Make-up days and schedule swaps need manual confirmation.
+
+In an ERP PDF or Connect week import, use **Use teaching dates** when a matching term is available. Verify the range and exclusions. Imports and manual classes populate Grades and Attendance. Check course credits separately.
+
+**Elective calendar** groups upcoming UWE and CCC meetings. Download the calendar file or open an event draft in Google Calendar. Save each series once. Edit existing Google events separately after timetable changes.
 
 New desks get a five-step tour with Back, keyboard navigation and reduced-motion support. Open Help for the detailed walkthroughs. Advanced options groups extra task, grade, layout and connection controls. Existing backups, draft IDs and storage keys are unchanged.
 
