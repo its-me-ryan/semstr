@@ -22,6 +22,8 @@ for(const n of fs.readdirSync('dist')){
   change('Enter prior graded credits and your previous CGPA to combine them with recorded semester grades.', 'Read your ERP screenshot here. Confirm the term GPA and credits. Start new semester keeps your GPA history after a backup.')
  }
  if(n==='app.js'){
+  // A cached login can return before data.js registers validateDesk.
+  change("if(onlineBuild)startCloud();else render();","if(onlineBuild)document.addEventListener('DOMContentLoaded',startCloud,{once:true});else render();")
   change("btn('prior','Prior results','primary')","btn('gpaScan','Read GPA screenshot','primary')")
   change("case 'prior':priorForm();break;", "case 'prior':priorForm();break; case 'connect':Connect.open();break; case 'gpaScan':Semester.scan();break; case 'termAdd':Semester.edit();break; case 'termEdit':Semester.edit(+v===-2?s.currentGPA:s.termGPAs[+v],+v);break; case 'newSemester':Semester.begin();break;")
   change("pick('accent','Accent colour'", "btn('newSemester','Start new semester','outline')+pick('accent','Accent colour'")
@@ -62,7 +64,7 @@ for(const n of fs.readdirSync('dist')){
   change("Your personal desk is stored in your SNU account.","Your private desk uses Supabase storage.")
   change("Your personal desk syncs to your SNU account.","Your desk syncs through Supabase using your SNU Google sign-in.")
   change("Your personal desk syncs to this SNU account. Demo data is temporary. Check the sync label before closing.","Vercel serves the website. Supabase stores your account and private desk. Google is used for sign-in only. Only selected imports are saved. Export a backup before switching from an older build. Demo data is temporary.")
-  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.10.1 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
+  change('<span>Semstr 0.5 · SNU Delhi NCR</span>',"<span>Semstr 0.10.2 · Independent SNU planner</span><a class=\"blue\" href=\"/privacy.html\" target=\"_blank\" rel=\"noopener noreferrer\">Privacy policy</a>'+(hosted.authenticated()?btn('logout','Sign out','link'):'')+'")
  }
  fs.writeFileSync('public/'+n,src)
 }

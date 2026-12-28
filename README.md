@@ -1,9 +1,15 @@
-# Semstr 0.10.1 · Restricted student beta
+# Semstr 0.10.2 · Restricted student beta
 
 **Release check · 28 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-428lsov58-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.10.1)
+[App](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Deployment](https://semstr-jqy18eyg9-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.10.2)
 
 The website works without Connect. Google login remains identity-only and External / Testing. Keep the ₹0 setup. No Store registration, paid plan, Google publication or invitations are part of this release.
+
+## Cloud startup fix · 0.10.2
+
+The website waits for validation scripts before opening a desk. The new regression test reproduced the previous failure with a fast response and passed after the fix for saved, new, signed-out and invalid desks. Run `npm run build` with the hosting variables configured before `npm test`. The complete suite passed. Connect stays at 0.10.1.
+
+Production `dpl_GoWJDaqWYmqoCrzKz2api4TsH5kX` is live. One existing SNU account completed Google sign-in, saved a dummy task and reloaded it. The new deployment opened that same desk on the first load. Deleting the dummy task synced and a further refresh confirmed cleanup. No schema or permissions changed. For the previous website use Vercel Instant Rollback to `dpl_5deyo2Q5iADFGYS2YMXJvBUvsswb` (0.10.1).
 
 ## Reminder correction · 0.10.1
 
@@ -29,7 +35,7 @@ Version 0.10 scheduled a single one-hour deadline alert in error. This update sc
 - Local build and npm test passed, including synthetic portal layouts, compiled reader and simulated extension worker, reminders, opt-in, duplicate handling, batch checks, isolation, backup and rollover. Local Postgres tested two dummy owners, stale writes and denied access.
 - Production demo loaded, the manual deadline preview produced the expected time and all ten files in the downloaded ZIP matched the tested package. The extension was not installed in a signed-in student browser. Portal tests use fixtures.
 - Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The separate dashboard Auth Hooks switch requires sign-in to verify.
-- Keep testing restricted. Test installation on a clean Chrome profile and compare each portal with the official result. Confirm real Google sign-in and save/reload with Ryan and one consenting second student using separate profiles and dummy records. Verify isolation, outside-account rejection and Google branding before considering broader access. Never share passwords or tokens. Recheck free-project health before January.
+- Keep testing restricted. Test installation on a clean Chrome profile and compare each portal with the official result. Live two-student isolation is pending. With consent, use two separate SNU profiles and one distinct dummy task per desk. Wait for Synced, reload both, verify each sees only its own test task, then remove both. Verify a new SNU signup, denial of a real outside account and the Google branding privacy link before wider access. Never share passwords or tokens. Recheck free-project health before January.
 - **Rollback** — preserve [v0.9](https://github.com/its-me-ryan/semstr/releases/tag/v0.9) at fb196bf. Back up the desk, disable both sets of checks, remove the new extension and restore the previous Vercel deployment `dpl_HoAWuAxkKmPsL7nxZ6q9e4GUFT9a` using Instant Rollback. Reload the site. No database migration is needed. Reinstall the earlier ZIP only if required.
 
 [Detailed usage and legacy editions](GUIDE.md) · [Hosting guide](HOSTING.md)
