@@ -1,9 +1,22 @@
-# Semstr 0.14.0 · Release checks and rollback
+# Semstr 0.15.0 · Release checks and rollback
 
 **Release check · 29 December 2026 IST**  
-[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Preview](https://semstr-8xwiqy9w1-ryanbhathija-8237.vercel.app) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.14.0)
+[App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Manual](https://semstr.vercel.app/manual.html) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.15.0)
 
 The website works without Connect. The owner reports External / In production, identity-only sign-in, the signup hook enabled and the Google privacy link saved. Complete the outstanding live checks before broad promotion.
+
+## Break planner and desk controls · 0.15.0
+
+The [illustrated manual](MANUAL.md) uses only demo screenshots. The website build decodes the sample JPEGs from manual-images.json. The code for the December calendar patch is included in this release.
+
+- Production deployment `dpl_AckSNJWx1NRrDpTLhzcHpWfkVMgH`. The previous calendar build is `dpl_9mGWyD8TGZChydpyoeQtV4XpwwAD`. Back up the desk before using Vercel Instant Rollback. No database or Connect changes.
+- Local build and test suite passed for device and cloud. Break checks include practical weighting, unmarked and cancelled sessions, competing targets and exams. Grade tests cover weighted SGPA, what-if, bonus, best quizzes, reported GPA and thresholds at 35 and 90.
+- Live Chrome sample desk checks covered assignment arrows, completion and reopening, timetable navigation, class entry, ERP and SAMS dialogs, preferences, help, the tour, grades and time-off suggestions. The weighted example produced 7.50 and 9.00. The local PDF override and restore were tested on the preceding calendar build.
+- These checks do not certify every device, authenticated campus portal, Google permission, destructive action, or multi-account cloud operation. No personal data or calendar events were changed.
+
+## Calendar PDF and term checks · 0.14.1
+
+Vercel production `dpl_9mGWyD8TGZChydpyoeQtV4XpwwAD` replaced hourly checks with a first successful check per term per browser. The desk can preview a local SNU calendar and restore the registrar dates. All local tests passed, including refresh timing in IST, offline fallback, manual overrides and desk isolation. The public feed and file reader agreed on Spring and Summer 2027 and Monsoon 2026. The browser retains the public feed. Only confirmed calendar entries join the desk. Export a backup before rollback to `dpl_8L7CEe62djVm4rGDGSKiuvM89Dgs`. No schema or extension change.
 
 ## Class editor and registrar feed · 0.14.0
 

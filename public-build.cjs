@@ -15,7 +15,7 @@ app=edit(app,subtitle,' <small class="inline">${icon("lock")} ${hosted.authentic
 app=edit(app,"case 'login':","case 'device':location.assign('/device.html');break; case 'login':")
 app=edit(app,"if(!hosted.authenticated()){hosted.login();break}","if(!hosted.authenticated()){location.assign('/device.html');break}")
 app=edit(app,'<section class="showcase">','<section class="wrap"><details class="advanced"><summary>Semstr Connect · Optional desktop tools</summary><div class="stack"><p>Review Blackboard deadlines and submissions, ERP timetables and grades, daily SAMS attendance and selected Gmail notices. You choose what to import. Class and deadline alerts are optional.</p><a class="blue" href="/Semstr-Connect.zip" download>Download Connect for Chrome</a><img src="/connect-guide.svg" alt="Extract ZIP, load unpacked, then pair your desk" style="display:block;width:100%;height:auto"><small>1. Extract the ZIP into a folder you can keep. Use a private desktop Chrome profile (120+).</small><small>2. Open chrome://extensions, turn on Developer mode and choose Load unpacked. Select the folder with manifest.json.</small><small>3. Refresh your desk. Choose Data &amp; connections → Semstr Connect → Pair this browser. Check for Connected.</small><small>Without Connect, import a timetable PDF, GPA screenshot or pasted report directly in your desk.</small></div></details></section><section class="showcase">')
-app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.14.0")
+app=edit(app,"<span>Semstr 0.10.2","<span>Semstr 0.14.1")
 app=edit(app,"${btn('transfer','Data & connections','outline')}</div>","${btn('transfer','Data & connections','outline')}${mode==='personal'?btn('connect','Connect','link'):''}</div>")
 // Store display choices separately from academic records. A change to one
 // preference in a second tab must not overwrite the other preference.
@@ -107,6 +107,7 @@ app=edit(app,"btn('electives','UWE / CCC','outline','date')","btn('addElective',
 app=edit(app,'<div class="heading between">',"${(page==='Today'||page==='Timetable')&&typeof Classes!=='undefined'?Classes.ribbon():''}<div class=\"heading between\">")
 app=edit(app,'Check the full schedule before using forecasts.','Open SNU calendar to see the latest published dates. Review and confirm any changes to existing classes. Check the full schedule before using forecasts.')
 write('style.css',read('style.css')+'\n'+fs.readFileSync('classes.css','utf8'))
+fs.copyFileSync('calendar-pdf.mjs','public/calendar-pdf.mjs')
 write('classes.js',edit(fs.readFileSync('classes.js','utf8'),'__OFFICIAL_DATES__',JSON.stringify(require('./academic-dates.json'))))
 write('index.html',edit(read('index.html'),'</body>','<script src="classes.js"></script></body>'))
 write('guide.js',read('guide.js').replace('#dialog [name="count"]','#dialog [name="repeat"] + span').replace('Set the number of weekly meetings including the first one. Overlapping meetings are flagged.','Choose Weekly, a teaching term and the days you meet. Review closures and clashes before saving.').replace('use Import ERP PDF','use Import ERP PDF').replace('or UWE / CCC for electives','or Add UWE / CCC for electives'))
@@ -145,3 +146,5 @@ for(const file of ['transfer.js','connect-guide.svg'])fs.copyFileSync(file,'publ
 write('device-data.js',localData)
 write('device-gpa-ui.js',read('gpa-ui.js').replaceAll('cloud copy','device copy').replaceAll('Cloud copy','Device copy').replaceAll('the cloud save','the device save').replace('Wait for Synced','Wait for Saved on device'))
 
+
+require('./desk-build.cjs')

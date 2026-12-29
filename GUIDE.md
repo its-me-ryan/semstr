@@ -1,3 +1,5 @@
+# [Open the illustrated student manual](MANUAL.md)
+
 # Semester changes and GPA in the hosted beta
 
 Choose Grades → Read GPA screenshot. Choose a PNG, JPEG or WebP showing one ERP Student term information page. The browser loads Tesseract.js, its WebAssembly engine and English data from this site. Verify the term, reported GPA and graded credits, and select the current or a previous term. You can also enter a result manually. Only confirmed fields are saved. A reported GPA takes precedence over the current course estimate. The estimated CGPA weights each result by graded credits. Keep terms already covered by Prior results out of individual entries. Retakes and rounding can change the official value.
@@ -30,7 +32,11 @@ Choose **Timetable → Add class** or **Add UWE / CCC**. Pick Regular, UWE (univ
 
 For weekly meetings, choose an SNU teaching term or custom dates and select the weekdays. When the registrar lists the two halves, choose the correct half for a short course. **Review dates** shows every proposed meeting. University closures and exams start unchecked. Restricted holidays remain selectable. Time clashes are blocked. Check your registration before saving. **Edit details** takes you back without adding classes.
 
-Open **SNU calendar** from Today or Timetable. Semstr checks the [registrar’s calendar list](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) on opening and hourly while open. The shared feed may be cached for about an hour. Use **Refresh dates** for another check. If a document changes format or is unavailable, verify the source PDF. Saved dates remain available. A new calendar never changes existing meetings by itself. Review affected closure dates and choose which future classes to cancel. Make-up days and schedule swaps need manual confirmation.
+Open **SNU calendar** from Today or Timetable. Semstr checks the [registrar’s calendar list](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) once per term in each browser on opening (January, June and August in IST). Failed checks retry on a later open. **Refresh dates** checks on demand. The shared feed may be cached for about an hour.
+
+Choose **Upload calendar PDF** for an original, one-page SNU academic calendar with selectable text (up to 5 MB). Check the teaching dates, open **Review all dates** and choose **Use these dates**. Back or Close discards the preview. Only the extracted entries are saved in your desk. They take priority for this term across refreshes. Choose **Use registrar dates** to restore the published version, or **Remove uploaded dates** for a term that has no online version yet. Use **Import ERP PDF** separately for your personal weekly timetable.
+
+ If a document changes format or is unavailable, verify the source PDF. Saved dates remain available. A new calendar never changes existing meetings by itself. Review affected closure dates and choose which future classes to cancel. Make-up days and schedule swaps need manual confirmation.
 
 In an ERP PDF or Connect week import, use **Use teaching dates** when a matching term is available. Verify the range and exclusions. Imports and manual classes populate Grades and Attendance. Check course credits separately.
 
