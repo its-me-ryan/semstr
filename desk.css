@@ -1,0 +1,22 @@
+.subjectDot{display:inline-block;width:.72em;height:.72em;background:var(--subject);border-radius:50%;margin-right:.5em;box-shadow:0 0 0 1px #ffffff7a}
+.subjectCard{border-top:4px solid var(--subject)!important}
+.tile[data-action]{cursor:pointer;border-radius:14px;padding-inline:8px}
+.tile[data-action]:hover,.tile[data-action]:focus-within{background:var(--wash)}
+button svg{pointer-events:none}
+button.ic,.week button{min-height:40px;min-width:36px}
+#coach{will-change:transform}
+#breakResults .notice{padding:16px;gap:6px}
+html[data-wall="Dawn"] body:before{background:radial-gradient(ellipse at 90% 30%,#ffdeb3,transparent 60%),linear-gradient(135deg,#fdd8d1,#e8e0ff)}
+html.dark[data-wall="Dawn"] body:before{background:radial-gradient(ellipse at 90% 35%,#603446,transparent 55%),linear-gradient(140deg,#241625,#1c1637)}
+html[data-wall="Forest"] body:before{background:radial-gradient(ellipse at 25% 40%,#efffdd,transparent 62%),linear-gradient(140deg,#bdebd3,#b2dfe6)}
+html.dark[data-wall="Forest"] body:before{background:radial-gradient(ellipse at 18% 0%,#135543,transparent 62%),linear-gradient(140deg,#0b241b,#10252c)}
+html[data-wall="Forest"] body:after,html[data-wall="Dawn"] body:after{opacity:.1;filter:grayscale(1)}
+html[data-wall="Plain"] body:before,html[data-wall="Graph paper"] body:before{background:var(--bg)}
+html[data-wall="Graph paper"] body:after{opacity:.12;filter:none;background:linear-gradient(var(--ink) 1px,transparent 1px),linear-gradient(90deg,var(--ink) 1px,transparent 1px);background-size:32px 32px}
+html[data-wall="Plain"] body:after{display:none}
+@media(max-width:540px){.desk .actions{gap:6px;flex-wrap:wrap}.desk .heading button{padding:9px 12px}.week button{padding:6px 2px;min-width:0}.actions a{max-width:100%}}
+.between b+small,.between .metric+small{display:block;margin-top:4px}
+.touring #app{padding-bottom:calc(var(--guide-height,300px) + 48px)}
+#coach{will-change:auto}#coach .between:last-child{position:sticky;bottom:0;background:var(--panel);border-radius:14px}
+#coach button{transition:background-color .18s,color .18s;transform:none}
+

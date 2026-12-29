@@ -1,0 +1,120 @@
+'use strict'
+// Shared release layer for device and cloud builds. Fail on source drift.
+const fs=require('node:fs')
+function patch(file,apply){
+ const path='public/'+file
+ let text=fs.readFileSync(path,'utf8')
+ const sub=(old,next)=>{
+  if(!text.includes(old))throw Error(file+' missing '+old)
+  text=text.replace(old,()=>next)
+ }
+ apply(sub)
+ fs.writeFileSync(path,text)
+}
+for(const file of ['app.js','device-app.js'])patch(file,r=>{
+ r('Semstr 0.14.1','Semstr 0.15.0')
+ r('const key=',`function courseColor(code,source=s.courses){
+ const n=Object.keys(source||{}).indexOf(code)
+ return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
+}
+function courseDot(code){return code&&code!=='General'?'<span aria-hidden="true" class="subjectDot" style="--subject:'+courseColor(code)+'"></span>':''}
+const key=`)
+ r('palette[Object.keys(preview?base:s.courses).indexOf(r.code)%6]','courseColor(r.code,preview?base:s.courses)')
+ r('<div class="tile"><div class="datebox">','<div class="tile" ${preview?\'\':\'data-action="mark:\'+i+\'"\'}><div class="datebox">')
+ r("ic('class','plus','Add class')","''")
+ r("btn('class','Add class','link','plus')","(limit?btn('class','Add class','link','plus'):'')")
+ r("</div>'+btn('assignment','Add assignment','','plus')","</div>'")
+ r("<strong>${esc(code)}</strong>","<strong>${courseDot(code)}${esc(code)}</strong>")
+ r('<section class="card stack"><div class="between"><div><small>${esc(code)}','<section class="card stack subjectCard" style="--subject:${courseColor(code)}"><div class="between"><div><small>${courseDot(code)}${esc(code)}')
+ r('<span><strong class="${t.done?', '<span>${courseDot(t.course)}<strong class="${t.done?')
+ r('</h2>${esc(t.course)} · ${when}', '</h2>${courseDot(t.course)}${esc(t.course)} · ${when}')
+ r("${items.map(t=>`<div class=\"tile\">", "${items.map(t=>(t.done&&t===items.find(x=>x.done)?'<h3>Completed · '+items.filter(x=>x.done).length+'</h3><small>Kept for this semester. Untick to reopen or edit to delete.</small>':'')+`<div class=\"tile\">")
+ r("btn('day:'+today(),'Today','outline')+btn('erp'", "(day!==today()?btn('day:'+today(),'Jump to today','outline'):'')+btn('erp'")
+ r("btn('simulate','Plan time off','primary')","btn('simulate','Check dates','outline')+btn('findBreak','Find time off','primary')")
+ r("case 'simulate':simulate();break;", "case 'simulate':simulate();break; case 'findBreak':findBreak();break;")
+ r("case 'removeDraft':removeDraft();break;", "case 'removeDraft':if(writing||conflict){notify('Finish syncing or resolve the conflict first.');break}removeDraft();break;")
+ r("+(mode==='personal'?btn('connect','Connect','link'):'')+'</div>':''}", "+'</div>':''}")
+ r("btn('newSemester','Start new semester','outline')+pick('accent'", "pick('background','Background',backgrounds,db.background)+pick('accent'")
+ r("advanced(pick('first'", "advanced('<a class=\"calendarLink\" href=\"/manual.html\" target=\"_blank\" rel=\"noopener\">Illustrated manual ↗</a>'+btn('newSemester','Start new semester','outline')+pick('first'")
+ r("s.name=d.name.trim();s.target=+d.target;const previousAccent", "s.name=d.name.trim();s.target=+d.target;if(backgrounds.includes(d.background)&&db.background!==d.background){db.background=d.background;saveAppearance('background')}const previousAccent")
+ r("const appearanceKey=", "const backgrounds=['Tide','Dawn','Forest','Graph paper','Plain']\nconst appearanceKey=")
+ r("db.dark=localStorage.getItem", "const wall=localStorage.getItem(appearanceKey+'background');db.background=backgrounds.includes(wall)?wall:'Tide';db.dark=localStorage.getItem")
+ r("const root=document.documentElement;root.classList", "const root=document.documentElement;if(root.dataset)root.dataset.wall=db.background||'Tide';root.classList")
+ r("Theme and accent are saved", "Theme, background and accent are saved")
+ r("Quick tour · 5 steps','primary')}","Quick tour · 8 steps','primary')}<a class=\"calendarLink\" href=\"/manual.html\" target=\"_blank\" rel=\"noopener\">Illustrated manual ↗</a>")
+ r("Open Timetable → UWE / CCC. Enter one weekly slot per batch. Use Advanced options to skip holidays.","Open Timetable → Add UWE / CCC. Choose your batch and weekdays. Review the suggested dates.")
+
+
+})
+patch('academics.js',r=>{
+ r('<section class="card"><div class="between"><span class="pill">${esc(k)}</span>${ic(\'grade:\'+i,\'edit\',\'Edit \'+k+\' grades\')}','<section class="card subjectCard" style="--subject:${courseColor(k)}"><div class="between"><span class="pill">${courseDot(k)}${esc(k)}</span>')
+ r("btn('grade:'+i,'Edit grades','link')","btn('grade:'+i,'Edit grades','link','','Edit '+k+' grades')")
+ r("g.credits?'Recorded · '+g.credits+' credits':'Confirm course credits'","g.credits?g.credits+' credits':'0 credits · excluded from GPA'")
+ r("let left=100-a.weight,required=left?", "let left=Math.max(0,100-a.weight),required=left>1e-7?")
+ r("a.final>=g.goal?", "a.final+1e-7>=g.goal?")
+ r("required>100?", "required>100.000001?")
+ r("needed on remaining work'}</p>", "needed on remaining work'}</p><small>${gradeHint(a)}</small>")
+ r("What-if grades replace only", "For relative grading, 35 passes and a final score strictly above 90 guarantees O. Intermediate letters depend on your course. What-if grades replace only")
+ r("pick('grade','Recorded grade',list,g.grade)+advanced(pick('plan','What-if grade',list,g.plan)+num", "pick('grade','Recorded grade',list,g.grade)+pick('plan','What-if grade',list,g.plan)+'<small>Use Pending for unknown results. A zero-credit course is excluded from SGPA.</small><p id=\"gradeError\" role=\"alert\"></p>'+advanced(num")
+ r("run:d=>{(s.grades??={})[k]", "run:d=>{if(+d.credits===0&&(d.grade!=='Pending'||d.plan!=='Pending')&&!d.zero){$('gradeError').innerHTML=check('zero','Keep this grade outside GPA with zero credits',false);return}(s.grades??={})[k]")
+ r("'<p class=\"warning\" id=\"scoreError\"></p>'", "'<p id=\"scorePreview\" class=\"notice\" aria-live=\"polite\"></p><p class=\"warning\" role=\"alert\" id=\"scoreError\"></p>'")
+ r("  if(items.some", "  if(+d.best&&new Set(items.filter(x=>x.type==='Quiz').map(x=>x.weight)).size>1){$('scoreError').textContent='Use equal quiz weights when keeping the best scores.';return}\n  if(items.some")
+ r("modal.classList.add('wide');", `modal.classList.add('wide');
+ function preview(){
+  const items=[...modal.querySelectorAll('.scoreline')].map(row=>{
+   const field=n=>row.querySelector('[name="'+n+'"]')
+   const bonus=field('type').value==='Bonus'
+   field('weight').disabled=bonus
+   field('weight').required=!bonus
+   return {type:field('type').value,score:+field('score').value,weight:bonus?0:+field('weight').value,blank:field('score').value===''}
+  })
+  $('scorePreview').textContent=gradeHint(assessment(items.filter(x=>!x.blank),+modal.querySelector('[name="best"]').value))
+  $('scoreError').textContent=''
+ }
+ modal.querySelector('form').oninput=preview
+ modal.querySelector('form').onclick=e=>{if(e.target.closest('[data-action="removeScore"],[data-action="addScore"]'))queueMicrotask(()=>{if($('scorePreview'))preview()})}
+ preview()`)
+ r("function simulate(){", "function simulate(from,to){")
+ r("const first=sessions().find", "const first=from||sessions().find")
+ r("input('to','Through',first,", "input('to','Through',to||first,")
+ r("let start=form.elements.from.value,end=form.elements.to.value;", "let start=form.elements.from.value,end=form.elements.to.value;form.elements.to.min=start;if(end<start){list.textContent='Choose an end date on or after your start date.';$('effect').textContent='';return}")
+})
+fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('planner.js','utf8'))
+patch('guide.js',r=>{
+ r(" ['Attendance','.stats','Know", " ['Timetable','[data-action=\"snuCalendar\"]','Choose your calendar','Check the term dates or upload the one-page academic calendar. Existing classes only change when you confirm.'],\n ['Attendance','.stats','Know")
+ r(" ['Tasks','.heading .actions','Capture", " ['Attendance','[data-action=\"findBreak\"]','Find a break','Compare dates around deadlines, exams and your personal targets. Review a suggestion without changing any marks.'],\n ['Tasks','.heading .actions','Capture")
+ r("Open Help for detailed walkthroughs.']","Use Assessments to check your remaining goal.'],\n ['Today','nav [data-action=\"settings\"]','Make it yours','Change the background, colour and layout here. The illustrated manual is in Advanced options.'],")
+ r("or Today to return.","or Jump to today to return.")
+ r("Use Advanced options for projections.","Enter a what-if grade for a projection.")
+ r("for(const [i,node] of [coach,ring].entries()){","for(const [i,node] of [[1,ring]]){")
+ r("let side=vw-box.right>w+42||box.left>w+42;","let side=steps!==briefSteps&&(vw-box.right>w+42||box.left>w+42);")
+ r("const above=!side", "const above=steps!==briefSteps&&!side")
+ r("const x=side?","const x=steps===briefSteps?Math.max(12,(vw-w)/2):side?")
+ r("let box=highlight.getBoundingClientRect();",`let box=highlight.getBoundingClientRect();
+ if(steps===briefSteps&&box.bottom>vh-h-30){
+  window.scrollBy(0,Math.min(box.top-16,box.bottom-vh+h+42))
+  box=highlight.getBoundingClientRect()
+ }`)
+ r("duration:270,easing:'cubic-bezier(.2,.75,.25,1)'","duration:390,easing:'cubic-bezier(.22,.8,.25,1)'")
+ r("coach.scrollTop=0;coach.focus({preventScroll:true});placeTour();", "coach.scrollTop=0;coach.focus({preventScroll:true});placeTour();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(guideState&&stepIndex===index)placeTour()});")
+})
+fs.appendFileSync('public/style.css','\n'+fs.readFileSync('desk.css','utf8'))
+for(const name of ['manual.css'])if(fs.existsSync(name))fs.copyFileSync(name,'public/'+name)
+
+const book=fs.readFileSync('MANUAL.md','utf8')
+const pictures=fs.existsSync('manual-images.json')?JSON.parse(fs.readFileSync('manual-images.json','utf8')):{}
+const chapters=book.split('\n## '),intro=chapters.shift().split('\n\n')
+const lines=text=>text.trim().split('\n\n').map(t=>{
+ const image=t.match(/^!\[(.+?)\]\(https:\/\/semstr.vercel.app\/(manual-[a-z]+\.jpg)\)$/)
+ if(image){
+  if(!pictures[image[2]])throw Error('Missing '+image[2])
+  const pic=Buffer.from(pictures[image[2]],'base64')
+  if(pic[0]!==255||pic[1]!==216)throw Error('Bad image')
+  fs.writeFileSync('public/'+image[2],pic)
+  return '<figure><a href="/'+image[2]+'"><img loading="lazy" src="/'+image[2]+'" alt="'+image[1]+'"></a><figcaption>'+image[1]+'</figcaption></figure>'
+ }
+ return '<p>'+t.replaceAll('&','&amp;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[(.+?)\]\((https:\/\/semstr.vercel.app\/.*?)\)/g,'<a href="$2">$1</a>')+'</p>'
+}).join('\n')
+const nav=chapters.map((c,i)=>'<a href="#part'+i+'">'+c.split('\n')[0]+'</a>').join('')
+const sections=chapters.map((c,i)=>'<section id="part'+i+'"><small>0'+(i+1)+'</small><h2>'+c.split('\n')[0]+'</h2>'+lines(c.slice(c.indexOf('\n'))) +'<a href="#contents">Back to contents ↑</a></section>').join('')
+fs.writeFileSync('public/manual.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>Using Semstr</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="manual.css"><main><header id="contents"><img src="mark.svg" alt="" width="48"><h1>Using Semstr</h1>'+lines(intro[1])+'<nav>'+nav+'</nav></header>'+sections+'</main></html>')

@@ -1,0 +1,62 @@
+# Using Semstr
+
+[Open Semstr](https://semstr.vercel.app/) · [Open a device desk](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html)
+
+## Start with your desk
+
+Choose **Try the demo** for a practice desk. The sample classes and grades stay separate from your own. Choose **Start on this device** to save in the current browser, or sign in with SNU Google for a cloud desk. These are separate desks. Use **Data & connections** to copy between them and check the destination before confirming.
+
+**Today** puts open assignments first. Browse the arrows to move between them. Click a class to see its batch, time, room and attendance status. Look for the same course colour in Timetable, Attendance, Tasks and Grades. All times are in IST.
+
+![Today in the sample desk, with an assignment and the day’s classes](https://semstr.vercel.app/manual-today.jpg)
+
+## Build a timetable
+
+In **Timetable → Import ERP PDF**, select the printed weekly schedule. Verify your lecture, tutorial and practical batches separately. Set the teaching dates and review the meetings before saving. Check the imported courses in Attendance and Grades. Add missing course credits in Grades.
+
+For a single meeting use **Add class → Once**. For an elective choose **Add UWE / CCC**, enter a course code, name, component and batch, then choose the days and times. Select the full term, a half where available, or custom dates. Open **Review dates**, check the suggested exclusions and add the meetings. Clashes need to be resolved first. Google Calendar exports are separate copies. Avoid adding the same series twice.
+
+![The weekly date selector and colour-coded classes for Monday](https://semstr.vercel.app/manual-timetable.jpg)
+
+## Check the SNU calendar
+
+Choose **SNU calendar** on Today or Timetable. The first successful check per browser in January–May, June–July and August–December fetches the registrar feed. **Refresh dates** checks on demand. The shared feed may be cached for about an hour.
+
+Choose **Upload calendar PDF** for a one-page SNU academic calendar with selectable text, up to 5 MB. Check the term, teaching dates and closures, expand **Review all dates**, then choose **Use these dates**. The PDF stays on your device. Only confirmed dates and labels go into your desk. **Use registrar dates** restores the feed for that term.
+
+Existing meetings require separate confirmation. Check closures, makeup classes, switched weekdays and individual exams against official notices.
+
+## Track attendance and plan time off
+
+After a class ends, select it in Timetable, choose **Present**, **Absent** or **Cancelled**, and save. Use **Unmarked** to undo a mark. Alternatively, open **Attendance → Import SAMS** and review only the exact matching sections and times. A missing entry is never an absence.
+
+Each practical counts as one hour. Other meetings use scheduled duration. All components count toward one target per course. Use the sliders on an attendance card to override your default. Fill past gaps before relying on **Can skip** or **Must attend**. SAMS remains the official record.
+
+Choose **Find time off**, enter your earliest start, latest end and 1–31 days including weekends, then **Compare dates**. Semstr skips known exam days and excludes breaks with missing marks or insufficient attendance in the affected courses. It ranks fewer deadline days first, then fewer missed hours and a larger margin above target. No scheduled classes may also mean an incomplete timetable.
+
+Select **Review break** to inspect the meetings and untick any you can attend. Use **Check dates** for a specific range. Projections assume you attend every other class. Planning a break changes no attendance records.
+
+![Three-day break suggestions in the sample desk](https://semstr.vercel.app/manual-breaks.jpg)
+
+## Complete or reopen tasks
+
+Use **Add assignment** for work you want on Today. Use **Tasks → Add task** for other reminders. Choose a course, enter the deadline, and open **Advanced options** for priority, planned time or one checklist step per line. **Import deadlines** lets you review suggested entries before saving.
+
+Tick an item or choose **Mark done**. Completed tasks leave Today immediately and stay under **Tasks → Completed** until you delete them or start a new semester. Untick one to reopen it. To delete a single entry, open its pencil, choose **Delete task** and confirm.
+
+## Calculate grades
+
+Choose **Grades → Edit grades** for a scheduled course. Enter its ERP credits, recorded letter and optional what-if letter. Pending grades and zero credits don't enter the average. A what-if grade changes the projection only. For example, A in a 3-credit course and B in a 1-credit course give (3 × 8 + 1 × 6) ÷ 4 = **7.50**. Projecting O for the first course gives **9.00**.
+
+Use **Assessments** to record a percentage score and its weight. A score of 80% on a 25% midterm earns 20 points. Add bonuses as points, and use equal quiz weights for best-of-N. Only counted weights can total 100%. Edit your target under **Edit grades → Advanced options**. For relative grading, Semstr uses 35 as passing and strictly above 90 as guaranteed O. Confirm the actual grade in ERP.
+
+**Read GPA screenshot** accepts a cropped ERP term report. Verify the term, graded credits and GPA before saving. A reported term GPA takes precedence over the course estimate for CGPA. Use **Prior results** only for credits outside separately recorded terms. Retakes may change the official calculation.
+
+## Personalise and back up
+
+Open the sliders in the navigation bar. Choose **Tide**, **Dawn**, **Forest**, **Graph paper** or **Plain** and your accent. Save preferences. The sun or moon switches theme. Appearance is saved in this browser. **Advanced options** contains this manual, widget order and layout. Help also offers an eight-step tour with Back, Next and Exit.
+
+**Data & connections → Semstr Connect** controls the optional Chrome extension. Pair only on a private browser. Use manual uploads if a portal is unavailable. Verify the last check and each suggested import. A scheduled check depends on the browser and active portal sessions.
+
+Use **Backup JSON** before clearing browser storage or switching semesters. **Restore backup** replaces the active desk after confirmation. Under **Grades → Start new semester**, confirm your result or mark it pending and keep the backup. GPA history and uploaded calendar entries carry forward. The new term starts with an empty timetable and task list.
+
