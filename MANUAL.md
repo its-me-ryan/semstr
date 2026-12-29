@@ -52,6 +52,16 @@ Use **Assessments** to record a percentage score and its weight. A score of 80% 
 
 **Read GPA screenshot** accepts a cropped ERP term report. Verify the term, graded credits and GPA before saving. A reported term GPA takes precedence over the course estimate for CGPA. Use **Prior results** only for credits outside separately recorded terms. Retakes may change the official calculation.
 
+## Import course slides and choose sources
+
+**Set up a course.** Add your timetable first. In **Grades → Course setup · Slides & sources**, choose a text-based PDF, PPTX or TXT file up to 12 MB, or paste slide text and click **Find details**. Use just the relevant slides if the deck mixes courses. Check professor names and addresses, including any other addresses picked up from the file. Separate multiple entries with commas. Select the assessment weights and quiz dates to add, fill in missing times in IST and save. Group weights count as one component. Enter scores later under **Assessments**. A blank score stays pending, while a zero counts.
+
+**Choose sources per course.** Switch on Gmail for specific professors and Blackboard for that course code separately. Save and repeat for every course you want. Once configured, only enabled course matches make it into the Inbox and Blackboard queues. Changing filters clears those two pending queues, so review existing suggestions first. Exact email addresses take priority over names. Display names alone can be imitated. A shared professor needs a matching course code when the course would otherwise be unclear.
+
+**Link your inbox.** Install the [current Connect ZIP](https://semstr.vercel.app/Semstr-Connect.zip) and pair this browser. Refresh Semstr after installing or reloading Connect. Wait for your desk to save. Open your own SNU Gmail Inbox and choose **Link SNU inbox** in the extension. For Blackboard, open a course list with course codes and choose **Link this tab for checks**. Keep the linked tabs open and signed in. In Semstr Connect choose **Automatic** for 30-minute checks or **Manual** and **Check all now**. Review suggestions before saving. Relink after restarting Chrome.
+
+**What gets checked.** Inbox uses up to 100 loaded rows, with subjects and previews only. It can miss dates in message bodies, attachments or ambiguous threads. It never opens messages. Turn off Inbox to clear pending inbox suggestions. To read one notice yourself, select its text and use **Read this page** or paste it into Semstr. Linking a selection on the same tab replaces its inbox link.
+
 ## Personalise and back up
 
 Open the sliders in the navigation bar. Choose **Tide**, **Dawn**, **Forest**, **Graph paper** or **Plain** and your accent. Save preferences. The sun or moon switches theme. Appearance is saved in this browser. **Advanced options** contains this manual, widget order and layout. Help also offers an eight-step tour with Back, Next and Exit.

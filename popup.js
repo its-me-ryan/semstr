@@ -9,6 +9,17 @@ async function refresh(note){
  el('watch').textContent=(current?.watch?'Stop':'Start')+' Blackboard watch';
  el('remind').textContent=(current?.remind?'Disable':'Enable')+' class and deadline reminders'
 }
+chrome.tabs.query({active:true,currentWindow:true}).then(([tab])=>{
+ el('mailBox').hidden=!tab?.url?.startsWith('https://mail.google.com/mail/')
+}).catch(()=>{})
+el('inbox').onclick=async()=>{
+ el('inbox').disabled=true
+ try{
+  const r=await send('linkInbox')
+  el('status').textContent=r?.linked?(r.auto?r.note+' · every 30 min. Review in Connect.':'Linked. Choose Automatic in Connect for recurring checks, or Check all now.'):r?.error||'Pair a desk first.'
+ }catch{el('status').textContent='Open your SNU Gmail Inbox and try again.'}
+ finally{el('inbox').disabled=false}
+}
 el('link').onclick=async()=>{
  try{
   const r=await send('linkReport')

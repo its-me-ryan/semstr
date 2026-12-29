@@ -47,7 +47,7 @@ async function receive(cfg,msg,sender){
  }
 }
 async function onMessage(msg,sender){
- if(['approveFeature','linkReport','bridgeControl','bridgeCheck','stream','watching','resetBridge','portal','watch','remind','summary','bridgeOn','bridgeOff','bridgeInfo','bridgePlan','bridgeDismiss','bridgeReset'].includes(msg?.kind))return ConnectWorker.handle(msg,sender);
+ if(['approveFeature','linkReport','linkInbox','bridgeControl','bridgeCheck','stream','watching','resetBridge','portal','watch','remind','summary','bridgeOn','bridgeOff','bridgeInfo','bridgePlan','bridgeDismiss','bridgeReset'].includes(msg?.kind))return ConnectWorker.handle(msg,sender);
  if(!sender.tab||sender.frameId!==0)return;
  let cfg=await get();
  if(msg.kind==='bridgeSamsReset'&&sender.origin===S.site&&cfg&&cfg.owner===msg.owner){

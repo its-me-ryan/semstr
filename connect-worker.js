@@ -39,7 +39,10 @@ const ConnectWorker=(()=>{
   await unwatch();await chrome.permissions.remove({permissions:['notifications']}).catch(()=>{});await badge('')
  }
  async function add(c,data,auto){
-  if(!data||!['Blackboard','SNU','Selected email'].includes(data.source)||!Array.isArray(data.items)||data.items.length>80)return;
+  if(!data||!['Blackboard','SNU','Selected email','Inbox'].includes(data.source)||!Array.isArray(data.items)||data.items.length>80)return;
+  if(data.source==='Blackboard'&&c.courses?.length){
+   data.items=data.items.filter(i=>c.courses.some(r=>r.bb&&i?.code===r.code))
+  }
   const at=Date.now();fresh(c);
   let added=0;
   for(const item of data.items){
@@ -56,10 +59,26 @@ const ConnectWorker=(()=>{
  }
  // A link is a tab-specific activeTab grant, never a cookie or saved portal URL.
  const autoAlarm='semstr-auto',onceAlarm='semstr-once'
- const sources=['Blackboard','SNU','Selected email']
- const settings=c=>({Blackboard:true,SNU:true,'Selected email':true,...c.sources})
+ const sources=['Blackboard','SNU','Selected email','Inbox']
+ const settings=c=>({Inbox:false,Blackboard:true,SNU:true,'Selected email':true,...c.sources})
  const links=async c=>((await chrome.storage.session?.get('links'))?.links||[]).filter(x=>x.owner===c.owner)
  async function unlink(){await chrome.storage.session?.remove('links');await chrome.storage.session?.remove('approval')}
+ async function linkInbox(c){
+  const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
+  const origin='https://mail.google.com'
+  if(!tab?.url||tab.pendingUrl||new URL(tab.url).origin!==origin)return {error:'Open your SNU Gmail Inbox first.'}
+  const [out]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:inboxReader,args:[null]})
+  const pin=out?.result?.pin
+  if(!pin)return {error:out?.result?.error||'Could not verify this SNU inbox.'}
+  const list=(await links(c)).filter(x=>x.tab!==tab.id&&x.source!=='Inbox')
+  if(list.length>=10)return {error:'Clear linked tabs first.'}
+  list.push({tab:tab.id,origin,owner:c.owner,source:'Inbox',pin})
+  await chrome.storage.session.set({links:list})
+  c.sources={...settings(c),Inbox:true}
+  await timers(c);await save(c)
+  if(c.auto)await bulk(c,'inbox')
+  return {linked:true,auto:c.auto,note:c.auto?c.report.results[0]:''}
+ }
  async function link(c){
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
   if(!tab?.url)return {error:'Open the report and click Connect again.'}
@@ -75,7 +94,7 @@ const ConnectWorker=(()=>{
  }
  async function timers(c){
   await chrome.alarms.clear(autoAlarm);await chrome.alarms.clear(onceAlarm)
-  if(c.auto&&(settings(c).SNU||settings(c).Blackboard))
+  if(c.auto&&(settings(c).SNU||settings(c).Blackboard||settings(c).Inbox))
    await chrome.alarms.create(autoAlarm,{delayInMinutes:30,periodInMinutes:30})
   if(c.once>Date.now())await chrome.alarms.create(onceAlarm,{when:c.once})
   else delete c.once
@@ -83,17 +102,22 @@ const ConnectWorker=(()=>{
  async function bulk(c,reason){
   const enabled=settings(c),all=await links(c),results=[]
   for(const source of sources){
-   if(!enabled[source])continue
+   if(!enabled[source]||reason==='inbox'&&source!=='Inbox')continue
    const name=source==='SNU'?'ERP':source
-   if(source==='Selected email'&&reason==='auto'){results.push('Gmail · select text for an explicit check');continue}
+   if(source==='Selected email'&&reason==='auto')continue
    const list=all.filter(x=>x.source===source)
    if(!list.length){results.push(name+' · link a tab in the popup');continue}
-   let ok=0,added=0
+   let ok=0,added=0,note=''
    for(const x of list){
     try{
      const tab=await chrome.tabs.get(x.tab)
      if(!tab.url||tab.pendingUrl||new URL(tab.url).origin!==x.origin||tab.discarded)continue
-     const [out]=await chrome.scripting.executeScript({target:{tabId:x.tab},files:['linked.js']})
+     const [out]=await chrome.scripting.executeScript({target:{tabId:x.tab},...(source==='Inbox'?{func:inboxReader,args:[x.pin||'',c.courses||[]]}:{files:['linked.js']})})
+     if(source==='Inbox'){
+      if(out?.result?.error){note=out.result.error;continue}
+      if(!x.pin||out?.result?.source!=='Inbox')continue
+      note=out.result.read+' previews'
+     }
      if(out?.result?.source!==source)continue
      const data=out.result
      if(source==='SNU')data.items=data.items.filter(i=>['week','due','gpa'].includes(i.type))
@@ -101,10 +125,11 @@ const ConnectWorker=(()=>{
      if(res){ok++;added+=res.added}
     }catch{}
    }
+   if(source==='Inbox'&&note){results.push('Inbox · '+note+(ok?' · '+added+' new':''));continue}
    results.push(name+' · '+ok+'/'+list.length+' tabs read · '+added+' new'+(ok<list.length?' · reopen and relink unavailable tabs':''))
   }
   const cfg=await get()
-  if(cfg&&cfg.owner===c.owner&&reason!=='auto'){
+  if(cfg&&cfg.owner===c.owner&&reason!=='auto'&&reason!=='inbox'){
    try{await check(cfg,true);results.push('SAMS · requested, refresh for results')}
    catch{results.push('SAMS · could not start')}
   }
@@ -114,6 +139,11 @@ const ConnectWorker=(()=>{
  async function controls(c,m){
   const k=m.setting,on=m.on===true
   if(sources.includes(k)){
+   if(k==='Inbox'&&on&&!(await links(c)).some(x=>x.source==='Inbox'&&x.pin))return 'Open your SNU Gmail Inbox and choose Link SNU inbox in the extension.'
+   if(k==='Inbox'&&!on){
+    c.queue=c.queue.filter(q=>q.source!=='Inbox')
+    delete c.last.Inbox;delete c.report
+   }
    c.sources={...settings(c),[k]:on}
    if(k==='Blackboard'&&!on&&c.watch){c.watch=false;await unwatch(false)}
   }else if(k==='auto'){
@@ -157,10 +187,11 @@ const ConnectWorker=(()=>{
  async function handle(m,sender){
   if(sender.id!==chrome.runtime.id)return;
   const fromPopup=sender.url===popup&&!sender.tab,desk=sender.origin===DailySams.site&&sender.frameId===0&&sender.tab;
+  if(m.kind==='linkInbox'&&!fromPopup)return;
   let c=await read();
   if(m.kind==='watching')return !!(c?.watch&&sender.origin===bb&&sender.tab&&sender.frameId===0&&await chrome.permissions.contains({origins:[bb+'/*']}));
   if(m.kind==='stream'){
-   if(!c?.watch||!await chrome.permissions.contains({origins:[bb+'/*']})||sender.origin!==bb||!sender.tab||sender.frameId!==0||m.data?.source!=='Blackboard')return;
+   if(!c?.watch||!settings(c).Blackboard||!await chrome.permissions.contains({origins:[bb+'/*']})||sender.origin!==bb||!sender.tab||sender.frameId!==0||m.data?.source!=='Blackboard')return;
    return add(c,m.data,true)
   }
   if(m.kind==='approveFeature'&&sender.tab&&sender.frameId===0&&sender.url?.split('#')[0]===popup){
@@ -173,6 +204,7 @@ const ConnectWorker=(()=>{
   if(fromPopup){
    if(m.kind==='resetBridge'){await clear();return {enabled:false}}
    if(!c)return {enabled:false};
+   if(m.kind==='linkInbox')return linkInbox(c);
    if(m.kind==='linkReport')return link(c);
    if(m.kind==='portal'){
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
@@ -199,7 +231,7 @@ const ConnectWorker=(()=>{
     if(!c.remind){c.plan=[];await chrome.permissions.remove({permissions:['notifications']}).catch(()=>{})}
     await plan(c);await save(c)
    }
-   return {enabled:true,device:!!c.device,watch:c.watch,remind:c.remind,count:fresh(c).queue.length}
+   return {enabled:true,auto:!!c.auto,device:!!c.device,watch:c.watch,remind:c.remind,count:fresh(c).queue.length}
   }
   if(!desk||!/^[a-f0-9-]{36}$/i.test(m.owner))return;
   if(c&&c.owner!==m.owner)return {other:true};
@@ -211,6 +243,16 @@ const ConnectWorker=(()=>{
   if(m.kind==='bridgeControl')message=await controls(c,m)||''
   if(m.kind==='bridgeCheck')await bulk(c,'now')
   if(m.kind==='bridgePlan'){
+   if(m.probe&&Array.isArray(m.rulesByCourse)){
+    const courses=m.rulesByCourse.slice(0,100).filter(r=>r&&typeof r.code==='string'&&/^[A-Z0-9][A-Z0-9 ]{0,14}$/.test(r.code))
+     .map(r=>({code:r.code,bb:r.bb===true,mail:r.mail===true,emails:String(r.emails||'').slice(0,500),faculty:String(r.faculty||'').slice(0,500)}))
+    if(JSON.stringify(c.courses||[])!==JSON.stringify(courses)){
+     c.courses=courses
+     c.queue=c.queue.filter(q=>!['Inbox','Blackboard'].includes(q.source))
+     delete c.last.Inbox;delete c.last.Blackboard;delete c.report
+     await save(c)
+    }
+   }
    if(!m.probe&&c.remind&&Array.isArray(m.plan)){
     if(m.deadlineMinutes!=null&&m.deadlineMinutes!==deadlineMinutes)return;
     c.plan=normalize(m.plan,m.deadlineMinutes);
@@ -223,12 +265,12 @@ const ConnectWorker=(()=>{
    c.queue=c.queue.filter(q=>{if(!ids.has(q.id))return true;c.seen.push({at:Date.now(),digest:q.digest});return false});
    await save(c)
   }
-  if(m.kind==='bridgeReset'){await unlink();delete c.once;delete c.report;await timers(c);c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
+  if(m.kind==='bridgeReset'){await unlink();delete c.once;delete c.report;await timers(c);c.courses=[];c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
   const attendance=await get();
   if(c.watch&&!await chrome.permissions.contains({origins:[bb+'/*']})){c.watch=false;await save(c)}
   if(c.remind&&!await chrome.permissions.contains({permissions:['notifications']})){c.remind=false;c.plan=[];await plan(c);await save(c)}
   const linked=await links(c)
-  const controlsState={auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:settings(c),once:c.once,report:c.report,message,
+  const controlsState={auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:{...settings(c),Inbox:settings(c).Inbox&&linked.some(x=>x.source==='Inbox')},once:c.once,report:c.report,message,
    links:Object.fromEntries(sources.map(k=>[k,linked.filter(x=>x.source===k).length]))}
   return {enabled:true,controls:controlsState,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length,busy:!!attendance.active}:null}
  }

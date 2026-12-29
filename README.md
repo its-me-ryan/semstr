@@ -53,7 +53,9 @@ Already using a device desk? Open **Data & connections → Copy to cloud**. Chec
 
 ## Semstr Connect
 
-[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download v0.13.0 ZIP](https://github.com/its-me-ryan/semstr/releases/download/v0.13.0/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
+**Choose sources by course.** In Grades, use [Course setup](CONNECT.md#course-setup-and-inbox-checks) to import first-lecture slides, confirm dates and weights, and choose Gmail professors and Blackboard courses. Connect checks linked tabs every 30 minutes in Automatic mode. You approve each import.
+
+[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download Connect v0.16.0](https://semstr.vercel.app/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
 
 ![Connect installation in three steps](./connect-guide.svg)
 
@@ -66,7 +68,7 @@ The planner works without an extension. The optional Chrome extension reads acad
 | Blackboard | Visible deadlines, submissions and dated cancellations | Paste a notice or import ICS |
 | ERP | Weekly grid, exam rows and term GPA | Timetable PDF, CSV or GPA screenshot |
 | SAMS | Daily attendance checks and review | Paste a daily or course report |
-| Gmail | Selected notice text only | Paste text or import TXT or EML |
+| Gmail | Optional SNU inbox previews by professor or manual selection | Paste text or import TXT or EML |
 
 <details>
 <summary><strong>Install Connect on desktop Chrome</strong></summary>
@@ -74,7 +76,7 @@ The planner works without an extension. The optional Chrome extension reads acad
 1. [Download the ZIP](https://semstr.vercel.app/Semstr-Connect.zip) and extract it. Open `chrome://extensions` in Chrome 120 or later.
 2. Turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`.
 3. Refresh Semstr and select **Connect → Pair this browser**. Pair one desk at a time on a private profile.
-4. Open a signed-in academic page and select **Read this page** in the extension. For Gmail, select just the notice first. Review suggestions in Semstr before saving.
+4. Open a signed-in academic page and select **Read this page** in the extension. For a manual Gmail check, select just the notice first. Review suggestions in Semstr before saving.
 
 Use the switches in Connect to enable Blackboard watch and desktop alerts, then approve the Chrome prompt. Alerts run **24 hours before unfinished deadlines** and **10 minutes before class**. For daily checks, use **Attendance → Import SAMS → Semstr Connect**. Keep Chrome running and stay signed into SNU.
 
@@ -99,5 +101,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.15.0**](https://github.com/its-me-ryan/semstr/releases/tag/v0.15.0) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.16.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

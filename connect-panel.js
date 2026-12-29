@@ -18,11 +18,13 @@ const Connect=(()=>{
  async function sync(){
   if(typeof guideState==='undefined'||guideState||mode!=='personal'||!s||s!==db.personal||conflict||writing||JSON.stringify(s)!==cloudSaved)return;
   if(!opened&&location.hash==='#connect'&&!modal.open){opened=true;open();return}
-  const key=hosted.attendanceId()+JSON.stringify(reminders());
+  const rulesByCourse=Object.entries(s.grades||{}).filter(([code,g])=>g.notice&&sessions().some(r=>r.code===code))
+   .map(([code,g])=>({code,mail:g.notice.mail===true,bb:g.notice.bb===true,emails:String(g.notice.emails||'').slice(0,500),faculty:String(g.notice.faculty||'').slice(0,500)}))
+  const key=hosted.attendanceId()+JSON.stringify(reminders())+JSON.stringify(rulesByCourse);
   if(sent===key)return;
-  const status=await ask('bridgePlan',{probe:true});
+  const status=await ask('bridgePlan',{probe:true,rulesByCourse});
   if(status?.enabled&&!status.remind)sent=key;
-  if(status?.enabled&&status.remind&&status.deadlineMinutes===deadlineMinutes&&s===db.personal&&mode==='personal'&&key===hosted.attendanceId()+JSON.stringify(reminders())){
+  if(status?.enabled&&status.remind&&status.deadlineMinutes===deadlineMinutes&&s===db.personal&&mode==='personal'&&key===hosted.attendanceId()+JSON.stringify(reminders())+JSON.stringify(rulesByCourse)){
    const done=await ask('bridgePlan',{plan:reminders(),deadlineMinutes});if(done?.remind)sent=key
   }
  }
@@ -69,20 +71,21 @@ const Connect=(()=>{
  }
  function controlsMarkup(state){
   const c=state.controls
-  if(!c)return '<small>Update Connect to 0.13.0 to manage scans here. Replace the extracted files, reload the extension and refresh this page.</small>'
+  if(!c)return '<small>Update Connect to 0.16.0 to manage scans here. Replace the extracted files, reload the extension and refresh this page.</small>'
   const toggle=(id,label,on,detail='')=>'<label class="between" style="cursor:pointer"><span>'+label+(detail?'<small style="display:block">'+esc(detail)+'</small>':'')+'</span><input type="checkbox" role="switch" id="ctl'+id+'" '+(on?'checked':'')+'></label>'
   const linkCount=k=>c.links[k]?c.links[k]+' linked':'Link a report tab first'
   return '<div class="stack"><div class="actions">'+
     ['Manual','Automatic'].map((label,i)=>'<button type="button" aria-pressed="'+(!!i===c.auto)+'" class="'+(!!i===c.auto?'primary':'outline')+'" id="mode'+i+'">'+label+'</button>').join('')+'</div>'+
-    (c.auto?'<small>Checks linked ERP and Blackboard tabs every 30 minutes. Enabled SAMS checks run two hours after your last class. Keep Chrome running.</small>':
+    (c.auto?'<small>Checks enabled, linked SNU inbox, ERP and Blackboard tabs every 30 minutes. Enabled SAMS checks run two hours after your last class. Keep Chrome running.</small>':
      '<small>Recurring checks paused. Upload a file or run a check when you choose.</small><div class="actions">'+manualButtons()+'</div>')+
     '<div class="stack card">'+toggle('bb','Blackboard',c.sources.Blackboard,linkCount('Blackboard'))+
     toggle('erp','ERP timetable, exams and grades',c.sources.SNU,linkCount('SNU'))+
+    ('Inbox' in c.sources?toggle('inbox','SNU Gmail inbox',c.sources.Inbox,c.links.Inbox?'Subject and preview dates · turn off to clear pending inbox suggestions':'Open SNU Gmail → extension → Link SNU inbox'):'<small>Update Connect to 0.16.0 for SNU inbox scans.</small>')+
     toggle('mail','Gmail selection',c.sources['Selected email'],linkCount('Selected email')+' · explicit checks only')+
     toggle('sams','SAMS attendance',!!state.sams,state.sams?.busy?'Checking…':'Opens the daily report for review')+
     toggle('watch','Live Blackboard watch',state.watch,'Visible lists in Automatic mode')+
     toggle('remind','Desktop reminders',state.remind,'10 min before class · 24 h before deadlines')+'</div>'+
-    '<small>On each portal, open the Connect popup and choose Link this tab for checks. Keep that report open. For Gmail, select only the notice. Check all uses the current selection, including at the scheduled time.</small>'+
+    '<small>Choose professors and courses under Grades → Course setup. On each portal, open the Connect popup and choose Link this tab for checks. Keep that report open. For automatic email dates use Link SNU inbox instead. Leave the Inbox list open. For selection-only links, highlight one notice before an explicit check.</small>'+
     '<div class="actions"><button type="button" id="forceCheck" class="primary">Check all now</button>'+action('showTime',c.once?'Change time':'Schedule once')+'</div>'+
     (c.once?'<small>One-time check · '+at(c.once)+'</small>'+action('clearTime','Cancel scheduled check'):'')+
     '<div id="whenBox" hidden><label>Check all once (IST)<input type="datetime-local" id="whenAll" value="'+DailySams.local(c.once||Date.now()+3600000).slice(0,16)+'"></label>'+action('saveTime','Schedule check')+'</div>'+
@@ -102,6 +105,7 @@ const Connect=(()=>{
   for(const [id,key] of Object.entries({bb:'Blackboard',erp:'SNU',mail:'Selected email',watch:'watch',remind:'remind'})){
    $('ctl'+id).onchange=e=>set(key,e.target.checked)
   }
+  if($('ctlinbox'))$('ctlinbox').onchange=e=>set('Inbox',e.target.checked)
   $('ctlsams').onchange=async e=>{
    const enable=e.target.checked
    if(!enable&&!confirm('Disable SAMS and clear queued daily reports? Your saved marks stay.')){e.target.checked=true;return}
@@ -140,7 +144,7 @@ const Connect=(()=>{
    box.innerHTML='<strong>Connected · '+(hosted.device?'Device desk':'SNU cloud desk')+'</strong>'+controlsMarkup(state)+'<small>'+rules+'</small>'+
    (state.deadlineMinutes!==deadlineMinutes?'<p class="warning">Your old extension uses one-hour alerts. Replace the files in the same folder, click Reload in Manage extensions and refresh Semstr for 24-hour alerts.</p>'+install():'')+
    '<strong>'+list.length+' queued · Blackboard watch '+(state.watch?'on':'off')+' · Reminders '+(state.remind?'on':'off')+'</strong>'+
-   ['Blackboard','SNU','Selected email'].map(x=>'<small>'+x+' · Last checked '+at(state.last[x]?.at)+(state.last[x]?' · '+state.last[x].count+' found':'')+'</small>').join('')+
+   ['Blackboard','SNU','Selected email','Inbox'].map(x=>'<small>'+x+' · Last checked '+at(state.last[x]?.at)+(state.last[x]?' · '+state.last[x].count+' found':'')+'</small>').join('')+
    '<small>SAMS · '+(state.sams?'Last checked '+at(state.sams.at)+' · '+esc(state.sams.error||state.sams.count+' reports'):'Off')+'</small>'+
    btn('upload:sams','Review or schedule SAMS','outline')+
    (list.some(q=>['due','submitted','cancel'].includes(q.item.type))?action('deadlines','Review tasks and class changes'):'')+

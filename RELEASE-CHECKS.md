@@ -1,4 +1,10 @@
-# Semstr 0.15.0 · Release checks
+# Semstr 0.16.0 · Release checks
+
+Both desk builds passed local checks for course contacts, quiz dates, pending weights and scored zeroes. Simulated extension checks cover opt-in, account changes, exact sender matching, shared instructors, Blackboard course filters, duplicate suppression, manual pause and disconnect.
+
+Verify with a real first-lecture deck, your own signed-in Gmail Inbox and a Blackboard course before relying on automatic checks. Portal layouts can change. Review all suggestions and keep manual imports available. [Installation and use](CONNECT.md) · [Live desk](https://semstr.vercel.app/)
+
+## Previous release · 0.15.0
 
 **Release check · 29 December 2026 IST**  
 [App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Manual](https://semstr.vercel.app/manual.html) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.15.0)

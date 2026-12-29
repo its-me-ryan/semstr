@@ -1,6 +1,6 @@
 # Semstr Connect for desktop Chrome
 
-[Download the extension](https://semstr.vercel.app/Semstr-Connect.zip) · [Versioned ZIP and source](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0) · [Open Semstr](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html)
+[Download the extension](https://semstr.vercel.app/Semstr-Connect.zip) · [Open Semstr](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html)
 
 ![Extract the ZIP, load the folder and pair your desk](./connect-guide.svg)
 
@@ -15,12 +15,20 @@
 After pairing, open **Connect** in Semstr. Each browser profile has its own pairing and settings. Use the same student account in all linked tabs.
 
 1. **Link a report.** Open an ERP report or Blackboard list in Chrome. From the extension popup, choose **Link this tab for checks**. Repeat for other reports, up to ten tabs. Keep them open and signed in. Chrome grants access per tab. Relink after closing a tab, restarting Chrome or changing sites.
-2. **Choose sources.** Switch Blackboard, ERP, selected Gmail text, SAMS, live Blackboard watch and desktop reminders on or off. Watch needs Automatic and Blackboard. Approve optional Chrome permissions in the new tab, then return and refresh the queue.
-3. **Choose timing.** Manual pauses recurring scans and exposes file uploads. Automatic checks linked ERP and Blackboard tabs every 30 minutes and runs enabled SAMS checks two hours after the last class. An optional live watch also observes visible Blackboard lists. Reminders have their own switch.
+2. **Choose sources.** Switch Blackboard, ERP, selected Gmail text, SNU Gmail inbox, SAMS, live Blackboard watch and desktop reminders on or off. Watch needs Automatic and Blackboard. Approve optional Chrome permissions in the new tab, then return and refresh the queue.
+3. **Choose timing.** Manual pauses recurring scans and exposes file uploads. Automatic checks linked ERP, Blackboard and opted-in Inbox tabs every 30 minutes and runs enabled SAMS checks two hours after the last class. An optional live watch also observes visible Blackboard lists. Reminders have their own switch.
 4. **Run one check.** Choose **Check all now** or **Schedule once** in IST within the next 31 days. This reads enabled linked tabs and requests SAMS separately if enabled. Keep Chrome running. If Chrome misses a check by over five minutes, run it again. Switching from Automatic to Manual cancels the scheduled run. Refresh for late SAMS results.
 5. **Review suggestions.** Check all queues candidates. You decide what to save. For a timetable, choose batches and dates. Weekly reports, PDFs and CSVs add confirmed meetings. A repeated or conflicting slot cannot replace existing marks. Check Grades for credits and Attendance for hours.
 
-**Gmail privacy.** Link a Gmail tab only if you want its selected text included in explicit checks. Make sure the right notice is selected at the time of the check. Recurring scans skip Gmail. For one manual notice, use **Read this page** or paste it directly.
+## Course setup and inbox checks
+
+**Set up a course.** Add your timetable first. In **Grades → Course setup · Slides & sources**, choose a text-based PDF, PPTX or TXT file up to 12 MB, or paste slide text and click **Find details**. Use just the relevant slides if the deck mixes courses. Check professor names and addresses, including any other addresses picked up from the file. Separate multiple entries with commas. Select the assessment weights and quiz dates to add, fill in missing times in IST and save. Group weights count as one component. Enter scores later under **Assessments**. A blank score stays pending, while a zero counts.
+
+**Choose sources per course.** Switch on Gmail for specific professors and Blackboard for that course code separately. Save and repeat for every course you want. Once configured, only enabled course matches make it into the Inbox and Blackboard queues. Changing filters clears those two pending queues, so review existing suggestions first. Exact email addresses take priority over names. Display names alone can be imitated. A shared professor needs a matching course code when the course would otherwise be unclear.
+
+**Link your inbox.** Install the [current Connect ZIP](https://semstr.vercel.app/Semstr-Connect.zip) and pair this browser. Refresh Semstr after installing or reloading Connect. Wait for your desk to save. Open your own SNU Gmail Inbox and choose **Link SNU inbox** in the extension. For Blackboard, open a course list with course codes and choose **Link this tab for checks**. Keep the linked tabs open and signed in. In Semstr Connect choose **Automatic** for 30-minute checks or **Manual** and **Check all now**. Review suggestions before saving. Relink after restarting Chrome.
+
+**What gets checked.** Inbox uses up to 100 loaded rows, with subjects and previews only. It can miss dates in message bodies, attachments or ambiguous threads. It never opens messages. Turn off Inbox to clear pending inbox suggestions. To read one notice yourself, select its text and use **Read this page** or paste it into Semstr. Linking a selection on the same tab replaces its inbox link.
 
 **Earlier desks.** If you used the old sample schedule, open **Timetable → Remove sample timetable**. Download and verify the backup before confirming. Saved manual meetings, grades, targets and marks remain stored. Only courses with scheduled meetings appear in the two tabs.
 
@@ -33,7 +41,7 @@ Sign in to the same student account on the academic site. Open the relevant page
 | Blackboard | Read the visible list or enable watch and refresh the page. Check deadlines, submissions and dated cancellations. | Paste the notice or import ICS. |
 | ERP | Read your weekly schedule, exams or term results. Confirm each batch. | Import a timetable PDF or CSV, read a GPA screenshot, or enter results manually. |
 | SAMS | Read the day view or enable daily checks in **Attendance → Import SAMS → Semstr Connect**. The check runs two hours after the last scheduled class in IST with a possible retry. | Paste the report. Check official attendance before saving. |
-| Gmail | Only selected text when you request a scan. | Paste text or choose EML or TXT. |
+| Gmail | Opt-in SNU Inbox previews or a manual selection. | Paste text or choose EML or TXT. |
 
 Extension scans are read-only. They depend on the visible format and an active session. No automatic attendance decisions. Keep Chrome running for scheduled checks. Portal screens have been tested with examples, and live compatibility still needs confirmation.
 

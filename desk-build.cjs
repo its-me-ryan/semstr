@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.15.0')
+ r('Semstr 0.14.1','Semstr 0.16.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -118,3 +118,19 @@ const lines=text=>text.trim().split('\n\n').map(t=>{
 const nav=chapters.map((c,i)=>'<a href="#part'+i+'">'+c.split('\n')[0]+'</a>').join('')
 const sections=chapters.map((c,i)=>'<section id="part'+i+'"><small>0'+(i+1)+'</small><h2>'+c.split('\n')[0]+'</h2>'+lines(c.slice(c.indexOf('\n'))) +'<a href="#contents">Back to contents ↑</a></section>').join('')
 fs.writeFileSync('public/manual.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>Using Semstr</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="manual.css"><main><header id="contents"><img src="mark.svg" alt="" width="48"><h1>Using Semstr</h1>'+lines(intro[1])+'<nav>'+nav+'</nav></header>'+sections+'</main></html>')
+
+for(const file of ['app.js','device-app.js'])patch(file,r=>{
+ r("case 'scores':scoreForm(+v);break;","case 'outline':outlineForm(+v);break; case 'scores':scoreForm(+v);break;")
+})
+patch('academics.js',r=>{
+ r('assessed · ${a.ignored} dropped','assessed · ${g.items.filter(x=>x.pending).length} pending · ${a.ignored} dropped')
+ r('function assessment(items,best){','function assessment(items,best){\n items=items.filter(x=>!x.pending);')
+ r("btn('scores:'+i,'Assessments','outline')}</div>","btn('scores:'+i,'Assessments','outline')}</div>"+'$'+'{btn("outline:"+i,"Course setup · Slides & sources","outline")}')
+ r("v.score??'',0,100,.01,true","v.pending?'':v.score??'',0,100,.01,false")
+ r("Enter marks as percentages.","Enter marks as percentages. Leave ungraded scores blank to keep them pending.")
+ r("score:+x('score'),weight:", "pending:x('score')==='',score:+x('score'),weight:")
+ r("assessment(items,+d.best).weight","assessment(items.map(x=>({...x,pending:false})),+d.best).weight")
+})
+fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('outline.js','utf8'))
+require('esbuild').buildSync({stdin:{contents:"export {unzipSync} from 'fflate'",resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,outfile:'public/outline-zip.mjs'})
+

@@ -7,7 +7,7 @@ require('./sams-build.cjs')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const manifest=JSON.parse(source('manifest.json'))
-assert.equal(manifest.version,'0.13.0')
+assert.equal(manifest.version,'0.16.0')
 assert(!JSON.stringify(manifest).includes('<all_urls>'))
 for(const file of Object.keys(zip))if(file.endsWith('.js'))new vm.Script(source(file))
 const bb='https://blackboard.snu.edu.in',snu='https://example.snu.edu.in',gmail='https://mail.google.com'
@@ -160,6 +160,85 @@ async function exercise(){
  assert.match(report.results.join(' '),/relink/)
  await control('clearLinks',true);assert.equal(mem.links,undefined)
  await control('Blackboard',true);await control('Selected email',true)
+ // Exercise the actual bundled function as Chrome would, outside the worker.
+ const realScript=chrome.scripting.executeScript
+ active=tabList[2];active.url=gmail+'/mail/u/0/#inbox'
+ let account='demo@snu.edu.in',rowsRead=0
+ const examples=[
+ ['MAT1004 Quiz 2','on 14 January 2027 at 3:30 PM private content'],
+ ['MAT1004 Quiz 2','on 14 January 2027 at 3:30 PM private content'],
+ ['ABC1001 LECL2 Exam','21 January 2027 at 11:00 AM'],
+ ['Assignment 3 deadline','2027-01-19 18:00'],
+ ['Exam login OTP','20 January 2027'],
+ ['Quiz postponed to','22 January 2027'],
+ ['Exam','03/04/2027'],
+ ['Exam','23 January 2027 or 24 January 2027'],
+ ['MAT1004 CED1002 Exam','24 January 2027'],
+ ['Quiz','5 January 2027'],['Private letter','19 January 2027'],
+ ['Exam','tomorrow'],['Exam','11 June 2030']
+ ]
+ const visible={getClientRects:()=>[{}],querySelectorAll:()=>[{getAttribute:k=>k==='email'?'teacher@snu.edu.in':'Ada Teacher'}]}
+ const gmailDoc={querySelector:()=>null,querySelectorAll:q=>{
+  if(q.includes('aria-label'))return [{...visible,getAttribute:()=>'Google Account: Demo ('+account+')'}]
+  rowsRead++
+  return examples.map(([subject,preview])=>({...visible,querySelector:sel=>({innerText:sel==='.bog'?subject:preview})}))
+ }}
+ chrome.scripting.executeScript=async({target,func,args})=>{
+  assert.equal(target.tabId,8)
+  const result=await vm.runInNewContext('('+func.toString()+')(pin,rules)',{pin:args[0],rules:args[1],document:gmailDoc,location:new URL(active.url),Date:Clock,TextEncoder,crypto:globalThis.crypto})
+  return [{result:structuredClone(result)}]
+ }
+ await control('SNU',false);await control('Blackboard',false)
+ await control('auto',true)
+ assert(!(await send('bridgeInfo')).controls.sources.Inbox)
+ assert.match((await control('Inbox',true)).controls.message,/Link SNU inbox/)
+ assert.equal(await send('linkInbox',desk),undefined)
+ account='demo@gmail.com'
+ assert((await send('linkInbox',popup)).error);assert.equal(rowsRead,0)
+ account='demo@snu.edu.in'
+ assert((await send('linkInbox',popup)).linked)
+ assert(alarms.has('semstr-auto'))
+ assert.equal(rowsRead,1)
+ const snap=await send('bridgeInfo')
+ assert.equal(snap.last.Inbox.count,3,JSON.stringify(snap.queue))
+ assert.deepEqual(Array.from(snap.queue,x=>x.item.kind),['Quiz','Exam','Assignment'])
+ assert.equal(snap.queue[0].item.time,'15:30')
+ assert.equal(snap.queue[1].item.batches[0],'L2')
+ assert.equal(snap.queue[2].item.time,'18:00')
+ assert(!/private content|demo@snu|private letter/i.test(JSON.stringify([storage,mem,snap])))
+ await events.alarm({name:'semstr-auto'})
+ assert.equal(rowsRead,2);assert.equal((await send('bridgeInfo')).queue.length,3)
+ account='second@snu.edu.in'
+ assert.match((await send('bridgeCheck')).controls.report.results.join(' '),/account changed/)
+ account='demo@snu.edu.in';active.url+='/message'
+ await send('bridgeCheck');assert.equal(rowsRead,2)
+ active.url=gmail+'/mail/u/0/#inbox'
+ await control('auto',false);await events.alarm({name:'semstr-auto'});assert.equal(rowsRead,2)
+ await send('bridgeCheck');assert.equal(rowsRead,3)
+ await control('Inbox',false);await send('bridgeCheck');assert.equal(rowsRead,3)
+ assert.equal((await send('bridgeInfo')).queue.length,0)
+ const route=async rule=>send('bridgePlan',desk,{probe:true,rulesByCourse:[{code:'MAT1004',mail:true,faculty:'Ada Teacher',emails:'',bb:false,...rule}]})
+ await route({emails:'other@snu.edu.in'});await control('Inbox',true)
+ assert.equal((await send('bridgeCheck')).queue.length,0)
+ await route({emails:'Teacher@SNU.EDU.IN'})
+ const byEmail=await send('bridgeCheck')
+ assert.equal(byEmail.queue.length,2)
+ assert(byEmail.queue.every(q=>q.item.code==='MAT1004'))
+ await route({});assert.equal((await send('bridgeCheck')).queue.length,2)
+ await send('bridgePlan',desk,{probe:true,rulesByCourse:['MAT1004','CSE1002'].map(code=>({code,mail:true,emails:'teacher@snu.edu.in'}))})
+ const multi=await send('bridgeCheck')
+ assert.equal(multi.queue.length,1)
+ assert.equal(multi.queue[0].item.code,'MAT1004')
+ await route({mail:false});assert.equal((await send('bridgeCheck')).queue.length,0)
+ await control('Blackboard',true);await send('watch',popup,{on:true})
+ assert.equal((await send('stream',portal,{data:structuredClone(data)})).count,0)
+ await route({code:data.items[0].code,bb:true})
+ assert.equal((await send('stream',portal,{data:structuredClone(data)})).count,1)
+ await send('bridgePlan',desk,{probe:true,rulesByCourse:[]})
+ const priorRows=rowsRead
+ await control('clearLinks',true);await control('auto',true);await events.alarm({name:'semstr-auto'});assert.equal(rowsRead,priorRows)
+ chrome.scripting.executeScript=realScript;await control('SNU',true);await control('Blackboard',true)
+ console.log('Inbox preview fixtures passed: opt-in, SNU account binding, automatic and manual checks, ambiguous dates, privacy, deduplication and removal.')
  console.log('Connect switches, owner binding, scheduled run, manual pause, SAMS, origin drift and unlink passed.')
 
  await send('watch',popup,{on:true})
