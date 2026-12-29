@@ -37,6 +37,39 @@ ctx.AbortSignal=AbortSignal
 ;(async()=>{
  await C.sync()
  assert.equal(C.event('2027-02-11').type,'closed')
+// Student-supplied dates stay with their own desk. Simulate refresh, switch and restore.
+ const manual=structuredClone(spring)
+ delete manual.url
+ delete manual.revision
+ manual.events.push({date:'2027-02-10',type:'closed',text:'Local closure'})
+ ctx.custom=manual
+ run('s={calendarPDFs:[custom]}')
+ assert.equal(C.event('2027-02-10').text,'Local closure')
+ let calls=0
+ ctx.fetch=async()=>{calls++;return {ok:true,json:async()=>revision}}
+ await C.sync()
+ assert.equal(C.event('2027-02-10').text,'Local closure')
+ run('s={}')
+ assert.equal(C.event('2027-02-10')?.text!=='Local closure',true)
+ assert.equal(C.event('2027-02-11').type,'closed')
+ run('s={calendarPDFs:[null,{name:"bad"}]}')
+ assert.equal(C.termFor('2027-01-10').name,'Spring 2027')
+ calls=0
+ for(const [start,expected] of [['2027-01-01',1],['2027-05-31',1],['2027-06-01',2],['2027-07-31',2],['2027-08-01',3],['2027-12-31',3],['2028-01-01',4]]){
+  revision.checked=Date.parse(start+'T00:01:00+05:30')
+  ctx.now=revision.checked
+  run('Date.now=()=>now')
+  await C.onOpen()
+  await C.onOpen()
+  assert.equal(calls,expected)
+ }
+ await C.sync()
+ assert.equal(calls,5)
+ const {readCalendar}=await import('./public/calendar-pdf.mjs')
+ await assert.rejects(readCalendar(new Blob(['invalid'])),/Expected PDF/)
+ await assert.rejects(readCalendar({size:5242881}),/5 MB/)
+ assert.doesNotMatch(fs.readFileSync('public/classes.js','utf8'),/setInterval\(/)
+ console.log('Manual calendar priority, switching desks, invalid PDFs, IST semester refresh and manual refresh passed.')
  ctx.fetch=async()=>{throw Error('offline')}
  await C.sync()
  assert.equal(C.event('2027-02-11').type,'closed')

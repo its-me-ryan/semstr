@@ -7,9 +7,22 @@ const Classes=(()=>{
  let data=published,status='Saved SNU dates',busy,notice=''
  try{
   const prev=JSON.parse(localStorage.getItem(key))
-  if(prev?.checked>published.checked&&prev.terms?.length&&prev.terms.every(valid))data=prev
+  if(prev?.checked>=published.checked&&prev.terms?.length&&prev.terms.every(valid))data=prev
  }catch{}
- const terms=()=>data.terms.slice().sort((a,b)=>a.start.localeCompare(b.start))
+ const manualValid=t=>t&&typeof t.name==='string'&&/^(Spring|Monsoon|Summer) 20\d\d$/.test(t.name)&&iso(t.start)&&iso(t.end)&&t.start<t.end&&t.start.startsWith(t.name.slice(-4))&&Array.isArray(t.events)&&t.events.length<=250&&t.events.every(e=>e&&iso(e.date)&&['closed','exam','info','start','end','halfStart','halfEnd'].includes(e.type)&&typeof e.text==='string'&&e.text.length<=155)
+ const uploads=()=>Array.isArray(s?.calendarPDFs)?s.calendarPDFs.filter(manualValid):[]
+ function terms(){
+  const custom=uploads()
+  return data.terms.filter(t=>!custom.some(x=>x.name===t.name)).concat(custom).sort((a,b)=>a.start.localeCompare(b.start))
+ }
+ // IST windows for Spring, Summer and Monsoon. Only a successful lookup counts.
+ function semester(ms){
+  const d=new Date(ms+19800000),m=d.getUTCMonth()
+  return d.getUTCFullYear()+'-'+(m<5?'spring':m<7?'summer':'monsoon')
+ }
+ function onOpen(){
+  if(data===published||semester(data.checked)!==semester(Date.now()))return sync()
+ }
  const termFor=d=>terms().find(t=>t.end>=d)
  const event=d=>terms().flatMap(t=>t.events).find(e=>e.date===d)
  const dateText=d=>date(d,{month:'short',day:'numeric',year:'numeric'})
@@ -33,7 +46,7 @@ const Classes=(()=>{
     if(!Number.isFinite(next.checked)||!fresh.length)throw Error()
     if(next.checked<data.checked){status='Saved SNU dates';return}
     const previous=data.terms
-    const alerts=fresh.filter(t=>!previous.some(x=>ids(x)===ids(t)))
+    const alerts=fresh.filter(t=>!uploads().some(u=>u.name===t.name)&&!previous.some(x=>ids(x)===ids(t)))
     const merged=previous.filter(t=>!fresh.some(x=>x.name===t.name)).concat(fresh).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,9)
     data={terms:merged,checked:next.checked,partial:fresh.length!==next.terms.length}
     if(data.partial)notice='Check SNU for terms awaiting verification'
@@ -46,16 +59,63 @@ const Classes=(()=>{
   })().finally(()=>{busy=null})
   return busy
  }
+ function updateUpload(term,remove=false){
+  if(conflict||!manualValid(term)){notify('Reopen your desk and try again.');return}
+  const next=uploads().filter(t=>t.name!==term.name)
+  if(!remove)next.push(term)
+  if(next.length)s.calendarPDFs=next
+  else delete s.calendarPDFs
+  notice=''
+  finish()
+  calendar(term.name)
+ }
+ async function previewUpload(input,selected){
+  const file=input.files[0],desk=s,button=$('chooseCalendar'),note=$('uploadStatus')
+  if(!file)return
+  input.value=''
+  if(file.size>5*1024*1024||!file.size){note.textContent='Choose a nonempty PDF up to 5 MB.';return}
+  button.disabled=true
+  note.textContent='Reading calendar on this device…'
+  try{
+   const {readCalendar}=await import('./calendar-pdf.mjs')
+   const term=await readCalendar(file)
+   if(!manualValid(term))throw Error('Unsupported calendar')
+   if(!input.isConnected||!modal.open||desk!==s)return
+   const existing=terms().find(t=>t.name===term.name)
+   const rows=term.events.map(e=>'<div class="between dateLine"><strong>'+short(e.date)+'</strong><span>'+esc(e.text)+(e.type==='closed'?' · No classes':e.type==='exam'?' · Exam':'')+'</span></div>').join('')
+   showDialog('Review calendar PDF','<div class="between"><button class="outline" type="button" id="backUpload">Back</button><strong>'+esc(term.name)+'</strong></div>'+
+    '<div class="notice"><strong>'+dateText(term.start)+' – '+dateText(term.end)+'</strong><br>'+term.events.length+' calendar entries · '+term.events.filter(e=>e.type==='closed').length+' closures</div>'+
+    '<small>Check the dates against your PDF. '+(existing?'These dates will take priority over the current calendar for this term. ':'')+'Only the extracted calendar entries are saved to this desk. Existing classes and attendance stay unchanged.</small>'+
+    '<details><summary>Review all dates</summary>'+rows+'</details><small id="pdfIssue" role="alert"></small>',{label:'Use these dates',run:()=>{
+     if(desk!==s||conflict){$('pdfIssue').textContent='Your desk changed. Reopen the calendar and try again.';return}
+     updateUpload(term)
+    }})
+   $('backUpload').onclick=()=>calendar(selected)
+  }catch{note.textContent='Could not read this calendar. Choose the original one-page SNU academic calendar PDF with selectable text, or use Refresh dates. No dates changed.'}
+  finally{button.disabled=false}
+ }
+
  function calendar(selected){
   notice='';const list=terms(),t=list.find(a=>a.name===selected)||termFor(today())||list.at(-1)
+  const manual=uploads().includes(t)
+  const hasSource=data.terms.some(x=>x.name===t.name)
   const hits=sessions().filter(r=>r.date>=today()&&!s.marks[r.id]&&t.events.some(e=>e.date===r.date&&e.type==='closed'))
   showDialog('SNU academic calendar','<div class="stack"><div class="between">'+link(index,'All SNU calendars')+'<button id="refreshTerms" type="button" class="outline">Refresh dates</button></div>'+
+   '<div class="stack"><button class="outline" type="button" id="chooseCalendar">Upload calendar PDF</button><input type="file" id="calendarFile" aria-label="SNU calendar PDF" accept=".pdf,application/pdf" style="display:none" hidden><small id="uploadStatus" role="status">One-page SNU academic calendar · Up to 5 MB · Read on this device</small></div>'+
    '<small id="termState" role="status">'+esc(status+' · '+nowText())+'</small>'+pick('term','Teaching term',list.map(a=>a.name),t.name)+
-   '<div class="notice"><strong>'+dateText(t.start)+' – '+dateText(t.end)+'</strong><br>'+link(t.url,'Registrar PDF')+'</div>'+
+   '<div class="notice"><strong>'+dateText(t.start)+' – '+dateText(t.end)+'</strong><br>'+(manual?'Using your PDF · '+(hasSource?'Overrides registrar dates':'Only on this desk'):link(t.url,'Registrar PDF'))+'</div>'+
+   (manual?'<button class="outline" id="removeCalendar">'+(hasSource?'Use registrar dates':'Remove uploaded dates')+'</button>':'')+
    (hits.length?'<button class="outline" id="reviewClosed">Review '+hits.length+' classes on closure dates</button>':'')+
    '<small>Holidays and no-class days are marked. Restricted holidays stay on the timetable. Check individual exam schedules and make-up classes with your department.</small>'+
    t.events.map(e=>'<div class="between dateLine"><strong>'+short(e.date)+'</strong><span>'+esc(e.text)+(e.type==='closed'?' · No classes':'')+'</span></div>').join('')+'</div>')
   modal.querySelector('[name="term"]').onchange=e=>calendar(e.target.value)
+  const file=$('calendarFile')
+  $('chooseCalendar').onclick=()=>file.click()
+  file.onchange=()=>previewUpload(file,t.name)
+  if(manual)$('removeCalendar').onclick=()=>{
+   showDialog(hasSource?'Restore registrar dates?':'Remove uploaded dates?','<p>This removes the uploaded dates for '+esc(t.name)+' from this desk. Saved classes and attendance stay as they are.</p><button type="button" class="outline" id="keepCalendar">Keep my PDF dates</button>',{label:hasSource?'Restore registrar dates':'Remove dates',run:()=>updateUpload(t,true)})
+   $('keepCalendar').onclick=()=>calendar(t.name)
+  }
   $('refreshTerms').onclick=async e=>{
    const button=e.currentTarget;button.disabled=true;$('termState').textContent='Checking SNU…'
    await sync();if(button.isConnected&&modal.open)calendar(t.name)
@@ -211,8 +271,8 @@ const Classes=(()=>{
   $('backEditor').onclick=()=>open(false,x)
  }
  if(typeof fetch==='function'&&typeof document!=='undefined'){
-  document.addEventListener('DOMContentLoaded',()=>{sync();setInterval(sync,3600000)},{once:true})
+  document.addEventListener('DOMContentLoaded',onOpen,{once:true})
  }
- return {open,sync,dates,plan,range,event,ribbon,calendar,termFor}
+ return {examDays:()=>terms().flatMap(t=>t.events.filter(e=>e.type==="exam").map(e=>e.date)),open,sync,onOpen,dates,plan,range,event,ribbon,calendar,termFor}
 })()
 
