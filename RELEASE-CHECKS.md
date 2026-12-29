@@ -1,4 +1,4 @@
-# Semstr 0.15.0 · Release checks and rollback
+# Semstr 0.15.0 · Release checks
 
 **Release check · 29 December 2026 IST**  
 [App](https://semstr.vercel.app/) · [Start without an account](https://semstr.vercel.app/device.html) · [Privacy](https://semstr.vercel.app/privacy.html) · [Extension ZIP](https://semstr.vercel.app/Semstr-Connect.zip) · [Manual](https://semstr.vercel.app/manual.html) · [Source](https://github.com/its-me-ryan/semstr/releases/tag/v0.15.0)
@@ -9,45 +9,42 @@ The website works without Connect. The owner reports External / In production, i
 
 The [illustrated manual](MANUAL.md) uses only demo screenshots. The website build decodes the sample JPEGs from manual-images.json. The code for the December calendar patch is included in this release.
 
-- Production deployment `dpl_AckSNJWx1NRrDpTLhzcHpWfkVMgH`. The previous calendar build is `dpl_9mGWyD8TGZChydpyoeQtV4XpwwAD`. Back up the desk before using Vercel Instant Rollback. No database or Connect changes.
 - Local build and test suite passed for device and cloud. Break checks include practical weighting, unmarked and cancelled sessions, competing targets and exams. Grade tests cover weighted SGPA, what-if, bonus, best quizzes, reported GPA and thresholds at 35 and 90.
 - Live Chrome sample desk checks covered assignment arrows, completion and reopening, timetable navigation, class entry, ERP and SAMS dialogs, preferences, help, the tour, grades and time-off suggestions. The weighted example produced 7.50 and 9.00. The local PDF override and restore were tested on the preceding calendar build.
 - These checks do not certify every device, authenticated campus portal, Google permission, destructive action, or multi-account cloud operation. No personal data or calendar events were changed.
 
 ## Calendar PDF and term checks · 0.14.1
 
-Vercel production `dpl_9mGWyD8TGZChydpyoeQtV4XpwwAD` replaced hourly checks with a first successful check per term per browser. The desk can preview a local SNU calendar and restore the registrar dates. All local tests passed, including refresh timing in IST, offline fallback, manual overrides and desk isolation. The public feed and file reader agreed on Spring and Summer 2027 and Monsoon 2026. The browser retains the public feed. Only confirmed calendar entries join the desk. Export a backup before rollback to `dpl_8L7CEe62djVm4rGDGSKiuvM89Dgs`. No schema or extension change.
+Semstr replaced hourly checks with a first successful check per term per browser. The desk can preview a local SNU calendar and restore the registrar dates. All local tests passed, including refresh timing in IST, offline fallback, manual overrides and desk isolation. The public feed and file reader agreed on Spring and Summer 2027 and Monsoon 2026. The browser retains the public feed. Only confirmed calendar entries join the desk. No schema or extension change.
 
 ## Class editor and registrar feed · 0.14.0
 
-**Production verified on 29 December 2026 IST.** Vercel deployment `dpl_8L7CEe62djVm4rGDGSKiuvM89Dgs` serves [Semstr](https://semstr.vercel.app/). The [calendar feed](https://semstr.vercel.app/api/calendar) returned HTTP 200 with Monsoon 2026, Spring 2027 and Summer 2027. In the live sample desk, the calendar showed 11 January through 29 April. A Friday CCC for the second half produced seven meetings, and the course appeared in Attendance and Grades. We closed the Google Calendar export without creating external events. Signed-in cloud saves and university portals were outside this demo check.
+**Production verified on 29 December 2026 IST.** We tested [Semstr](https://semstr.vercel.app/). The [calendar feed](https://semstr.vercel.app/api/calendar) returned HTTP 200 with Monsoon 2026, Spring 2027 and Summer 2027. In the live sample desk, the calendar showed 11 January through 29 April. A Friday CCC for the second half produced seven meetings, and the course appeared in Attendance and Grades. We closed the Google Calendar export without creating external events. Signed-in cloud saves and university portals were outside this demo check.
 
-[Preview](https://semstr-8xwiqy9w1-ryanbhathija-8237.vercel.app) · [Calendar index](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) · [Class guide](GUIDE.md)
+[Calendar index](https://snu.edu.in/home/mandatory-disclosure/academic-calendar-all/) · [Class guide](GUIDE.md)
 
 The full suite passed locally, including half terms, multiple weekdays, batch and time conflicts, closure and exam suggestions, updated dates and offline fallback. The registrar parser was checked against Monsoon 2026, Spring 2027 and Summer 2027. The hosted endpoint reads only public PDFs from the university index. There is no student input or credential. Recheck on calendar layout changes. Exam exceptions, changed weekday schedules and external Google Calendar copies need manual review.
 
-Connect stays at v0.13.0. No database migration. For rollback, export a desk backup and use Vercel Instant Rollback to `dpl_DPhfNX13TUFLA6qpskgYDniZqTLY` ([v0.13.0](https://github.com/its-me-ryan/semstr/releases/tag/v0.13.0)). Code rollback does not undo classroom or attendance edits.
+Connect stays at v0.13.0. No database migration.
 
 ## Desk controls and timetable · 0.13.0
 
-Production `dpl_DPhfNX13TUFLA6qpskgYDniZqTLY` reached READY. [Connect guide](CONNECT.md). No database migration or added Chrome permissions.
+[Connect guide](CONNECT.md). No database migration or added Chrome permissions.
 
 - Local build and full suite passed on both generated desk variants. Synthetic CSV and ERP review covered empty setup, independent batches, timetable-driven grade and attendance cards, duplicate and conflict rejection, saved grades, targets and marks, and backup-gated sample removal.
 - Simulated extension tests covered tab linking, origin changes, account separation, controls, permission confirmation, manual pause, one-time alarms, disabled sources, SAMS and recurring checks skipping Gmail. Live Chrome installation, portal sessions, real alarms and two-account cloud isolation still need student-browser testing. Use only consented dummy data.
-- To roll back, export desk backups, clear linked tabs and disable SAMS and Connect. Restore production `dpl_CpsDGK4ZW37B7vPmzeWGJio9LtX2` in Vercel and reinstall [v0.12.0](https://github.com/its-me-ryan/semstr/releases/tag/v0.12.0). A code rollback cannot restore changed desk records.
 
 ## Continuity and Connect · 0.12.0
 
-Vercel production `dpl_CpsDGK4ZW37B7vPmzeWGJio9LtX2` reached READY. [Connect setup and source](CONNECT.md). The developer ZIP is optional. No schema migration, new scopes or paid services.
+[Connect setup and source](CONNECT.md). The developer ZIP is optional. No schema migration, new scopes or paid services.
 
 - Build and full local suite passed. The Supabase SDK used mocked HTTP for the callback, saved session and read. Simulated cases covered tab-only and remembered restarts, sign-out, duplicate clicks, identical copies, mandatory replacement backup, stale revisions, changed device records, account changes, failed readback and four pairing states.
 - For the live check, use only synthetic records in a private test profile. Opt in, sign in, review **Copy to cloud**, check **Synced**, close the browser and reopen the homepage. Confirm the record and sign out. Reopen to check sign-out. Testers must each use a synced desk. The earlier device result cannot establish cloud isolation. Recheck a fresh SNU signup, outside rejection and two-way isolation with consent.
 - Chrome installation, live portal layouts, actual notifications, remembered SNU sessions and real data transfer remain unverified. Keep manual imports available. No student records are needed for the tests.
-- Rollback to [v0.11.1](https://github.com/its-me-ryan/semstr/releases/tag/v0.11.1) via Vercel Instant Rollback to `dpl_BGhNwut1fEU5KqcLfQZCGkKLY6Dr`. Back up both desks, sign out of remembered sessions, disable SAMS and disconnect Connect first. Restore the older extension ZIP if needed. Code rollback does not undo a confirmed copy. Use the cloud backup for that.
 
 ## Appearance patch · 0.11.1
 
-Production `dpl_BGhNwut1fEU5KqcLfQZCGkKLY6Dr` stores mode and accent independently in the current browser. No academic data is moved. The live demo retained dark/teal and light/blue after reload. The device setup page picked up the same dark/teal selection. The full suite passed including both startup paths and blocked preference storage. Connect stays at 0.11.0. Vercel Instant Rollback to `dpl_2fW1oJmKXuokFBrV2EfyNWbTsPwE` restores 0.11.0 without a database migration.
+This version stores mode and accent independently in the current browser. No academic data is moved. The live demo retained dark/teal and light/blue after reload. The device setup page picked up the same dark/teal selection. The full suite passed including both startup paths and blocked preference storage. Connect stays at 0.11.0.
 
 Use a signed-in desk showing **Synced** on each side of the two-account test. **Saved on device** means local storage only. In 0.11.1 the link opened sign-in separately. In 0.12.0 use Copy to cloud.
 
@@ -55,9 +52,9 @@ Use a signed-in desk showing **Synced** on each side of the two-account test. **
 
 Anyone can use the device link in a current browser with site storage and Web Locks enabled. One desk per browser profile. Anyone using that profile can open it. Use a private device and export a backup under Data & connections before clearing storage. The public desk loads no Supabase or Google client. It does not merge with the separate SNU cloud desk. Use Backup JSON and Restore backup for an intentional transfer after backing up the destination.
 
-Deployment `dpl_2fW1oJmKXuokFBrV2EfyNWbTsPwE` serves the device route and Connect 0.11.0. The public homepage opened setup without a login. Reload, stale edits, owner changes, quota failures and damaged data passed local simulations. All ten downloaded extension files matched the local build. Run `npm run build` with hosting variables set, then `npm test`.
+This version serves the device route and Connect 0.11.0. The public homepage opened setup without a login. Reload, stale edits, owner changes, quota failures and damaged data passed local simulations. All ten downloaded extension files matched the local build. Run `npm run build` with hosting variables set, then `npm test`.
 
-One existing SNU account completed Google sign-in and a dummy save, reload and cleanup during 0.10.2. Signup and identity triggers and owner access remain in force. No backend changes. To undo this release, back up both desk types separately and restore `dpl_GoWJDaqWYmqoCrzKz2api4TsH5kX` (0.10.2) using Vercel Instant Rollback. That build cannot open device desks. Keep the backup and browser data.
+One existing SNU account completed Google sign-in and a dummy save, reload and cleanup during 0.10.2. Signup and identity triggers and owner access remain in force. No backend changes.
 
 ## Acceptance checks · 28 December 2026 IST
 
@@ -88,6 +85,5 @@ Use the same account in a private Chrome profile. Do not share passwords, tokens
 - The extension was not installed in a signed-in student browser. Portal tests use fixtures.
 - Live read-only checks verified the public privacy page, enabled signup and identity triggers, the stored Google identity issuer, subject and hosted-domain checks on desk access, owner RLS and anonymous denial. Dummy inputs passed the SNU prefilter and rejected outside and missing-domain cases. The owner confirmed the dashboard hook is enabled.
 - Keep the pilot limited while verifying account isolation. Test installation on a clean Chrome profile and compare each portal with the official result. Live two-student isolation is pending. With consent, use two separate SNU profiles and one distinct dummy task per desk. Wait for Synced, reload both, verify each sees only its own test task, then remove both. Verify a new SNU signup, denial of a real outside account and the Google branding privacy link before wider access. Never share passwords or tokens. Recheck free-project health before January.
-- **Legacy rollback** — preserve [v0.9](https://github.com/its-me-ryan/semstr/releases/tag/v0.9) at fb196bf. Back up the desk, disable both sets of checks, remove the new extension and restore the previous Vercel deployment `dpl_HoAWuAxkKmPsL7nxZ6q9e4GUFT9a` using Instant Rollback. Reload the site. No database migration is needed. Reinstall the earlier ZIP only if required.
 
 [Detailed usage and legacy editions](GUIDE.md) · [Hosting guide](HOSTING.md)

@@ -8,7 +8,7 @@
 
 An independent planner for SNU students. See what's due, plan your week and track attendance against your own targets.
 
-[**Illustrated manual**](MANUAL.md) · [**Open a device desk**](https://semstr.vercel.app/device.html) · [Sign in or try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html)
+[**Student manual**](MANUAL.md) · [**Open a device desk**](https://semstr.vercel.app/device.html) · [Sign in or try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html)
 
 </div>
 
@@ -93,7 +93,7 @@ npm run build
 npm test
 ```
 
-The build outputs the website and extension ZIP in `public/`. See [hosting](HOSTING.md) for deployment steps and [release checks](RELEASE-CHECKS.md) for live test coverage and rollback.
+The build outputs the website and extension ZIP in `public/`. See [hosting](HOSTING.md) for deployment steps and [release checks](RELEASE-CHECKS.md) for live test coverage.
 
 </details>
 
