@@ -1,4 +1,10 @@
-# Semstr 0.16.0 · Release checks
+# Semstr 0.17.0 · Release checks
+
+Calendar subscriptions are optional on cloud desks. The extension remains at 0.16.0. Run the existing build and test commands. For a new Supabase installation, apply feed.sql after semstr.sql, once. The feed uses the existing Supabase URL and publishable key.
+
+Local tests cover account isolation, invalid links, rotation and revocation, event fields, update identity, calendar escaping, IST conversion and the seven-day window. Test subscription refresh with a consenting test desk before relying on it for urgent updates. Do not paste private feed URLs into bug reports.
+
+## Previous release · 0.16.0
 
 Both desk builds passed local checks for course contacts, quiz dates, pending weights and scored zeroes. Simulated extension checks cover opt-in, account changes, exact sender matching, shared instructors, Blackboard course filters, duplicate suppression, manual pause and disconnect.
 

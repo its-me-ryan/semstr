@@ -47,7 +47,7 @@ assert.equal(scan(snu,'Daily Attendance View 2027-01-11','',[table]).items[0].re
 const exams={...table,rows:[tr('ABC1001 20 January 2027 2:00 PM')]}
 assert.equal(scan(snu,'Exam Schedule','',[exams]).items[0].time,'14:00')
 const s={tasks:[],courses:{ABC1001:'Example'},marks:{}},session={...schedule.items[0].grid.rows[0],date:'2027-01-14',id:'1'}
-const C=vm.runInNewContext(fs.readFileSync('connect-panel.js','utf8')+'\nConnect',{s,window:{addEventListener(){}},Date:Clock,clock:()=>S.local(now),sessions:()=>[session],goodTime:()=>true,goodDate:S.dateOK,DailySams:S})
+const C=vm.runInNewContext(fs.readFileSync('connect-panel.js','utf8')+'\nConnect',{s,crypto:globalThis.crypto,window:{addEventListener(){}},Date:Clock,clock:()=>S.local(now),sessions:()=>[session],goodTime:()=>true,goodDate:S.dateOK,DailySams:S})
 const due=data.items[0]
 assert(!C.suggestion({...due,batches:['T2']}))
 assert(!C.suggestion({...due,batches:['L3']}))

@@ -92,6 +92,11 @@ function connect(){return false}
 async function request(method,...args){
  const {data:{session}}=await sdk().auth.getSession()
  if(!user||!session||session.user.id!==user.id)throw Error('Sign in again')
+ if(method==='calendarLink'){
+  const {data,error}=await sdk().rpc('semstr_subscription',{operation:args[0]}).setHeader('Authorization','Bearer '+session.access_token)
+  if(!user||session.user.id!==user.id||error||!data)throw Error('Calendar unavailable')
+  return data
+ }
  if(method==='readDesk'||method==='writeDesk'){
   const read=method==='readDesk'
   const {data,error}=await sdk().rpc(read?'semstr_read':'semstr_save', read?{}:{desk:JSON.parse(args[0]),expected:args[1]}).setHeader('Authorization','Bearer '+session.access_token)

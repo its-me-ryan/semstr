@@ -44,6 +44,18 @@ Use **Add assignment** for work you want on Today. Use **Tasks → Add task** fo
 
 Tick an item or choose **Mark done**. Completed tasks leave Today immediately and stay under **Tasks → Completed** until you delete them or start a new semester. Untick one to reopen it. To delete a single entry, open its pencil, choose **Delete task** and confirm.
 
+**Delete tasks** lets you select individual entries, including future scheduled dates. **Delete completed tasks** selects only finished items. Both show what will be removed before you confirm. Deleting a date leaves assessment weights and scores in Grades.
+
+## Schedule exams and sync Google Calendar
+
+Choose **Exam** or **Quiz** as the type for a manual date. Semstr also recognises these types on confirmed imports. **Tasks → Scheduled** shows later dates for review and editing. They enter the active list seven calendar days before the date in IST. For example, an exam on 20 March appears on 13 March. Assignments appear immediately. To keep a reminder off the feed, edit its type to **Task**.
+
+On a signed-in cloud desk, open **Data & connections → Google Calendar sync**. Review **Included now**, then choose **Create private link**. Copy it before closing the window. Anyone with this link can see current and future open assignments, quizzes and exams, including their titles, courses and times. The link continues across semesters until revoked.
+
+In desktop Google Calendar, select **Other calendars → + → From URL**. Paste the link, leave public sharing off and click **Add calendar** once. Avoid importing the same dates from a calendar file. Google periodically refreshes this separate read-only calendar, even with Semstr closed. Updates can take hours. Confirm urgent changes in Semstr. A deadline is a point in time and does not imply an exam duration.
+
+New and edited deadlines update after saving. Completing or deleting one removes it from the feed, and reopening it restores it. Google edits do not flow back into Semstr. To stop sharing, choose **Revoke link** and unsubscribe in Google. If you lose the URL, use **Replace link** and subscribe again. Device-only desks can still use **Export calendar** for a one-time copy.
+
 ## Calculate grades
 
 Choose **Grades → Edit grades** for a scheduled course. Enter its ERP credits, recorded letter and optional what-if letter. Pending grades and zero credits don't enter the average. A what-if grade changes the projection only. For example, A in a 3-credit course and B in a 1-credit course give (3 × 8 + 1 × 6) ÷ 4 = **7.50**. Projecting O for the first course gives **9.00**.

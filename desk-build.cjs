@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.16.0')
+ r('Semstr 0.14.1','Semstr 0.17.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -134,3 +134,29 @@ patch('academics.js',r=>{
 fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('outline.js','utf8'))
 require('esbuild').buildSync({stdin:{contents:"export {unzipSync} from 'fflate'",resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,outfile:'public/outline-zip.mjs'})
 
+
+// Calendar subscriptions and scheduled task visibility
+for(const file of ['app.js','device-app.js']){
+ patch(file,r=>{
+  r('const pendingTasks=()=>s.tasks.filter(t=>!t.done)', 'const pendingTasks=()=>s.tasks.filter(t=>!t.done&&!isScheduled(t))')
+  r("${items.map(t=>(t.done", "${all?taskActions():''}${items.map(t=>(t.done")
+  r('Untick to reopen or edit to delete.', 'Untick to reopen.')
+  r("all?kindOf(t)+' · '","all?taskType(t)+' · '")
+  r("all?'No tasks yet.'","all?(s.tasks.length?'No tasks due yet.':'No tasks yet.')")
+  r("t.title?'Edit '+kindOf(t).toLowerCase()", "t.title?'Edit '+taskType(t).toLowerCase()")
+  r("['Assignment','Task'],t.title?kindOf(t):kind)", "['Assignment','Task','Exam','Quiz'],t.title?taskType(t):kind)+'<small>Exams and quizzes appear in Tasks seven days before their date. Assignments appear immediately.</small>'")
+  r("let item={...t,...d,title:d.title.trim()", "let item={...t,...d,calendarId:t.calendarId||crypto.randomUUID(),eventType:d.kind,kind:d.kind==='Assignment'?'Assignment':'Task',title:d.title.trim()")
+  r("case 'remove':showDialog('Delete task?',btn('delete:'+v,'Confirm deletion','primary'));break;","case 'remove':taskRemoval(+v);break;")
+  r("case 'delete':s.tasks.splice(+v,1);finish();break;", "case 'clearDone':taskRemoval('done');break;case 'pickTasks':taskRemoval('pick');break;case 'scheduled':scheduledDates();break;case 'feed':calendarSettings(v);break;")
+ })
+ fs.appendFileSync('public/'+file,'\n'+fs.readFileSync('tasks.js','utf8'))
+}
+for(const file of ['data.js','device-data.js'])patch(file,r=>{
+ r("let item={title:t.title.slice(0,90),kind:", "let item={calendarId:crypto.randomUUID(),eventType:['Quiz','Exam','Assignment'].includes(t.kind)?t.kind:taskType({title:t.title,kind:'Task'}),title:t.title.slice(0,90),kind:")
+ r(' Verify your batch, date and time.', ' Exams and quizzes appear in Tasks seven days before their date. Verify your batch, date and time.')
+ if(file==='data.js')r('<h3>Keep a copy</h3>',"${active?btn('feed:status','Google Calendar sync','outline'):''}<h3>Keep a copy</h3>")
+ else r('<h3>Keep a copy</h3>','<small>Automatic Google Calendar sync requires a signed-in cloud desk. You can export a calendar file here.</small><h3>Keep a copy</h3>')
+})
+patch('academics.js',r=>{
+ r('rows.push(...pendingTasks().map','rows.push(...s.tasks.filter(t=>!t.done).map')
+})

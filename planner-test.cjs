@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 for(const p of ['','device-']){
  const fields={},elements={dialog:{querySelector:key=>fields[key]??={value:''}}}
- const ctx=vm.createContext({window:new EventTarget(),document:{getElementById(key){return elements[key]??={}},addEventListener(){}},setInterval(){},DailySams:require('./sams.js')})
+ const ctx=vm.createContext({crypto:globalThis.crypto,window:new EventTarget(),document:{getElementById(key){return elements[key]??={}},addEventListener(){}},setInterval(){},DailySams:require('./sams.js')})
  const run=s=>vm.runInContext(s,ctx)
  for(const n of ['schedule',p+'cloud',p+'app','term-gpa','academics','parser',p+'data','classes'])run(fs.readFileSync('public/'+n+'.js','utf8'))
  const {breakWindows,gradeHint,assessment,average,T}=run('({breakWindows,gradeHint,assessment,average,T:TermGPA})')
@@ -57,5 +57,30 @@ for(const p of ['','device-']){
  run('applyOutline')({...form,time1:'13:00'})
  assert.match(elements.outlineError.textContent,/already exists/)
  assert.equal(run('s.tasks.length'),1)
+ const quiz=run('s.tasks[0]')
+ assert.equal(quiz.eventType,'Quiz')
+ assert.equal(run('pendingTasks().length'),0)
+ assert.equal(run('isScheduled')(quiz,run('shift')(ctx.example,-8)),true)
+ assert.equal(run('isScheduled')(quiz,run('shift')(ctx.example,-7)),false)
+ for(const [label,expected] of [['Quiz 1',true],['Mid-sem',true],['Final exam',true],['Final report',false],['Prepare for exam',false]]){
+  assert.equal(run('isScheduled')({title:label,due:quiz.due,kind:'Task'}),expected)
+ }
+ run("s.tasks.push({title:'Paper',course:'MAT1004',due:s.tasks[0].due,kind:'Assignment'},{title:'Complete',course:'MAT1004',due:s.tasks[0].due,kind:'Task',done:true})")
+ assert.equal(run('pendingTasks().length'),1)
+ assert.match(run('taskCard(true)'),/Scheduled · 1/)
+ assert.doesNotMatch(run('taskCard(true)'),/Quiz 1/)
+ assert.match(run('taskCard(true)'),/Delete completed tasks \(1\)/)
+ run("taskRemoval('done')")
+ assert.equal(run('s.tasks.length'),3)
+ run('applyOutline({})')
+ assert.equal(run('s.tasks.length'),2)
+ assert.equal(run('s.tasks[0].title'),'Quiz 1')
+ run("taskRemoval('pick');applyOutline({drop1:'on'})")
+ assert.equal(run('s.tasks.length'),2)
+ run('applyOutline({})')
+ assert.equal(run('s.tasks.length'),1)
+ assert.equal(run('s.grades.MAT1004.items.length'),1)
+ assert.equal(run('s.tasks[0].title'),'Quiz 1')
+
 }
 console.log('Both builds passed course setup, pending weights, break ranking, practical credits, pending and cancelled marks, GPA and grade boundaries.')

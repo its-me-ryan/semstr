@@ -43,6 +43,37 @@ async function test(){
  assert.equal((await save(1,'new')).rev,2);assert.equal((await save(1,'old')).conflict,true)
  assert.deepEqual((await read()).desk.tasks,['new']);await as(2);assert.deepEqual((await read()).desk.tasks,['B'])
  await assert.rejects(()=>rpc('save(1,\'{}\')'),/check constraint/)
+
+ await db.exec('reset role')
+ await db.exec(fs.readFileSync('feed.sql','utf8'))
+ const sub=op=>rpc('subscription($1)',[op])
+ const feed=async token=>{await db.exec('reset role;set role anon');return rpc('deadlines($1)',[token])}
+ await as(3);await assert.rejects(()=>sub('create'),/Verified SNU/)
+ await as(1)
+ assert.deepEqual(await sub('status'),{active:false})
+ const a=(await sub('create')).secret
+ assert.equal(a.length,64)
+ await assert.rejects(()=>sub('create'),/duplicate/)
+ const event={title:'Quiz 1',course:'MATH',kind:'Task',due:'2027-04-01T08:00',steps:'hidden',calendarId:id(1)}
+ const seed=async (rev,tasks)=>rpc('save($1,$2)',[rev,JSON.stringify({courses:{},marks:{},tasks})])
+ await seed(2,[event,{...event,done:true},{...event,title:'Read chapter',kind:'Task'},{...event,calendarId:id(2),title:'Module',eventType:'Exam'},{...event,title:'Notes',eventType:'Task'},{...event,title:'Submission',kind:'Assignment',calendarId:id(3)}])
+ const first=await feed(a)
+ assert.equal(first.events.length,3)
+ assert.equal(JSON.stringify(first).includes('hidden'),false)
+ assert.equal(await feed('0'.repeat(64)),null)
+ await assert.rejects(()=>sub('status'),/permission denied/)
+ await assert.rejects(()=>read(),/permission denied/)
+ await as(2);assert.equal((await sub('status')).active,false)
+ const b=(await sub('create')).secret
+ assert.deepEqual((await feed(b)).events,[])
+ await as(1);await seed(3,[{...event,due:'2027-04-02T09:00'}])
+ const second=await feed(a)
+ assert.equal(second.events.length,1);assert.equal(second.events[0].uid,first.events.find(x=>x.title==='Quiz 1').uid)
+ await as(1);const rotated=(await sub('rotate')).secret
+ assert.equal(await feed(a),null);assert.equal((await feed(rotated)).events.length,1)
+ await as(1);await sub('revoke');assert.equal(await feed(rotated),null)
+ assert.deepEqual((await feed(b)).events,[])
+ console.log('Calendar subscriptions passed owner isolation, narrow fields, revocation, stable UIDs and rotation.')
  console.log('Local Postgres passed: two isolated students, signed-out and non-SNU denial, provider and verification checks, invalid data and stale writes.')
  }finally{await db.close()}
 }

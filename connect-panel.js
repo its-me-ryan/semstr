@@ -48,7 +48,7 @@ const Connect=(()=>{
   if(i.type!=='due'||!goodDate(i.date)||i.time&&!goodTime(i.time)||!i.title.trim()||same.length>1)return;
   const due=i.date+'T'+(i.time||'23:59');
   if(due<clock()||same.length&&(i.code==='General'||!i.time)||same[0]?.done||same[0]?.due===due)return;
-  const task={course:i.code,title:i.title.slice(0,90),due,kind:i.kind==='Assignment'?'Assignment':'Task',done:false};
+  const task={calendarId:crypto.randomUUID(),eventType:['Quiz','Exam','Assignment'].includes(i.kind)?i.kind:taskType({title:i.title,kind:'Task'}),course:i.code,title:i.title.slice(0,90),due,kind:i.kind==='Assignment'?'Assignment':'Task',done:false};
   const text=(same[0]?'Move from '+same[0].due.replace('T',' ')+' → ':'Add · ')+i.code+' '+i.batches.join(' ')+' · '+task.title+' · '+due.replace('T',' ')+(i.time?'':' · assumed time')+(i.inferred?' · check date':'');
   return {text,key:same.length?'task:'+s.tasks.indexOf(same[0]):'new:'+i.code+norm(task.title),apply:()=>{if(same.length)same[0].due=due;else s.tasks.push(task)}}
  }

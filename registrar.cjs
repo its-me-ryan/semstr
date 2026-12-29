@@ -47,6 +47,8 @@ async function feed(){
  return {terms,checked:Date.now()}
 }
 async function handler(req,res){
+ const params=new URL(req.url||'/api/calendar','https://semstr.vercel.app').searchParams
+ if(params.has('feed'))return require('./deadlines.cjs').deadlines(req,res,params.get('feed'))
  if(req.method!=='GET')return res.status(405).end()
  try{
   const data=await feed()

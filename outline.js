@@ -103,7 +103,8 @@ function outlineForm(i){
      if(!goodDate(date)||!goodTime(time)||time.length!==5)return fail('Confirm a date and time for each selected task.')
      const due=date+'T'+time
      if(tasks.some(t=>t.course===k&&t.title.toLowerCase()===label.toLowerCase()&&t.due===due))return fail(label+' already exists. Uncheck the duplicate.')
-     tasks.push({course:k,title:label,due,done:false,kind:kindFor(label)==='Assignment'?'Assignment':'Task'})
+     const eventType=/^(?:final|test|class test|viva)\b/i.test(row.label)?'Exam':/^quiz/i.test(row.label)?'Quiz':kindFor(row.label)
+     tasks.push({calendarId:crypto.randomUUID(),course:k,title:label,due,done:false,eventType,kind:eventType==='Assignment'?'Assignment':'Task'})
     }
    }
    if(g.best&&new Set(items.filter(x=>x.type==='Quiz').map(x=>x.weight)).size>1)return fail('Keep equal quiz weights for best-of grading.')
@@ -121,8 +122,8 @@ function outlineForm(i){
   }
   candidates.splice(0,candidates.length,...a.weights,...a.dates)
   status.textContent=raw.trim()?a.weights.length+' weights and '+a.dates.length+' dates found. Verify contacts and every value against the original.':'No readable text. Paste the slide text instead.'
-  box.innerHTML=candidates.length?'<h3>Review imports</h3><small>Weights stay pending until scored. A group weight is a single component. Confirm times in IST.</small>'+candidates.map((r,j)=>
-   '<div class="stack card">'+check('include'+j,r.weight!=null?'Add assessment':'Add to Tasks',false)+
+  box.innerHTML=candidates.length?'<h3>Review imports</h3><small>Weights stay pending until scored. A group weight is a single component. Confirm times in IST. Exams and quizzes enter Tasks seven days before their date.</small>'+candidates.map((r,j)=>
+   '<div class="stack card">'+check('include'+j,r.weight!=null?'Add assessment':'Schedule date',false)+
    input('label'+j,'Name',r.label,'text','maxlength="35"')+(r.weight!=null?num('weight'+j,'Weight %',r.weight,0,100,.01):input('date'+j,'Date',r.date,'date','')+input('time'+j,'Time (IST)',r.time,'time',''))+'</div>').join(''):''
  }
  $('outlineRead').onclick=()=>{revision++;show($('outlinePaste').value)}
