@@ -1,4 +1,10 @@
-# Semstr 0.17.0 · Release checks
+# Semstr 0.18.0 · Release checks
+
+Update the Chrome extension to 0.18 and refresh Semstr for the new sender filter. No additional Chrome permissions or database migration are needed. The sender list starts inactive for existing desks. Use Data & connections to configure it.
+
+Synthetic checks cover exact addresses, mixed threads, duplicates, empty filters, course routing and Blackboard Activity cards. The live SNU portal loaded Activity, Courses and Due Dates. No upcoming due item was available to verify. Live extension delivery and Gmail preview extraction remain unverified. Use the official portals for confirmation.
+
+## Previous release · 0.17.0
 
 Calendar subscriptions are optional on cloud desks. The extension remains at 0.16.0. Run the existing build and test commands. For a new Supabase installation, apply feed.sql after semstr.sql, once. The feed uses the existing Supabase URL and publishable key.
 

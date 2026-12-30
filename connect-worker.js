@@ -41,12 +41,20 @@ const ConnectWorker=(()=>{
  async function add(c,data,auto){
   if(!data||!['Blackboard','SNU','Selected email','Inbox'].includes(data.source)||!Array.isArray(data.items)||data.items.length>80)return;
   if(data.source==='Blackboard'&&c.courses?.length){
-   data.items=data.items.filter(i=>c.courses.some(r=>r.bb&&i?.code===r.code))
+   const norm=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')
+   data.items=data.items.filter(i=>{
+    if(!i)return false
+    const names=i.context?c.courses.filter(r=>r.bb&&r.courseName&&norm(r.courseName)===norm(i.context)):[]
+    if(i.code==='General'&&names.length===1)i.code=names[0].code
+    if(names.length&&!names.some(r=>r.code===i.code))return false
+    return c.courses.some(r=>r.bb&&i.code===r.code)
+   })
   }
   const at=Date.now();fresh(c);
   let added=0;
   for(const item of data.items){
    if(!['week','attendance','due','notice','submitted','cancel','gpa'].includes(item?.type)||auto&&data.source==='Blackboard'&&!['due','notice','submitted','cancel'].includes(item.type))continue;
+   if(data.source==='Blackboard')delete item.context;
    const raw=JSON.stringify(item);if(raw.length>32000)continue;
    if(c.queue.some(q=>JSON.stringify(q.item)===raw))continue;
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))).join('.');
@@ -112,7 +120,7 @@ const ConnectWorker=(()=>{
     try{
      const tab=await chrome.tabs.get(x.tab)
      if(!tab.url||tab.pendingUrl||new URL(tab.url).origin!==x.origin||tab.discarded)continue
-     const [out]=await chrome.scripting.executeScript({target:{tabId:x.tab},...(source==='Inbox'?{func:inboxReader,args:[x.pin||'',c.courses||[]]}:{files:['linked.js']})})
+     const [out]=await chrome.scripting.executeScript({target:{tabId:x.tab},...(source==='Inbox'?{func:inboxReader,args:[x.pin||'',c.courses||[],c.allowedSenders??null]}:{files:['linked.js']})})
      if(source==='Inbox'){
       if(out?.result?.error){note=out.result.error;continue}
       if(!x.pin||out?.result?.source!=='Inbox')continue
@@ -245,7 +253,16 @@ const ConnectWorker=(()=>{
   if(m.kind==='bridgePlan'){
    if(m.probe&&Array.isArray(m.rulesByCourse)){
     const courses=m.rulesByCourse.slice(0,100).filter(r=>r&&typeof r.code==='string'&&/^[A-Z0-9][A-Z0-9 ]{0,14}$/.test(r.code))
-     .map(r=>({code:r.code,bb:r.bb===true,mail:r.mail===true,emails:String(r.emails||'').slice(0,500),faculty:String(r.faculty||'').slice(0,500)}))
+     .map(r=>({code:r.code,courseName:r.bb===true?String(r.courseName||'').slice(0,160):'',bb:r.bb===true,mail:r.mail===true,emails:String(r.emails||'').slice(0,500),faculty:String(r.faculty||'').slice(0,500)}))
+    if(Object.hasOwn(m,'allowedSenders')){
+     const list=m.allowedSenders===null?null:Array.isArray(m.allowedSenders)?[...new Set(m.allowedSenders.slice(0,100).filter(x=>typeof x==='string'&&x.length<=254).map(x=>x.trim().toLowerCase()).filter(Boolean))]:[]
+     if(JSON.stringify(list)!==JSON.stringify(c.allowedSenders??null)){
+      c.allowedSenders=list
+      c.queue=c.queue.filter(q=>q.source!=='Inbox')
+      delete c.last.Inbox;delete c.report
+      await save(c)
+     }
+    }
     if(JSON.stringify(c.courses||[])!==JSON.stringify(courses)){
      c.courses=courses
      c.queue=c.queue.filter(q=>!['Inbox','Blackboard'].includes(q.source))
@@ -258,19 +275,19 @@ const ConnectWorker=(()=>{
     c.plan=normalize(m.plan,m.deadlineMinutes);
     await plan(c);await save(c)
    }
-   return {enabled:true,deadlineMinutes,remind:c.remind,count:fresh(c).queue.length}
+   return {enabled:true,senderSupport:true,senderCount:c.allowedSenders?.length??null,deadlineMinutes,remind:c.remind,count:fresh(c).queue.length}
   }
   if(m.kind==='bridgeDismiss'){
    const ids=new Set(m.ids||[]);
    c.queue=c.queue.filter(q=>{if(!ids.has(q.id))return true;c.seen.push({at:Date.now(),digest:q.digest});return false});
    await save(c)
   }
-  if(m.kind==='bridgeReset'){await unlink();delete c.once;delete c.report;await timers(c);c.courses=[];c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
+  if(m.kind==='bridgeReset'){await unlink();delete c.once;delete c.report;await timers(c);c.courses=[];c.allowedSenders=null;c.plan=[];c.queue=[];c.last={};c.seen=[];await plan(c);await save(c)}
   const attendance=await get();
   if(c.watch&&!await chrome.permissions.contains({origins:[bb+'/*']})){c.watch=false;await save(c)}
   if(c.remind&&!await chrome.permissions.contains({permissions:['notifications']})){c.remind=false;c.plan=[];await plan(c);await save(c)}
   const linked=await links(c)
-  const controlsState={auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:{...settings(c),Inbox:settings(c).Inbox&&linked.some(x=>x.source==='Inbox')},once:c.once,report:c.report,message,
+  const controlsState={senderSupport:true,senderCount:c.allowedSenders?.length??null,auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:{...settings(c),Inbox:settings(c).Inbox&&linked.some(x=>x.source==='Inbox')},once:c.once,report:c.report,message,
    links:Object.fromEntries(sources.map(k=>[k,linked.filter(x=>x.source===k).length]))}
   return {enabled:true,controls:controlsState,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length,busy:!!attendance.active}:null}
  }

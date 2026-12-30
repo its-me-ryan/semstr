@@ -13,7 +13,7 @@ function collectPage(doc,loc,automatic=false){
   const key=JSON.stringify(row);
   if(!seen.has(key)&&items.length<80){items.push(row);seen.add(key)}
  }
- function notices(raw,subject=''){
+ function notices(raw,subject='',context=''){
   const lines=raw.split(/\n/).map(t=>t.trim()).filter(Boolean).slice(0,500);
   for(let i=0;i<lines.length;i++){
    const line=lines[i].slice(0,450);
@@ -30,7 +30,7 @@ function collectPage(doc,loc,automatic=false){
    if(!title||/@|https?:\/\/|\b(?:otp|password|verification|login)\b/i.test(title))continue;
    title=title.replace(/\s+(?:has been|was|is|has|successfully|submission)$/i,'').trim();
    if(!title)continue;
-   const info={title,code,batches};
+   const info={title,code,batches,...(context?{context}:{})};
    if(/\b(?:cancelled|canceled)\b/i.test(line)){
     const dt=dateAfter(line,todayIST);
     if(dt&&code!=='General'&&batches.length===1&&dt.time&&dt.date>=todayIST)add({...info,type:'cancel',date:dt.date,time:dt.time});
@@ -60,13 +60,15 @@ function collectPage(doc,loc,automatic=false){
  }
  if(email||selection){notices(selection);return {source,items}}
  if(bb){
-  const cards=Array.from(doc.querySelectorAll('article,[role=listitem],li,tr,[data-item-id],.stream-item,.announcement,.activity-item,.contentList > li')).filter(visible).slice(0,500);
+  const stream=Array.from(doc.querySelectorAll('main .stream-item,[role=main] .stream-item')).filter(visible)
+  const cards=stream.length?stream.slice(0,500):Array.from(doc.querySelectorAll('article,[role=listitem],li,tr,[data-item-id],.stream-item,.announcement,.activity-item,.contentList > li')).filter(visible).slice(0,500);
   const heading=doc.querySelector('h1')?.innerText?.trim().slice(0,100)||'';
   for(const node of cards){
    const text=node.innerText.trim();
-   if(text.length>0&&text.length<1800)notices(text,heading)
+   const context=stream.length?node.querySelector('.context a')?.innerText?.trim().slice(0,160)||'':''
+   if(text.length>0&&text.length<1800)notices(text,heading,context)
   }
-  if(!items.length)notices((doc.querySelector('main,[role=main]')||doc.body).innerText.slice(0,18000),heading);
+  if(!stream.length&&!items.length)notices((doc.querySelector('main,[role=main]')||doc.body).innerText.slice(0,18000),heading);
   return {source,items}
  }
  const body=doc.body.innerText.slice(0,45000);

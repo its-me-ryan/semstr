@@ -1,6 +1,6 @@
 // This isolated function is bundled with the date parser by sams-build.cjs.
 // A link binds one Gmail account to one tab in the current Chrome session.
-async function inboxReader(pin,rules=[]){
+async function inboxReader(pin,rules=[],only=null){
  /* INBOX_DATE_PARSER */
  const error='Open your SNU Gmail Inbox list, check the account and link again.'
  if(location.origin!=='https://mail.google.com'||!/^\/mail\/u\/\d+\/?$/.test(location.pathname)||
@@ -13,28 +13,32 @@ async function inboxReader(pin,rules=[]){
    new TextEncoder().encode(location.pathname+'|'+Array.from(accounts)[0])))).join('.')
  if(pin===null)return {pin:token}
  if(!pin||pin!==token)return {error:'Gmail account changed. Relink the right SNU Inbox.'}
+ if(only!==null&&(!Array.isArray(only)||!only.length))return {source:'Inbox',items:[],read:0}
  const rows=[...document.querySelectorAll('[role=main] tr.zA, [role=main] [role=row]')].filter(e=>e.getClientRects().length).slice(0,100)
  const today=new Date(Date.now()+19800000).toISOString().slice(0,10),items=[]
  let read=0
  for(const row of rows){
-  read++
   let allowed
-  if(rules.length){
+  if(rules.length||only!==null){
    const senders=[...row.querySelectorAll('[email]')]
    const norm=v=>String(v||'').toLowerCase().trim().replace(/\s+/g,' ')
    const names=v=>v.split(/[,;\n]/).map(norm).filter(Boolean)
+   const from=[...new Set(senders.map(el=>norm(el.getAttribute('email'))))]
+   if(only!==null&&(from.length!==1||!from[0]||!only.includes(from[0])))continue
    allowed=rules.filter(rule=>{
     if(!rule.mail)return false
     const addresses=names(rule.emails),faculty=names(rule.faculty)
+    if(only!==null&&!addresses.length)return false
     return senders.length>0&&senders.every(el=>addresses.length?
      addresses.includes(norm(el.getAttribute('email'))):
      faculty.includes(norm(el.getAttribute('name')||el.innerText)))
    })
-   if(!allowed.length)continue
+   if(!allowed.length){if(only===null)continue;allowed=null}
   }
   const get=q=>(row.querySelector(q)?.innerText||'').trim()
   const subject=get('.bog')||get('[data-thread-id]'),snippet=get('.y2')
   if(!subject)continue
+  read++
   const s=(subject+' '+snippet).slice(0,600).replace(/[\u200b-\u200f]/g,'').replace(/\s+/g,' ').replace(/_/g,' ')
   if(/\b(?:otp|password|security|verification|passcode|login|receipt|payment|cancelled|canceled|postponed|submitted|graded|results?|scores?|no due date|not due|UTC|GMT|EST|EDT|PST|PDT|CET|tomorrow|today)\b/i.test(s))continue
   const codes=[...new Set((s.toUpperCase().match(/\b[A-Z]{2,6} ?\d{3,5}\b/g)||[]).map(x=>x.replace(' ','')))]
@@ -64,6 +68,6 @@ async function inboxReader(pin,rules=[]){
   if(!items.some(i=>i.code===item.code&&i.title===title&&String(i.batches)===String(batches)))items.push(item)
   if(items.length===80)break
  }
- return read?{source:'Inbox',items,read}:{error:'No readable Inbox rows. Check the Gmail layout or use a selection.'}
+ return (read||rows.length&&(only!==null||rules.length))?{source:'Inbox',items,read}:{error:'No readable Inbox rows. Check the Gmail layout or use a selection.'}
 }
 

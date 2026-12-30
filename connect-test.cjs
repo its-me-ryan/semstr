@@ -7,7 +7,7 @@ require('./sams-build.cjs')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const manifest=JSON.parse(source('manifest.json'))
-assert.equal(manifest.version,'0.16.0')
+assert.equal(manifest.version,'0.18.0')
 assert(!JSON.stringify(manifest).includes('<all_urls>'))
 for(const file of Object.keys(zip))if(file.endsWith('.js'))new vm.Script(source(file))
 const bb='https://blackboard.snu.edu.in',snu='https://example.snu.edu.in',gmail='https://mail.google.com'
@@ -185,7 +185,7 @@ async function exercise(){
  }}
  chrome.scripting.executeScript=async({target,func,args})=>{
   assert.equal(target.tabId,8)
-  const result=await vm.runInNewContext('('+func.toString()+')(pin,rules)',{pin:args[0],rules:args[1],document:gmailDoc,location:new URL(active.url),Date:Clock,TextEncoder,crypto:globalThis.crypto})
+  const result=await vm.runInNewContext('('+func.toString()+')(pin,rules,only)',{pin:args[0],rules:args[1],only:args[2],document:gmailDoc,location:new URL(active.url),Date:Clock,TextEncoder,crypto:globalThis.crypto})
   return [{result:structuredClone(result)}]
  }
  await control('SNU',false);await control('Blackboard',false)
@@ -235,6 +235,43 @@ async function exercise(){
  await route({code:data.items[0].code,bb:true})
  assert.equal((await send('stream',portal,{data:structuredClone(data)})).count,1)
  await send('bridgePlan',desk,{probe:true,rulesByCourse:[]})
+ // User-entered addresses filter even when there is no timetable or course rule.
+ const filter=allowedSenders=>send('bridgePlan',desk,{probe:true,rulesByCourse:[],allowedSenders})
+ const toggleList=await filter(['office@example.edu'])
+ assert.equal(toggleList.senderCount,1)
+ assert.equal((await send('bridgeCheck')).queue.length,0)
+ await filter(['Teacher@SNU.EDU.IN','teacher@snu.edu.in'])
+ const teacher=await send('bridgeCheck')
+ assert.equal(teacher.controls.senderCount,1)
+ assert.equal(teacher.queue.length,3)
+ assert(teacher.queue.some(q=>q.item.code==='General'))
+ assert(!JSON.stringify(teacher.queue).includes('teacher@snu.edu.in'))
+ const original=visible.querySelectorAll
+ visible.querySelectorAll=()=>[...original(),{getAttribute:()=>'outsider@example.edu'}]
+ await filter(['teacher@snu.edu.in','outsider@example.edu'])
+ assert.equal((await send('bridgeCheck')).queue.length,0)
+ visible.querySelectorAll=()=>[{getAttribute:()=>null}]
+ assert.equal((await send('bridgeCheck')).queue.length,0)
+ visible.querySelectorAll=original
+ await filter([])
+ const beforeEmpty=rowsRead
+ assert.equal((await send('bridgeCheck')).queue.length,0);assert.equal(rowsRead,beforeEmpty)
+ await filter(null)
+ assert.equal((await send('bridgeCheck')).queue.length,3)
+ // Ultra nests a stream item inside a list row. Use the course context once.
+ const streamNode={getClientRects:()=>[{}],innerText:'Illustrative Science\nQuiz 3 due 14 January 2027 13:00',querySelector:()=>({innerText:'Illustrative Science'})}
+ const doc={body:{innerText:'Other course'},getSelection:()=>'',querySelector:()=>null,querySelectorAll:q=>q.startsWith('main .stream-item')?[streamNode]:[{...streamNode,innerText:line}]}
+ const ultra=JSON.parse(JSON.stringify(vm.runInNewContext(source('read.js'),{document:doc,location:new URL(bb+'/ultra/stream'),Date:Clock})))
+ assert.equal(ultra.items.length,1);assert.equal(ultra.items[0].context,'Illustrative Science')
+ const alias=courseCodes=>send('bridgePlan',desk,{probe:true,allowedSenders:[],rulesByCourse:courseCodes.map(code=>({code,bb:true,courseName:'illustrative  science'}))})
+ await alias(['ABC1001','ABC1002'])
+ assert.equal((await send('stream',portal,{data:structuredClone(ultra)})).count,0)
+ await alias(['ABC1001'])
+ assert.equal((await send('stream',portal,{data:structuredClone(ultra)})).count,1)
+ const bbItem=(await send('bridgeInfo')).queue.find(q=>q.source==='Blackboard').item
+ assert.equal(bbItem.code,'ABC1001');assert.equal(bbItem.context,undefined)
+ await filter(null)
+ console.log('Manual sender filters, mixed threads, empty lists and Ultra course-name matching passed.')
  const priorRows=rowsRead
  await control('clearLinks',true);await control('auto',true);await events.alarm({name:'semstr-auto'});assert.equal(rowsRead,priorRows)
  chrome.scripting.executeScript=realScript;await control('SNU',true);await control('Blackboard',true)

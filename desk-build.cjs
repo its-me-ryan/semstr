@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.17.0')
+ r('Semstr 0.14.1','Semstr 0.18.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -160,3 +160,27 @@ for(const file of ['data.js','device-data.js'])patch(file,r=>{
 patch('academics.js',r=>{
  r('rows.push(...pendingTasks().map','rows.push(...s.tasks.filter(t=>!t.done).map')
 })
+
+// Keep the same five destinations. Put connection settings in one place.
+for(const prefix of ['','device-']){
+ patch(prefix+'app.js',r=>{
+  r("${mode==='personal'?btn('connect','Connect','link'):''}",'')
+  r("case 'connect':Connect.open();break;", "case 'senders':senderList(v);break; case 'connect':Connect.open();break;")
+  r("btn('connect','Connect a portal','outline')+btn('upload:classes','Upload timetable CSV','outline')+btn('class','Add class manually','outline')", "btn('class','Add class manually','outline')+'<details><summary>More ways to import</summary><div class=\"stack\">'+btn('connect','Connect a portal','outline')+btn('upload:classes','Upload timetable CSV','outline')+'</div></details>'")
+  r("let banner=assignmentBanner();", "let banner=assignmentBanner();if(mode==='personal'&&!sessions().length&&!s.tasks.length)return '<section class=\"card stack\"><h2>Start with your timetable</h2><p>Add your classes once to set up Attendance and Grades. You can add deadlines from Tasks at any time.</p><div class=\"actions\">'+btn('erp','Import ERP PDF','primary')+btn('class','Add class manually','outline')+'</div><small>Use Data &amp; connections for Gmail senders, Blackboard and calendar options.</small>'+btn('quick','Take a quick tour','link')+'</section>'")
+ })
+ fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('senders.js','utf8'))
+ patch(prefix+'data.js',r=>{
+  r('function validateDesk(d){',`function validateDesk(d){
+ if(d?.inboxFilter!==undefined){
+  const v=d.inboxFilter
+  if(typeof v?.only!=='boolean'||!Array.isArray(v.addresses)||v.addresses.some(x=>typeof x!=='string')||JSON.stringify(parseSenders(v.addresses.join(',')))!==JSON.stringify(v.addresses))throw Error('Check Gmail sender addresses')
+ }`)
+  const path='public/'+prefix+'data.js',src=fs.readFileSync(path,'utf8')
+  const block=src.slice(src.indexOf("showDialog('Data & connections'"),src.indexOf('function chooseImport'))
+  const device=!!prefix
+  r(block,"showDialog('Data & connections','<div class=\"stack\"><h3>Connections</h3>'+btn('senders','Gmail senders','outline')+btn('connect','Semstr Connect','outline')+'<small>Check linked tabs, review imports and set up Blackboard.</small>'+"+
+   (device?"'<small>Use a cloud desk for Google Calendar sync.</small>'":"(active?btn('feed:status','Google Calendar sync','outline'):'')")+
+   "+'<h3>Import</h3><div class=\"actions\">'+btn('erp','ERP timetable PDF','outline')+btn('upload:deadline','Deadlines','outline')+btn('upload:sams','Attendance','outline')+btn('upload:classes','Timetable CSV','outline')+'</div><details><summary>Backups, exports and storage</summary><div class=\"stack\">'+btn('backup','Backup JSON','outline')+btn('restore','Restore backup','outline')+btn('calendar','Export calendar','outline')+'<small>Includes classes and unfinished work. Avoid importing the same events twice.</small>'+(active?btn('sync','Check "+(device?'device':'cloud')+" copy','outline')+btn('copyDesk','"+(device?'Copy to cloud':'Copy from this device')+"','outline'):'')+'</div></details></div>')\n}\n")
+ })
+}

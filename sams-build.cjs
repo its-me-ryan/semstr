@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const {zipSync,strToU8}=require('fflate');
 const S=require('./sams.js');
 const manifest={
- manifest_version:3,name:'Semstr Connect',version:'0.16.0',minimum_chrome_version:'120',
+ manifest_version:3,name:'Semstr Connect',version:'0.18.0',minimum_chrome_version:'120',
  description:'Review SNU timetables, results, attendance and deadlines. Optional Blackboard watch and local reminders.',
  host_permissions:[S.site+'/*'],permissions:['storage','alarms','activeTab','scripting'],optional_permissions:['notifications'],optional_host_permissions:['https://blackboard.snu.edu.in/*'],
  action:{default_title:'Semstr Connect',default_popup:'popup.html',default_icon:'icon.png'},
