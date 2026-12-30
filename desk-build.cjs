@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.19.1')
+ r('Semstr 0.14.1','Semstr 0.19.2')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'

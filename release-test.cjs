@@ -46,12 +46,12 @@ async function check(prefix){
  assert.match(elements.health.innerHTML,/Not detected/)
  assert.match(elements.health.innerHTML,prefix?/Device desk/:/server revision matches/)
  assert.equal(elements.health.innerHTML.includes('feed:status'),!prefix)
- ctx.samsPanel.ask=async()=>({enabled:true,controls:{version:'0.19.1',auto:true,sources:{Inbox:true},links:{Inbox:1},senderCount:1},last:{Inbox:{at:Date.now()}}})
+ ctx.samsPanel.ask=async()=>({enabled:true,controls:{version:'0.19.2',auto:true,sources:{Inbox:true},links:{Inbox:1},senderCount:1},last:{Inbox:{at:Date.now()}}})
  await run('checkConnections()');assert.match(elements.health.innerHTML,/1 allowed sender/);assert.match(elements.health.innerHTML,/Last read/)
  if(prefix)return
- ctx.samsPanel.ask=async()=>({enabled:true,controls:{version:'0.19.0',sources:{},links:{}},sams:{error:'No classes reported by SAMS.'}})
+ ctx.samsPanel.ask=async()=>({enabled:true,controls:{version:'0.19.1',sources:{},links:{}},sams:{error:'No classes reported by SAMS.'}})
  await run('checkConnections()')
- assert.match(elements.health.innerHTML,/Update to Connect 0\.19\.1/)
+ assert.match(elements.health.innerHTML,/Update to Connect 0\.19\.2/)
  assert.match(elements.health.innerHTML,/No classes reported by SAMS/)
  assert.doesNotMatch(elements.health.innerHTML,/Last check failed/)
  const updated={...fixture(),target:91}

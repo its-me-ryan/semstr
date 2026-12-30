@@ -1,4 +1,14 @@
-# Semstr 0.19.1 · Release checks
+# Semstr 0.19.2 · Release checks
+
+Gmail skips previews with a project presentation schedule that could be mistaken for a submission date, and announcements about when the exam period starts. Check the original notice if the preview omits the actual deadline. Accepted tasks and existing marks stay unchanged.
+
+Run the hosted build and then `npm test`. The [Connect checks](tests/README.md) use fictional data and simulated browser APIs. Verify the installed version under Data & connections → Connection check, then check a linked inbox in Chrome. An installed background scan and a notification appearing on the desktop require separate live verification.
+
+Blackboard deadlines explicitly labeled for multiple parallel batches can be reviewed by students in either listed batch. Mixed components still require all matches.
+
+Update the files in the current unpacked Connect folder, reload the extension and refresh Semstr. No new permissions or database changes are required.
+
+## Previous release · 0.19.1
 
 Both packaged readers now use the SAMS read-only date picker. Tests replay the daily table with synthetic rows, missing, invalid and conflicting dates, historical reports and an empty day. Automatic checks require today in IST. Review is still required. Permissions and database schema are unchanged.
 

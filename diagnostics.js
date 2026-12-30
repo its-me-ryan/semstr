@@ -25,8 +25,8 @@ async function checkConnections(){
  html+=row('Google Calendar',!cloud?'Use a signed-in cloud desk to subscribe.':!calendar?'Status unavailable. Try again.':calendar.active?'Private feed active. Check the subscription in Google Calendar.':'Off · create a private calendar link to subscribe.')
  if(cloud)html+=btn('feed:status','Google Calendar sync','outline')
  if(personal){
-  const outdated=!c?.version||c.version==='0.19.0'
-  html+=row('Semstr Connect',!ext?'Not detected. Install or reload Connect in desktop Chrome, then refresh Semstr.':ext.other?'Paired with another desk. Disconnect there first.':!ext.enabled?'Installed · pair this browser.':outdated?'Update to Connect 0.19.1 for the SAMS date picker.':'Paired · '+c.version+' · '+(c.auto?'Automatic':'Manual'))
+  const outdated=!c?.version||['0.19.0','0.19.1'].includes(c.version)
+  html+=row('Semstr Connect',!ext?'Not detected. Install or reload Connect in desktop Chrome, then refresh Semstr.':ext.other?'Paired with another desk. Disconnect there first.':!ext.enabled?'Installed · pair this browser.':outdated?'Update to Connect 0.19.2 for improved Gmail date checks.':'Paired · '+c.version+' · '+(c.auto?'Automatic':'Manual'))
   if(!ext||ext.enabled&&outdated)html+='<a class="blue" href="/Semstr-Connect.zip" download>Download Connect ZIP</a>'
   if(c){
    const wanted=desk.inboxFilter?.only?desk.inboxFilter.addresses.length:null
