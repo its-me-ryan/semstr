@@ -1,4 +1,40 @@
 // Local-only OCR. Canvas pixels and OCR text never leave this browser.
+// Only structured, reviewable fields leave the reader. Ignore unrelated ERP text.
+export function readTranscript(text,footer=''){
+ const summary=TermGPA.readText(text+'\n'+footer);
+ const subjects=[],seen=new Set();
+ let missing=0;
+ const lines=text.split(/\r?\n/).map(line=>line.replace(/[|¦\t]+/g,' ').replace(/\s+/g,' ').trim());
+ const start=/^(?:\d{1,2}[.)]?\s*)?([A-Z]{2,6})\s*[- ]?\s*(\d{3,5})\b/i;
+ const marks=/^(?:(.*?)\s+)?(\d{1,2}(?:[.,]\d{1,2})?)\s+([A-Z](?:\s*\+)?|AB|NP)(?=\s|$)/i;
+ const terms=new Set([...text.matchAll(/\b(?:Monsoon|Spring|Summer|Winter|Fall|Autumn)\s+20\d\d\b/ig)].map(m=>m[0].toLowerCase()));
+ if(terms.size>1)return {name:'',gpa:null,credits:null,subjects:[],incomplete:true};
+ for(let i=0;i<lines.length;i++){
+  const m=start.exec(lines[i]);
+  if(!m||/^(?:TERM|GPA|SGPA|CGPA|FALL|SPRING|SUMMER|WINTER|AUTUMN|PAGE)$/i.test(m[1]))continue;
+  const code=(m[1]+m[2]).toUpperCase();
+  let end=i,body=lines[i].slice(m[0].length).trim(), match=marks.exec(body);
+  // Table cells sometimes wrap onto a second line before credits and grade.
+  for(let j=1;j<=2&&!match&&lines[i+j];j++){
+   const next=lines[i+j];
+   if(start.test(next)||/\b(?:GPA|SGPA|CGPA|TERM|TOTAL)\b/i.test(next)||/@|https?:/i.test(next))break;
+   end=i+j;body=(body+' '+next).trim();match=marks.exec(body)
+  }
+  if(!match){missing++;continue}
+  const grade=TermGPA.grades.find(g=>g.toUpperCase()===match[3].replace(/\s/g,'').toUpperCase());
+  let title=(match[1]||'').trim();
+  // In a multiline ERP row the grade can precede the last line of the name.
+  const tail=lines[end+1]||'',after=lines[end+2]||'';
+  if(/^[\p{L}][\p{L} .,&'()\/:+-]{0,65}$/u.test(tail)&&
+     !/\b(?:term|credits|grade|status|total|student|email|GPA|transcript|passed|failed)\b/i.test(tail)&&
+     (start.test(after)||/^(?:S?GPA|CGPA)\b/i.test(after)))title=(title+' '+tail).trim();
+  if(!grade||seen.has(code)||subjects.length>=80||title.length>140||/@|https?:/i.test(title)){missing++;continue}
+  subjects.push({code,title,credits:Number(match[2].replace(',','.')),grade});
+  seen.add(code)
+ }
+ const total=+subjects.reduce((sum,row)=>sum+row.credits,0).toFixed(2);
+ return {...summary,credits:!missing&&total>0&&total<=200?total:null,subjects,incomplete:!!missing||!subjects.length}
+}
 export async function readImage(file,status){
  if(!file||!file.size||file.size>10*1024*1024||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPG or WebP screenshot under 10 MB.');
  const bitmap=await createImageBitmap(file);
@@ -29,11 +65,11 @@ export async function readImage(file,status){
   };
   status.textContent='Reading the term and GPA on this device…';
   const full=await scan(0,h,'6');
-  let result=TermGPA.readText(full);
+  let result=readTranscript(full);
   if(result.gpa==null&&status.isConnected&&h>w*.15){
    const y=Math.floor(h*.72);
    const footer=await scan(y,h-y,'11');
-   result=TermGPA.readText(full+'\n'+footer)
+   result=readTranscript(full,footer)
   }
   return result
  }finally{bitmap.close();if(worker)await worker.terminate()}

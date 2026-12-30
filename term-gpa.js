@@ -3,7 +3,27 @@ const TermGPA=(()=>{
  const key=name=>name.trim().toLowerCase().replace(/[\s._-]+/g,'');
  const range=(n,max)=>Number.isFinite(n)&&n>=0&&n<=max;
  const goodLabel=x=>typeof x==='string'&&x.trim().length>0&&x.length<=48&&!!key(x);
- const valid=r=>r&&goodLabel(r.name)&&range(r.credits,200)&&r.credits>0&&range(r.gpa,10);
+ const grades=['O','A+','A','B+','B','C+','C','D+','D','F','Ab','P','S','U','I','W','NP'];
+ const validSubject=r=>r&&typeof r.code==='string'&&/^[A-Z][A-Z0-9-]{1,15}$/.test(r.code)&&
+  typeof r.title==='string'&&r.title.length<=140&&range(r.credits,200)&&grades.includes(r.grade);
+ function validSubjects(rows){
+  return Array.isArray(rows)&&rows.length<=80&&rows.every(validSubject)&&
+   new Set(rows.map(row=>row.code)).size===rows.length
+ }
+ function withSubjects(summary,rows){
+  const subjects=rows.map(row=>({code:row.code.trim().toUpperCase().replace(/\s+/g,''),title:row.title.trim(),
+   credits:row.credits===''?NaN:Number(row.credits),grade:row.grade}));
+  if(!validSubjects(subjects))throw Error('Check each subject code, credit count and grade. Include each code only once.');
+  return subjects.length?{...summary,subjects}:summary
+ }
+ // Preserve confirmed rows when re-reading the same term. A new scan cannot
+ // silently replace a previously checked grade or delete an omitted subject.
+ function merge(existing,incoming){
+  const saved=existing.subjects||[],extra=incoming.subjects||[];
+  const known=new Set(saved.map(x=>x.code));
+  return {...existing,subjects:[...saved,...extra.filter(x=>!known.has(x.code))]}
+ }
+ const valid=r=>r&&goodLabel(r.name)&&range(r.credits,200)&&r.credits>0&&range(r.gpa,10)&&(r.subjects===undefined||validSubjects(r.subjects));
  function validate(d){
   const history=d.termGPAs??[];
   if(!Array.isArray(history)||history.length>100||!history.every(valid)||
@@ -53,7 +73,7 @@ const TermGPA=(()=>{
   const credits=values.length&&values.every(Boolean)?values.reduce((t,n)=>t+Number(n.replace(',','.')),0):0;
   return {name:labels.length===1?labels[0]:'',gpa,credits:credits>0&&credits<=200?+credits.toFixed(2):null}
  }
- return {validate,tally,put,rollover,readText,key}
+ return {validate,tally,put,rollover,readText,key,grades,withSubjects,merge}
 })();
 if(typeof module!=='undefined')module.exports=TermGPA;
 

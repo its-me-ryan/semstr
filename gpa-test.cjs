@@ -64,3 +64,39 @@ async function tryRoll(conflict){
 }
 Promise.all([tryRoll(false),tryRoll(true)]).then(()=>console.log('Backup and simulated cloud rollover / stale revision passed.')).catch(e=>{console.error(e);process.exitCode=1});
 
+// Exercise screenshot rows separately from the optional Connect summary reader.
+async function subjectHistory(){
+ globalThis.TermGPA=T;
+ try{
+  const {readTranscript}=await import('./read-gpa.mjs');
+  const scan=readTranscript('Spring 2027\n1 | ABC | 1234 | Sample Mechanics | 3.00 | A+\nand Systems\n2 XYZ 3001 Probability 4,00 B +\n3 LAB1102 Design 1.00 F\nGPA: 7.125');
+  assert.equal(scan.gpa,7.125);
+  assert.equal(scan.credits,8);
+  assert.deepEqual(scan.subjects,[
+   {code:'ABC1234',title:'Sample Mechanics and Systems',credits:3,grade:'A+'},
+   {code:'XYZ3001',title:'Probability',credits:4,grade:'B+'},
+   {code:'LAB1102',title:'Design',credits:1,grade:'F'}
+  ]);
+  const result=T.withSubjects({name:scan.name,gpa:scan.gpa,credits:scan.credits},scan.subjects);
+  const prior=T.put(old,result,'prior');
+  assert.deepEqual(ctx.validateDesk(JSON.parse(JSON.stringify(prior))).termGPAs[0],result);
+  assert.deepEqual(prior.courses,old.courses);
+  assert.deepEqual(T.tally(prior),T.tally(T.put(old,{name:scan.name,gpa:scan.gpa,credits:8},'prior')));
+  assert.deepEqual(T.rollover(T.put(old,result,'current'),'Fall 2027',result).termGPAs,[result]);
+  const updated=T.merge(result,{subjects:[{...result.subjects[0],grade:'D'},{code:'MAT9901',title:'Math',grade:'Ab',credits:2}]});
+  assert.equal(updated.subjects.length,4);
+  assert.equal(updated.subjects[0].grade,'A+');
+  assert.equal(T.merge(entry,result).gpa,entry.gpa);
+  assert.throws(()=>T.withSubjects(entry,[...scan.subjects,scan.subjects[0]]));
+  for(const patch of [{code:'?'},{grade:'invalid'},{credits:-1},{credits:Infinity},{title:'a'.repeat(141)}]){
+   assert(!T.validate({termGPAs:[{...entry,subjects:[{...scan.subjects[0],...patch}]}]}))
+  }
+  const partial=readTranscript('Winter 2026\nABC 1001 First 2.00 A\nABC 1002 Unclear 1.00 ?','GPA: 7.125');
+  assert(partial.incomplete);assert.equal(partial.credits,null);assert.equal(partial.gpa,7.125);
+  assert.equal(partial.subjects.length,1);
+  assert.equal(readTranscript('Spring 2027\nABC 1001 A 1.00 F\nFall 2027\nGPA: 6.000').subjects.length,0);
+  assert.equal(readTranscript('Spring 2027\nGPA: 6.000').subjects.length,0);
+  console.log('Passed subject grade extraction, official GPA, backup, rollover, partial reports and re-import.')
+ }finally{delete globalThis.TermGPA}
+}
+subjectHistory().catch(e=>{console.error(e);process.exitCode=1});

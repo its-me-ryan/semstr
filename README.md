@@ -32,7 +32,7 @@ An independent planner for SNU students. See what's due, plan your week and trac
 | **Today** | See the next assignment, today's classes and other tasks. |
 | **Attendance** | See how many hours you still need and how many you can skip per course. Mark past classes to resume forecasts. SAMS is the official record. |
 | **Tasks** | Track submissions, deadlines and checklists. Export a calendar for classes and unfinished work. |
-| **Grades** | Review an ERP GPA screenshot, track weighted grades and keep GPA history when starting a new semester. |
+| **Grades** | Review an ERP GPA screenshot, track weighted grades and keep GPA history with subject grades when starting a new semester. |
 
 > [!TIP]
 > One browser profile holds one device desk. Anyone using that profile can open it. Use **Data & connections → Backup JSON** before clearing site data or changing devices. The SNU cloud desk has separate storage. Light or dark mode and accent colour stay in the same browser profile across both desks.
@@ -137,5 +137,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.19.2**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.20.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

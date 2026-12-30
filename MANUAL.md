@@ -69,7 +69,11 @@ Choose **Grades → Edit grades** for a scheduled course. Enter its ERP credits,
 
 Use **Assessments** to record a percentage score and its weight. A score of 80% on a 25% midterm earns 20 points. Add bonuses as points, and use equal quiz weights for best-of-N. Only counted weights can total 100%. Edit your target under **Edit grades → Advanced options**. For relative grading, 35% passes. From 35% through 90% inclusive, the letter depends on the normalized class curve. Only a final score above 90% guarantees O. Confirm the actual grade in ERP.
 
-**Read GPA screenshot** accepts a cropped ERP term report. Verify the term, graded credits and GPA before saving. A reported term GPA takes precedence over the course estimate for CGPA. Use **Prior results** only for credits outside separately recorded terms. Retakes may change the official calculation.
+Choose **Read GPA screenshot** and crop to one ERP term, including the subject rows and the GPA line. Select **Previous semester** for an older report. Check the term, reported GPA and graded credits. Open **Subject grades** and correct course codes, names, credits and letter grades, especially plus signs. Add any missing rows, remove mistakes and choose **Confirm GPA**. The screenshot stays on your device.
+
+Open **Grades → Previous semesters → View grades** to see saved subjects. Choose **Edit** to correct them. To fill in a GPA-only entry, scan that semester again with the same semester name. Semstr keeps the saved GPA and existing subjects, and offers new rows for review. Correct changed grades manually. A previous term does not populate your current timetable.
+
+A reported term GPA takes precedence over the course estimate for CGPA. Use **Prior results** only for credits outside separately recorded terms. Retakes may change the official calculation.
 
 ## Import course slides and choose sources
 
@@ -95,5 +99,5 @@ Open the sliders in the navigation bar. Choose **Tide**, **Dawn**, **Forest**, *
 
 **Data & connections → Semstr Connect** controls the optional Chrome extension. Pair only on a private browser. Use manual uploads if a portal is unavailable. Verify the last check and each suggested import. A scheduled check depends on the browser and active portal sessions.
 
-Open **Data & connections → Backups, exports and storage**. Use **Backup JSON** before clearing browser storage or switching semesters. **Restore backup** replaces the active desk after confirmation. Under **Grades → Start new semester**, confirm your result or mark it pending and keep the backup. GPA history and uploaded calendar entries carry forward. The new term starts with an empty timetable and task list.
+Open **Data & connections → Backups, exports and storage**. Use **Backup JSON** before clearing browser storage or switching semesters. **Restore backup** replaces the active desk after confirmation. Under **Grades → Start new semester**, confirm your result or mark it pending and keep the backup. GPA history, confirmed subject grades attached to each result and uploaded calendar entries carry forward. The new term starts with an empty timetable and task list.
 

@@ -1,4 +1,10 @@
-# Semstr 0.19.2 · Release checks
+# Semstr 0.20.0 · Release checks
+
+Check a single ERP screenshot under Grades. Review the semester, reported GPA, graded credits and course rows. After saving, expand Previous semesters and choose View grades. Scan the same term again to add missing rows. Existing entries should appear once and keep previously confirmed grades. GPA-only backups remain supported.
+
+The reported GPA still determines the term contribution to CGPA. Subject rows are historical details. Test editing, a backup round trip and semester rollover with fictional results. The screenshot stays local. No new permissions or database migration are needed.
+
+## Previous release · 0.19.2
 
 Gmail skips previews with a project presentation schedule that could be mistaken for a submission date, and announcements about when the exam period starts. Check the original notice if the preview omits the actual deadline. Accepted tasks and existing marks stay unchanged.
 
