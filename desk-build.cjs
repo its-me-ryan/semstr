@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.20.0')
+ r('Semstr 0.14.1','Semstr 0.21.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -144,7 +144,7 @@ for(const file of ['app.js','device-app.js']){
   r("all?kindOf(t)+' · '","all?taskType(t)+' · '")
   r("all?'No tasks yet.'","all?(s.tasks.length?'No tasks due yet.':'No tasks yet.')")
   r("t.title?'Edit '+kindOf(t).toLowerCase()", "t.title?'Edit '+taskType(t).toLowerCase()")
-  r("['Assignment','Task'],t.title?kindOf(t):kind)", "['Assignment','Task','Exam','Quiz'],t.title?taskType(t):kind)+'<small>Exams and quizzes appear in Tasks seven days before their date. Assignments appear immediately.</small>'")
+  r("['Assignment','Task'],t.title?kindOf(t):kind)", "['Assignment','Task','Exam','Quiz','Academic date'],t.title?taskType(t):kind)+'<small>Exams and quizzes appear in Tasks seven days before their date. Assignments appear immediately. Choose Academic date to include another date on a timetable link. Task stays off subscription links.</small>'")
   r("let item={...t,...d,title:d.title.trim()", "let item={...t,...d,calendarId:t.calendarId||crypto.randomUUID(),eventType:d.kind,kind:d.kind==='Assignment'?'Assignment':'Task',title:d.title.trim()")
   r("case 'remove':showDialog('Delete task?',btn('delete:'+v,'Confirm deletion','primary'));break;","case 'remove':taskRemoval(+v);break;")
   r("case 'delete':s.tasks.splice(+v,1);finish();break;", "case 'clearDone':taskRemoval('done');break;case 'pickTasks':taskRemoval('pick');break;case 'scheduled':scheduledDates();break;case 'feed':calendarSettings(v);break;")

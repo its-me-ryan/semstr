@@ -57,6 +57,10 @@ async function test(){
  const event={title:'Quiz 1',course:'MATH',kind:'Task',due:'2027-04-01T08:00',steps:'hidden',calendarId:id(1)}
  const seed=async (rev,tasks)=>rpc('save($1,$2)',[rev,JSON.stringify({courses:{},marks:{},tasks})])
  await seed(2,[event,{...event,done:true},{...event,title:'Read chapter',kind:'Task'},{...event,calendarId:id(2),title:'Module',eventType:'Exam'},{...event,title:'Notes',eventType:'Task'},{...event,title:'Submission',kind:'Assignment',calendarId:id(3)}])
+ await db.exec('reset role')
+ await db.exec(fs.readFileSync('timetable-feed.sql','utf8'))
+ await as(1)
+ assert.deepEqual(await sub('status'),{active:true,schedule:false})
  const first=await feed(a)
  assert.equal(first.events.length,3)
  assert.equal(JSON.stringify(first).includes('hidden'),false)
@@ -73,6 +77,30 @@ async function test(){
  assert.equal(await feed(a),null);assert.equal((await feed(rotated)).events.length,1)
  await as(1);await sub('revoke');assert.equal(await feed(rotated),null)
  assert.deepEqual((await feed(b)).events,[])
+ await as(1)
+ const schedule=(await sub('create_schedule')).secret
+ assert.deepEqual(await sub('status'),{active:true,schedule:true})
+ const row={code:'ABC1001',id:'hidden-id',date:'2027-01-16',start:'09:00',end:'10:30',room:'Hall 4',type:'Practical',section:'PRAP7',extra:'hidden'}
+ const testDesk={manual:[row,{...row,id:'skip',room:'hidden'}],marks:{skip:'Cancelled','hidden-id':'Present'},courses:{ABC1001:'Signals'},grades:{ABC1001:'hidden'},tasks:[event,{...event,title:'Orientation',eventType:'Academic date',calendarId:id(5)},{...event,title:'hidden',eventType:'Task'}]}
+ await rpc('save($1,$2)',[4,JSON.stringify(testDesk)])
+ const full=await feed(schedule)
+ assert.equal(full.classes.length,1);assert.equal(full.events.length,2)
+ assert.equal(full.classes[0].title,'Signals');assert.equal(full.classes[0].room,'Hall 4')
+ assert.equal(full.classes[0].end,'2027-01-16T10:30')
+ assert.doesNotMatch(JSON.stringify(full),/hidden|Present|Cancelled/)
+ assert.equal((await feed(b)).classes,undefined)
+ await as(1);row.start='09:30'
+ await rpc('save($1,$2)',[5,JSON.stringify(testDesk)])
+ const edited=await feed(schedule)
+ assert.equal(edited.classes[0].uid,full.classes[0].uid)
+ assert.equal(edited.classes[0].due,'2027-01-16T09:30')
+ await as(1);const simple=(await sub('rotate')).secret
+ assert.equal(await feed(schedule),null)
+ assert.equal((await feed(simple)).classes,undefined)
+ assert.equal((await feed(simple)).events.length,1)
+ await as(1);const enhanced=(await sub('rotate_schedule')).secret
+ assert.equal(await feed(simple),null);assert.equal((await feed(enhanced)).classes.length,1)
+ await as(1);await sub('revoke');assert.equal(await feed(enhanced),null)
  console.log('Calendar subscriptions passed owner isolation, narrow fields, revocation, stable UIDs and rotation.')
  console.log('Local Postgres passed: two isolated students, signed-out and non-SNU denial, provider and verification checks, invalid data and stale writes.')
  }finally{await db.close()}

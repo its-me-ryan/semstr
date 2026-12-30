@@ -22,7 +22,7 @@ async function checkConnections(){
    conflict||JSON.stringify(desk)!==cloudSaved?'Local changes pending. Back up your work before syncing.':
    remote.rev!==cloudRev?'A newer copy is available. Close this window and refresh the desk.':'Synced · server revision matches.')
  if(cloud&&(!remote||remote.rev!==cloudRev||conflict||JSON.stringify(desk)!==cloudSaved))html+=btn('sync','Check cloud copy','outline')
- html+=row('Google Calendar',!cloud?'Use a signed-in cloud desk to subscribe.':!calendar?'Status unavailable. Try again.':calendar.active?'Private feed active. Check the subscription in Google Calendar.':'Off · create a private calendar link to subscribe.')
+ html+=row('Google Calendar',!cloud?'Use a signed-in cloud desk to subscribe.':!calendar?'Status unavailable. Try again.':calendar.active?(calendar.schedule?'Timetable and deadlines':'Deadlines only')+' · One-way link active. Check your subscription in Google Calendar.':'Off · create a private calendar link to subscribe.')
  if(cloud)html+=btn('feed:status','Google Calendar sync','outline')
  if(personal){
   const outdated=!c?.version||['0.19.0','0.19.1'].includes(c.version)

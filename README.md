@@ -24,7 +24,7 @@ An independent planner for SNU students. See what's due, plan your week and trac
 1. **Open a [device desk](https://semstr.vercel.app/device.html).** Enter a first name and set a personal attendance target. All new desks start empty. Sample records appear only if you request a demo or tour.
 2. **Build your timetable.** In **Timetable → Import ERP PDF**, choose your weekly schedule. Confirm lecture, tutorial and practical batches separately. Use **Add class** or **Add UWE / CCC** for single meetings and weekly series. Confirmed meetings populate Attendance and Grades. Enter credits in Grades when ERP supplies only a course code.
 3. **Add your first deadline.** Choose **Add assignment** or import a notice under **Data & connections**. Check the course and due time in IST before saving.
-4. **Sync deadlines.** On a cloud desk use **Data & connections → Google Calendar sync** to create a private subscription link. In Google Calendar select **Other calendars → + → From URL**. Keep the link private. Google controls refresh timing. [Setup and privacy](MANUAL.md#schedule-exams-and-sync-google-calendar)
+4. **Send your timetable and deadlines to Google Calendar.** On a cloud desk use **Data & connections → Google Calendar sync** to choose **Timetable and deadlines** or **Deadlines only**. Anyone with the link can see the included events. Semstr never reads Google Calendar automatically. In Google Calendar select **Other calendars → + → From URL**. Keep the link private. Google controls refresh timing. [Setup and privacy](MANUAL.md#schedule-exams-and-sync-google-calendar)
 5. **Manage Tasks.** Exams and quizzes enter the list seven days beforehand. See later dates under **Scheduled**. Select tasks to delete or clear completed items after reviewing the list.
 
 | View | What you can do |
@@ -137,5 +137,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.20.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.21.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

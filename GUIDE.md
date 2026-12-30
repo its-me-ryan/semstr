@@ -40,6 +40,8 @@ Choose **Upload calendar PDF** for an original, one-page SNU academic calendar w
 
 In an ERP PDF or Connect week import, use **Use teaching dates** when a matching term is available. Verify the range and exclusions. Imports and manual classes populate Grades and Attendance. Check course credits separately.
 
+**One-way Google Calendar setup** is under Data & connections → Google Calendar sync on a cloud desk. The timetable link includes confirmed classes, open deadlines and entries marked Academic date. Copy the link to Google Calendar → Other calendars → + → From URL. Keep it private. Skip any separate exports for the same events. To import deadlines, explicitly choose an .ics file and review the matches.
+
 **Elective calendar** groups upcoming UWE and CCC meetings. Download the calendar file or open an event draft in Google Calendar. Save each series once. Edit existing Google events separately after timetable changes.
 
 New desks get a five-step tour with Back, keyboard navigation and reduced-motion support. Open Help for the detailed walkthroughs. Advanced options groups extra task, grade, layout and connection controls. Existing backups, draft IDs and storage keys are unchanged.

@@ -10,6 +10,31 @@ async function check(prefix){
  const run=x=>vm.runInContext(x,ctx)
  for(const key of ['schedule',prefix+'cloud','connect-panel',prefix+'app','term-gpa','academics','parser',prefix+'data','classes'])run(fs.readFileSync('public/'+key+'.js','utf8'))
  run("s=db.personal=fixture();mode='personal';page='Tasks';cloudSaved=JSON.stringify(s);cloudRev=1;render=()=>{};finish=done;showDialog=(title,html,action)=>{globalThis.review={title,html,action};modal.open=true}")
+ if(!prefix){
+  const requests=[]
+  const original=hosted.request
+  elements.linkProgress={isConnected:true}
+  elements.dialog.addEventListener=()=>{}
+  ctx.location={origin:'https://semstr.vercel.app'}
+  ctx.confirm=()=>true
+  hosted.request=async(method,op)=>{
+   assert.equal(method,'calendarLink');requests.push(op)
+   return op==='status'?{active:false}:{active:true,schedule:true,secret:'f'.repeat(64)}
+  }
+  await run("calendarSettings('status')")
+  assert.match(ctx.review.html,/feed:create_schedule/)
+  assert.match(ctx.review.html,/MAT1004 · Engineering Mathematics II · LEC2/)
+  assert.match(ctx.review.html,/Import deadlines from an .ics file/)
+  assert.deepEqual(requests,['status'])
+  await run("calendarSettings('create_schedule')")
+  assert.match(ctx.review.html,/Active link · Timetable and deadlines/)
+  assert.match(ctx.review.html,/api\/calendar\?feed=f{64}/)
+  assert.deepEqual(requests,['status','create_schedule'])
+  hosted.request=original
+  assert.equal(run("taskType({eventType:'Academic date'})"),'Academic date')
+  assert.doesNotMatch(run("calendarPreview({...s,marks:{demo:'Cancelled'}})"),/LEC2/)
+  assert.doesNotMatch(fs.readFileSync('public/data.js','utf8'),/Import from Google Calendar/)
+ }
  const manual=text=>run('deadlineCandidates')(text,{anchor:'2026-12-30'})
  for(const line of ['MAT1004 Quiz 1 on 18 January 2027 at 10:00 AM',example,'MAT1004 Quiz 1 at 10am on Jan 18, 2027']){
   const dates=manual(line)

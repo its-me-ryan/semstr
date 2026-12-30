@@ -1,4 +1,10 @@
-# Semstr 0.20.0 · Release checks
+# Semstr 0.21.0 · Release checks
+
+## One-way calendar subscriptions
+
+Run the production build followed by npm test. The local database test upgrades an existing deadline link, checks the combined calendar with two fictional desks, and verifies cancellation, link rotation and revocation. The subscription tests cover IST, durations, deduplication and escaping. The desk test uses a mocked subscription to verify the setup screen. Google refresh timing and a real subscription require a separate opt-in test.
+
+## Semstr 0.20.0
 
 Check a single ERP screenshot under Grades. Review the semester, reported GPA, graded credits and course rows. After saving, expand Previous semesters and choose View grades. Scan the same term again to add missing rows. Existing entries should appear once and keep previously confirmed grades. GPA-only backups remain supported.
 

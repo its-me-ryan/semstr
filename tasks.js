@@ -1,7 +1,7 @@
 // Keep all confirmed deadlines in the existing desk so reminders, planning,
 // backups and exports include scheduled work before it appears in Tasks.
 function taskType(t){
- if(['Task','Assignment','Exam','Quiz'].includes(t.eventType))return t.eventType
+ if(['Task','Assignment','Exam','Quiz','Academic date'].includes(t.eventType))return t.eventType
  if(kindOf(t)==='Assignment')return 'Assignment'
  const m=/^(?:[a-z]{2,6}[0-9]{3,5}[ :·-]+)?(quiz|exam(ination)?|mid[ -]?(term|sem(ester)?)|end[ -]?sem(ester)?|final exam|retest|class test|makeup test)\b/i.exec(t.title)
  return !m?'Task':m[1].toLowerCase()==='quiz'?'Quiz':'Exam'
@@ -48,11 +48,26 @@ function taskRemoval(which){
    confirmRows(selected)
   }})
 }
+function calendarPreview(desk){
+ const dates=desk.tasks.filter(t=>!t.done&&taskType(t)!=='Task')
+ const deadlines=dates.filter(t=>taskType(t)!=='Academic date')
+ const other=dates.filter(t=>taskType(t)==='Academic date')
+ const rows=desk.manual.filter(r=>desk.marks[r.id]!=='Cancelled').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))
+ const list=(title,items,render)=>'<details><summary>'+title+' · '+items.length+'</summary><div class="stack">'+items.map(x=>'<div>'+render(x)+'</div>').join('')+'</div></details>'
+ return list('Both links · open assignments, quizzes and exams',deadlines,taskLabel)+
+  list('Timetable link only · classes',rows,r=>esc([r.code,desk.courses[r.code],r.section,r.room].filter(Boolean).join(' · '))+
+   '<small>'+esc(r.date+' '+r.start+'–'+r.end)+' IST</small>')+
+  list('Timetable link only · other academic dates',other,taskLabel)+
+  (desk.base?'<small>Old sample classes are excluded. Add or import your own classes to include them.</small>':'')
+}
 async function calendarSettings(op='status'){
  if(mode!=='personal'||!s||s!==db.personal||!hosted.authenticated())return
  const desk=s
- if(op==='create'&&(writing||conflict||JSON.stringify(s)!==cloudSaved))return notify('Wait for your desk to sync first.')
- if(['rotate','revoke'].includes(op)&&!confirm(op==='rotate'?'Disable the old link and create a replacement? Subscribe again with the new link.':'Stop all future refreshes for this link? Remove the calendar in Google to clear saved entries.'))return
+ const schedule=op.endsWith('_schedule'),replace=op.startsWith('rotate')
+ if(!['status','revoke'].includes(op)&&(writing||conflict||JSON.stringify(s)!==cloudSaved))return notify('Wait for your desk to sync first.')
+ if(op==='revoke'&&!confirm('Stop all future refreshes for this link? Remove the calendar in Google to clear saved entries.'))return
+ if((schedule||replace)&&!confirm((replace?'Disable the old link and subscribe again with the new one? ':'Create a new link? ')+
+  'Anyone with this link can read '+(schedule?'your classes, sections, rooms, times, academic dates and deadlines':'your open assignment, quiz and exam dates')+' across semesters until revoked.'))return
  showDialog('Google Calendar','<p id="linkProgress">Checking subscription…</p>')
  const wait=$('linkProgress')
  const active=()=>s===desk&&s===db.personal&&modal.open&&wait.isConnected
@@ -60,15 +75,18 @@ async function calendarSettings(op='status'){
   const info=await callSnu('calendarLink',op)
   if(!active())return
   const link=info.secret&&/^[a-f0-9]{64}$/.test(info.secret)?location.origin+'/api/calendar?feed='+info.secret:''
-  const upcoming=s.tasks.filter(t=>!t.done&&taskType(t)!=='Task')
-  const preview='<details><summary>Included now · '+upcoming.length+'</summary><div class="stack">'+upcoming.map(t=>'<div>'+taskLabel(t)+'</div>').join('')+'</div></details>'
-  const intro=preview+'<p>Subscribe once for automatic updates to open exams, quizzes and assignments. Only the title, course and date with time are included. Your other tasks and grades stay out.</p>'+
-   '<p>Anyone with the link can read these dates. Keep it private. The link stays active across semesters until revoked. Google controls the refresh time, so changes can take hours.</p>'
+  const intro='<p><b>Semstr → Google Calendar</b> · One way. Google updates this separate calendar on its own schedule. Changes may take hours. Semstr never reads your Google Calendar.</p>'+
+   (info.active?'<b>Active link · '+(info.schedule?'Timetable and deadlines':'Deadlines only')+'</b>':'<b>'+(op==='revoke'?'Link revoked. Remove the old calendar in Google.':'Calendar sync is off')+'</b>')+
+   calendarPreview(desk)+'<small>Anyone with the link can see the included events across semesters until you revoke it. Task reminders, grades and attendance marks stay private. To include another date, choose Academic date in Tasks.</small>'
+  const action=info.active?'rotate':'create'
+  const choices=(info.active?'<small>Replacing your link disables the old one. Remove the old subscription in Google and add the new link once.</small>':'')+
+   btn('feed:'+action+'_schedule',(info.active?'Replace link':'Create link')+' · Timetable and deadlines','primary')+
+   btn('feed:'+action,(info.active?'Replace link':'Create link')+' · Deadlines only','outline')
   const setup='<ol><li>Copy the link below. It is shown once.</li><li>In Google Calendar on desktop choose <b>Other calendars → + → From URL</b>.</li><li>Paste it, leave public sharing off and select <b>Add calendar</b>. Subscribe only once. Do not import the same dates separately.</li></ol>'+
    '<label>Private link<input id="feedURL" readonly autocomplete="off" value="'+esc(link)+'"></label><div class="actions"><button type="button" id="copyURL" class="primary">Copy link</button><a class="calendarLink" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl">Open Google Calendar ↗</a></div><small id="copyResult" role="status"></small>'
   showDialog('Google Calendar','<div class="stack">'+intro+
-    (info.active?(link?setup:'<b>Private link enabled</b><p>If you lost the link, replace it and subscribe again. Remove the old calendar from Google first.</p>'+btn('feed:rotate','Replace link','outline'))+
-     btn('feed:revoke','Revoke link','link'):'<b>'+(op==='revoke'?'Link revoked. Remove the old calendar in Google.':'Calendar sync is off')+'</b>'+btn('feed:create','Create private link','primary'))+
+    (link?setup:choices)+(info.active?btn('feed:revoke','Revoke link','link'):'')+
+    btn('upload:deadline','Import deadlines from an .ics file','link')+
      '<small>Completing or deleting an entry removes it on refresh. Edits in Google do not change Semstr. Revoking a link cannot erase copies already downloaded.</small></div>')
   if(link){
    const field=$('feedURL'),status=$('copyResult')

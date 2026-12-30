@@ -13,6 +13,14 @@ async function test(){
  assert(text.split('\r\n').every(line=>Buffer.byteLength(line)<=75))
  assert.equal(text.split('BEGIN:VEVENT').length,2)
  assert(!calendar({...fake,events:[]}).includes('BEGIN:VEVENT'))
+ const meeting={uid:'a'.repeat(64),course:'ABC1001',title:'Signals',section:'PRAP7',due:'2027-01-16T09:00',end:'2027-01-16T10:30',room:'Hall 4, Block B\r\nBEGIN:VALARM'}
+ const combined=calendar({...fake,classes:[meeting,{...meeting,uid:'b'.repeat(64)},{...meeting,uid:'d'.repeat(64),end:'2027-01-16T08:30'}]})
+ assert.equal(combined.split('BEGIN:VEVENT').length,3)
+ assert.match(combined,/DTSTART:20270116T033000Z\r\nDTEND:20270116T050000Z/)
+ assert(combined.includes('SUMMARY:ABC1001 · Signals · PRAP7'))
+ assert(combined.includes('LOCATION:Hall 4\\, Block B BEGIN:VALARM'))
+ assert(!combined.includes('\nBEGIN:VALARM'))
+ assert(!text.includes('Semstr timetable'))
  let calls=0
  global.fetch=async()=>{calls++;return new Response(JSON.stringify(calls===1?fake:null))}
  const res={h:{},setHeader(k,v){this.h[k]=v},status(n){this.code=n;return this},end(s){this.body=s}}
