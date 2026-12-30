@@ -40,7 +40,7 @@ function desk(prefix, items) {
   const ctx = vm.createContext({
     document, window: new EventTarget(), Date: Clock, crypto: globalThis.crypto,
     hosted: {device: !!prefix, authenticated: () => true},
-    DailySams: require('../sams.js'), setInterval() {}, setTimeout, clearTimeout
+    DailySams: require('../extension/sams.js'), setInterval() {}, setTimeout, clearTimeout
   })
   const run = js => vm.runInContext(js,ctx)
   for (const name of ['schedule',prefix+'cloud','connect-panel',prefix+'app','term-gpa','academics','parser',prefix+'data','classes'])

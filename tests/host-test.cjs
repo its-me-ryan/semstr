@@ -12,7 +12,7 @@ async function test(){
   await db.query('insert into auth.users values ($1,$2,now())',[id(i),email])
   await db.query('insert into auth.identities values($1,$2,$3,$4)',[id(i),i===5?'email':'google',JSON.stringify({email,email_verified:i!==4,iss:i===8?'wrong':'https://accounts.google.com',sub:id(i),custom_claims:{hd:i===6?undefined:i===7?'other.edu':'snu.edu.in'}}),id(i)])
  }
- const schema=fs.readFileSync('semstr.sql','utf8')
+ const schema=fs.readFileSync('database/semstr.sql','utf8')
  await db.exec(schema);await db.exec(schema)
  function id(i){return '00000000-0000-0000-0000-00000000000'+i}
  const hook=async user=>(await db.query('select public.semstr_before_user_created($1) as decision',[JSON.stringify({user})])).rows[0].decision
@@ -45,7 +45,7 @@ async function test(){
  await assert.rejects(()=>rpc('save(1,\'{}\')'),/check constraint/)
 
  await db.exec('reset role')
- await db.exec(fs.readFileSync('feed.sql','utf8'))
+ await db.exec(fs.readFileSync('database/feed.sql','utf8'))
  const sub=op=>rpc('subscription($1)',[op])
  const feed=async token=>{await db.exec('reset role;set role anon');return rpc('deadlines($1)',[token])}
  await as(3);await assert.rejects(()=>sub('create'),/Verified SNU/)
@@ -58,7 +58,7 @@ async function test(){
  const seed=async (rev,tasks)=>rpc('save($1,$2)',[rev,JSON.stringify({courses:{},marks:{},tasks})])
  await seed(2,[event,{...event,done:true},{...event,title:'Read chapter',kind:'Task'},{...event,calendarId:id(2),title:'Module',eventType:'Exam'},{...event,title:'Notes',eventType:'Task'},{...event,title:'Submission',kind:'Assignment',calendarId:id(3)}])
  await db.exec('reset role')
- await db.exec(fs.readFileSync('timetable-feed.sql','utf8'))
+ await db.exec(fs.readFileSync('database/timetable-feed.sql','utf8'))
  await as(1)
  assert.deepEqual(await sub('status'),{active:true,schedule:false})
  const first=await feed(a)

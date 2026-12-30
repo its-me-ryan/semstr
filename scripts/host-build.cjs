@@ -68,9 +68,9 @@ for(const n of fs.readdirSync('dist')){
  }
  fs.writeFileSync('public/'+n,src)
 }
-for(const n of ['term-gpa.js','gpa-ui.js'])fs.copyFileSync(n,'public/'+n)
+for(const n of ['term-gpa.js','gpa-ui.js'])fs.copyFileSync('src/'+n,'public/'+n)
 fs.mkdirSync('public/ocr',{recursive:true})
-fs.copyFileSync('read-gpa.mjs','public/ocr/read.mjs')
+fs.copyFileSync('src/read-gpa.mjs','public/ocr/read.mjs')
 for(const n of ['tesseract.esm.min.js','worker.min.js','worker.min.js.LICENSE.txt'])
  fs.copyFileSync('node_modules/tesseract.js/dist/'+n,'public/ocr/'+n)
 for(const [input,out] of [
@@ -79,12 +79,12 @@ for(const [input,out] of [
  ['tesseract.js/LICENSE.md','tesseract-license.txt'],['tesseract.js-core/LICENSE','core-license.txt']
 ])fs.copyFileSync('node_modules/'+input,'public/ocr/'+out)
 require('./sams-build.cjs')
-fs.copyFileSync('erp.mjs','public/erp.mjs')
+fs.copyFileSync('src/erp.mjs','public/erp.mjs')
 for(const name of ['pdf.min.mjs','pdf.worker.min.mjs'])
  fs.copyFileSync('node_modules/pdfjs-dist/legacy/build/'+name,'public/'+name)
 fs.copyFileSync('node_modules/pdfjs-dist/LICENSE','public/pdfjs-LICENSE.txt')
-fs.copyFileSync('privacy.html','public/privacy.html')
-esbuild.buildSync({entryPoints:['host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
+fs.copyFileSync('src/privacy.html','public/privacy.html')
+esbuild.buildSync({entryPoints:['src/host.js'],bundle:true,minify:true,format:'iife',target:'es2022',outfile:'public/host.js',
  define:{SUPA_URL:JSON.stringify(url),SUPA_KEY:JSON.stringify(key)}})
 require('./public-build.cjs')
 for(const n of fs.readdirSync('public').filter(n=>n.endsWith('.js')))new (require('node:vm').Script)(fs.readFileSync('public/'+n,'utf8'),{filename:n})

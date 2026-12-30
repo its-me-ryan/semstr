@@ -6,14 +6,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node host-build.cjs",
+    "build": "node scripts/host-build.cjs",
     "test": "npm run test:core && npm run test:connect && npm run test:desk && npm run test:academic && npm run test:release",
-    "test:core": "node test.cjs && node verify.cjs && node host-test.cjs && node erp-test.mjs && node gpa-test.cjs",
-    "test:connect": "node sams-test.cjs && node connect-test.cjs && node tests/sams-reader.cjs && npm run test:inbox",
+    "test:core": "node tests/test.cjs && node tests/verify.cjs && node tests/host-test.cjs && node tests/erp-test.mjs && node tests/gpa-test.cjs",
+    "test:connect": "node tests/sams-test.cjs && node tests/connect-test.cjs && node tests/sams-reader.cjs && npm run test:inbox",
     "test:inbox": "node tests/inbox.cjs",
-    "test:desk": "node startup-test.cjs && node device-test.cjs && node appearance-test.cjs && node continuity-test.cjs",
-    "test:academic": "node timetable-test.cjs && node calendar-test.cjs && node planner-test.cjs",
-    "test:release": "node subscription-test.cjs && node release-test.cjs"
+    "test:desk": "node tests/startup-test.cjs && node tests/device-test.cjs && node tests/appearance-test.cjs && node tests/continuity-test.cjs",
+    "test:academic": "node tests/timetable-test.cjs && node tests/calendar-test.cjs && node tests/planner-test.cjs",
+    "test:release": "node tests/subscription-test.cjs && node tests/release-test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",

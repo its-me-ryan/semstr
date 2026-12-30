@@ -1,11 +1,11 @@
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
-const {discover}=require('./registrar.cjs'),calendar=require('./academic-dates.json')
+const {discover}=require('../src/server/registrar.cjs'),calendar=require('../src/academic-dates.json')
 const fixture='<a href="/site/assets/files/24802/s27.pdf?v=2">Academic Calendar- Spring 2027</a>'
 assert.equal(discover(fixture+fixture).length,1)
 assert.throws(()=>discover(fixture.replace('/site','https://elsewhere.invalid/site')))
 assert.throws(()=>discover(fixture.replace('s27.pdf','file.html')))
-const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById(){return null},addEventListener(){}},setInterval(){},DailySams:require('./sams.js')})
+const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById(){return null},addEventListener(){}},setInterval(){},DailySams:require('../extension/sams.js')})
 const run=s=>vm.runInContext(s,ctx)
 for(const name of ['schedule','cloud','app','parser','data','classes'])run(fs.readFileSync('public/'+name+'.js','utf8'))
 const C=run('Classes'),spring=C.termFor('2027-01-10')
@@ -65,7 +65,7 @@ ctx.AbortSignal=AbortSignal
  }
  await C.sync()
  assert.equal(calls,5)
- const {readCalendar}=await import('./public/calendar-pdf.mjs')
+ const {readCalendar}=await import('../public/calendar-pdf.mjs')
  await assert.rejects(readCalendar(new Blob(['invalid'])),/Expected PDF/)
  await assert.rejects(readCalendar({size:5242881}),/5 MB/)
  assert.doesNotMatch(fs.readFileSync('public/classes.js','utf8'),/setInterval\(/)

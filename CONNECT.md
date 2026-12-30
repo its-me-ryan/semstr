@@ -2,7 +2,7 @@
 
 [Download the extension](https://semstr.vercel.app/Semstr-Connect.zip) · [Open Semstr](https://semstr.vercel.app/) · [Privacy](https://semstr.vercel.app/privacy.html)
 
-![Extract the ZIP, load the folder and pair your desk](./connect-guide.svg)
+![Extract the ZIP, load the folder and pair your desk](./extension/connect-guide.svg)
 
 ### Install once
 
@@ -69,6 +69,6 @@ Extension scans are read-only. They depend on the visible format and an active s
 
 ### Source
 
-[Build and manifest](sams-build.cjs) · [Reader](connect-read.js) · [Worker](connect-worker.js) · [Popup](popup.js) · [SAMS worker](sams-worker.js) · [Page bridge](sams-content.js) · [Panel](connect-panel.js) · [Tests](connect-test.cjs)
+[Build and manifest](scripts/sams-build.cjs) · [Reader](extension/connect-read.js) · [Worker](extension/connect-worker.js) · [Popup](extension/popup.js) · [SAMS worker](extension/sams-worker.js) · [Page bridge](extension/sams-content.js) · [Panel](extension/connect-panel.js) · [Tests](tests/connect-test.cjs)
 
-Run `node sams-build.cjs` after installing dependencies and creating the public directory, or use the [full build](README.md). The archive contains the generated manifest, bundled readers, workers, bridge, popup and icon.
+Run `node scripts/sams-build.cjs` after installing dependencies and creating the public directory, or use the [full build](README.md). The archive contains the generated manifest, bundled readers, workers, bridge, popup and icon.

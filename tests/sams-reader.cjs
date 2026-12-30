@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const {unzipSync}=require('fflate')
-const S=require('../sams.js')
+const S=require('../extension/sams.js')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const now=Date.parse('2027-01-12T10:00:00+05:30')

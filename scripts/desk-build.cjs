@@ -79,7 +79,7 @@ patch('academics.js',r=>{
  r("input('to','Through',first,", "input('to','Through',to||first,")
  r("let start=form.elements.from.value,end=form.elements.to.value;", "let start=form.elements.from.value,end=form.elements.to.value;form.elements.to.min=start;if(end<start){list.textContent='Choose an end date on or after your start date.';$('effect').textContent='';return}")
 })
-fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('planner.js','utf8'))
+fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('src/planner.js','utf8'))
 patch('guide.js',r=>{
  r(" ['Attendance','.stats','Know", " ['Timetable','[data-action=\"snuCalendar\"]','Choose your calendar','Check the term dates or upload the one-page academic calendar. Existing classes only change when you confirm.'],\n ['Attendance','.stats','Know")
  r(" ['Tasks','.heading .actions','Capture", " ['Attendance','[data-action=\"findBreak\"]','Find a break','Compare dates around deadlines, exams and your personal targets. Review a suggestion without changing any marks.'],\n ['Tasks','.heading .actions','Capture")
@@ -98,11 +98,11 @@ patch('guide.js',r=>{
  r("duration:270,easing:'cubic-bezier(.2,.75,.25,1)'","duration:390,easing:'cubic-bezier(.22,.8,.25,1)'")
  r("coach.scrollTop=0;coach.focus({preventScroll:true});placeTour();", "coach.scrollTop=0;coach.focus({preventScroll:true});placeTour();if(document.fonts?.ready)document.fonts.ready.then(()=>{if(guideState&&stepIndex===index)placeTour()});")
 })
-fs.appendFileSync('public/style.css','\n'+fs.readFileSync('desk.css','utf8'))
-for(const name of ['manual.css'])if(fs.existsSync(name))fs.copyFileSync(name,'public/'+name)
+fs.appendFileSync('public/style.css','\n'+fs.readFileSync('src/desk.css','utf8'))
+for(const name of ['manual.css'])if(fs.existsSync('docs/'+name))fs.copyFileSync('docs/'+name,'public/'+name)
 
 const book=fs.readFileSync('MANUAL.md','utf8')
-const pictures=fs.existsSync('manual-images.json')?JSON.parse(fs.readFileSync('manual-images.json','utf8')):{}
+const pictures=fs.existsSync('docs/manual-images.json')?JSON.parse(fs.readFileSync('docs/manual-images.json','utf8')):{}
 const chapters=book.split('\n## '),intro=chapters.shift().split('\n\n')
 const lines=text=>text.trim().split('\n\n').map(t=>{
  if(t.startsWith('<pre>')&&t.endsWith('</pre>'))return '<pre>'+t.slice(5,-6).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre>'
@@ -132,7 +132,7 @@ patch('academics.js',r=>{
  r("score:+x('score'),weight:", "pending:x('score')==='',score:+x('score'),weight:")
  r("assessment(items,+d.best).weight","assessment(items.map(x=>({...x,pending:false})),+d.best).weight")
 })
-fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('outline.js','utf8'))
+fs.appendFileSync('public/academics.js','\n'+fs.readFileSync('src/outline.js','utf8'))
 require('esbuild').buildSync({stdin:{contents:"export {unzipSync} from 'fflate'",resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,outfile:'public/outline-zip.mjs'})
 
 
@@ -150,7 +150,7 @@ for(const file of ['app.js','device-app.js']){
   r("case 'remove':showDialog('Delete task?',btn('delete:'+v,'Confirm deletion','primary'));break;","case 'remove':taskRemoval(+v);break;")
   r("case 'delete':s.tasks.splice(+v,1);finish();break;", "case 'clearDone':taskRemoval('done');break;case 'pickTasks':taskRemoval('pick');break;case 'scheduled':scheduledDates();break;case 'feed':calendarSettings(v);break;")
  })
- fs.appendFileSync('public/'+file,'\n'+fs.readFileSync('tasks.js','utf8'))
+ fs.appendFileSync('public/'+file,'\n'+fs.readFileSync('src/tasks.js','utf8'))
 }
 for(const file of ['data.js','device-data.js'])patch(file,r=>{
  r("let item={title:t.title.slice(0,90),kind:", "let item={calendarId:crypto.randomUUID(),eventType:['Quiz','Exam','Assignment'].includes(t.kind)?t.kind:taskType({title:t.title,kind:'Task'}),title:t.title.slice(0,90),kind:")
@@ -170,7 +170,7 @@ for(const prefix of ['','device-']){
   r("btn('connect','Connect a portal','outline')+btn('upload:classes','Upload timetable CSV','outline')+btn('class','Add class manually','outline')", "btn('class','Add class manually','outline')+'<details><summary>More ways to import</summary><div class=\"stack\">'+btn('connect','Connect a portal','outline')+btn('upload:classes','Upload timetable CSV','outline')+'</div></details>'")
   r("let banner=assignmentBanner();", "let banner=assignmentBanner();if(mode==='personal'&&!sessions().length&&!s.tasks.length)return '<section class=\"card stack\"><h2>Start with your timetable</h2><p>Add your classes once to set up Attendance and Grades. You can add deadlines from Tasks at any time.</p><div class=\"actions\">'+btn('erp','Import ERP PDF','primary')+btn('class','Add class manually','outline')+'</div><small>Use Data &amp; connections for Gmail senders, Blackboard and calendar options.</small>'+btn('quick','Take a quick tour','link')+'</section>'")
  })
- fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('senders.js','utf8'))
+ fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('src/senders.js','utf8'))
  patch(prefix+'data.js',r=>{
   r('function validateDesk(d){',`function validateDesk(d){
  if(d?.inboxFilter!==undefined){
@@ -186,14 +186,14 @@ for(const prefix of ['','device-']){
  })
 }
 
-for(const f of ['notices.js','notice-ui.js'])fs.appendFileSync('public/parser.js','\n'+fs.readFileSync(f,'utf8'))
+for(const f of ['notices.js','notice-ui.js'])fs.appendFileSync('public/parser.js','\n'+fs.readFileSync('src/'+f,'utf8'))
 patch('parser.js',r=>{
  r('function deadlineCandidates(raw,meta={}){','function deadlineCandidates(raw,meta={}){if(!/BEGIN:VCALENDAR|^MIME-Version:|^From:/im.test(raw)&&String(raw).length<=1600){const hit=parseSingleNotice([meta.subject,raw].filter(Boolean).join("\\n"),meta);if(hit)return [hit]}')
 })
-fs.appendFileSync('public/cloud.js','\n'+fs.readFileSync('refresh.js','utf8'))
+fs.appendFileSync('public/cloud.js','\n'+fs.readFileSync('src/refresh.js','utf8'))
 patch('cloud.js',r=>r("cloudRev=result.rev;cloudSaved=json;updateCloud('Synced')","cloudRev=result.rev;cloudSaved=json;updateCloud('Synced');signalDeskSaved()"))
 for(const prefix of ['','device-']){
- fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('diagnostics.js','utf8'))
+ fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('src/diagnostics.js','utf8'))
  patch(prefix+'app.js',r=>r("case 'senders':","case 'diagnose':checkConnections();break;case 'senders':"))
  patch(prefix+'data.js',r=>{
   r("<h3>Connections</h3>'+btn('senders'","<h3>Connections</h3>'+btn('diagnose','Connection check','outline')+btn('senders'")

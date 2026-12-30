@@ -1,6 +1,6 @@
 
-const {calendar}=require('./deadlines.cjs')
-const {handler}=require('./registrar.cjs')
+const {calendar}=require('../src/server/deadlines.cjs')
+const {handler}=require('../src/server/registrar.cjs')
 const assert=require('node:assert/strict')
 async function test(){
  const event={title:'Quiz, 1;\\\r\nBEGIN:VALARM '+'📝'.repeat(30),uid:'f'.repeat(64),course:'ABC1001',due:'2027-03-01T01:30'}

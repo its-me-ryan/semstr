@@ -1,1 +1,1 @@
-module.exports = require('../registrar.cjs').handler
+module.exports = require('../src/server/registrar.cjs').handler

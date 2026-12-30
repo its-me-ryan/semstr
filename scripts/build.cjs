@@ -8,7 +8,7 @@ let shell=read('index.html').replace(/<link rel="(icon|manifest)"[^>]*>/g,'')
 fs.mkdirSync('build/snu',{recursive:true});
 fs.writeFileSync('build/Semstr.html',shell.replace("if(!onlineBuild&&'serviceWorker'", "if(false&&'serviceWorker'"));
 fs.writeFileSync('build/snu/Index.html',shell.replace("const onlineBuild=typeof google!=='undefined'&&!!google.script?.run;","const onlineBuild=true;"));
-for(const f of ['Code.gs','appsscript.json'])fs.copyFileSync(f,'build/snu/'+f);
+for(const f of ['Code.gs','appsscript.json'])fs.copyFileSync('src/legacy/'+f,'build/snu/'+f);
 console.log('Built portable and SNU editions.');
 const entries=['Code.gs','Index.html','appsscript.json'];
 const data=entries.map(f=>fs.readFileSync('build/snu/'+f,'utf8'));

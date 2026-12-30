@@ -4,7 +4,7 @@ const read=n=>fs.readFileSync('public/'+n,'utf8')
 for(const prefix of ['','device-']){
  const els={},document={getElementById:id=>els[id]??={},addEventListener(){}}
  const ctx=vm.createContext({window:new EventTarget(),document,setInterval(){},Blob,hosted:{authenticated:()=>true},
-  Semester:{overview:()=>''},DailySams:require('./sams.js'),FormData:class extends Map{},scrollTo(){}})
+  Semester:{overview:()=>''},DailySams:require('../extension/sams.js'),FormData:class extends Map{},scrollTo(){}})
  const run=script=>vm.runInContext(script,ctx)
  for(const file of ['schedule',prefix+'cloud',prefix+'app','term-gpa','academics','parser',prefix+'data'])run(read(file+'.js'))
  run("render=()=>{};finish=()=>{};quickTour=()=>{};enter=m=>{mode=m;s=db.personal};showDialog=(t,html,options)=>window.review=options;setup={name:'Test',step:1,target:80}")
@@ -17,7 +17,7 @@ for(const prefix of ['','device-']){
  assert.match(run("page='Attendance';desk()"),/Biology/)
  assert.match(run("att('BIO1234',true)"),/Must attend<strong>1h/)
  run("s.targets.BIO1234=90;s.grades={BIO1234:{credits:4,grade:'A',plan:'Pending',items:[],goal:80}};s.marks[s.manual[0].id]='Present'")
- const code=fs.readFileSync('erp.mjs','utf8').replace(/export /g,'').replace(/import.meta.url/g,'"stub"')
+ const code=fs.readFileSync('src/erp.mjs','utf8').replace(/export /g,'').replace(/import.meta.url/g,'"stub"')
  run("(()=>{"+code+"\nwindow.erp=reviewWeek})()")
  run("window.erp({first:'2030-01-11',last:'2030-01-17',duplicates:0,skipped:0,rows:[{code:'BIO1234',section:'PRAC5',type:'Practical',date:'2030-01-11',start:'11:30',end:'13:25',room:''},{code:'ENG2123',section:'LEC1',type:'Lecture',date:'2030-01-11',start:'15:00',end:'16:00',room:''}]});window.review.run({r0:true,r1:true,from:'2030-01-11',to:'2030-01-17',omit:''});window.review.run({m0:true,m1:true})")
  assert.equal(run('courseKeys().join()'),'BIO1234,ENG2123')

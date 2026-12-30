@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),S=require('./sams.js');
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),S=require('../extension/sams.js');
 const day='2027-01-11',now=day+'T20:00',ts=Date.parse(now+':00+05:30');
 const sessions=[
  {id:'a',code:'ABC1234',type:'Lecture',section:'LEC2',date:day,start:'10:00',end:'11:00'},
@@ -37,7 +37,7 @@ async function extension(){
   action:{setBadgeText:async()=>{},onClicked:on('click')}
  };
  const worker=vm.createContext({chrome,importScripts(){},DailySams:S,Date:class extends Date{static now(){return clock}}});
- vm.runInContext(fs.readFileSync('sams-worker.js','utf8'),worker);
+ vm.runInContext(fs.readFileSync('extension/sams-worker.js','utf8'),worker);
  const desk={origin:S.site,frameId:0,tab:{id:12}},sams={url:S.page,tab:{id:1,active:false},frameId:0};
  const owner='00000000-0000-0000-0000-000000000001';
  const send=(kind,options={},sender=desk)=>new Promise(done=>listener.message({kind,owner,...options},sender,done));
@@ -59,7 +59,7 @@ async function extension(){
  const table={getClientRects:()=>[1],rows:[tr(header.replaceAll('|','\t')),tr(a)]};
  let fn,result;
  const content=vm.createContext({DailySams:S,location:new URL(S.page),document:{body:{innerText:'Daily Attendance View\n'+day+'\nCourse Code'},querySelector:()=>null,querySelectorAll:()=>[table]},setInterval:f=>{fn=f},clearInterval(){},chrome:{runtime:{sendMessage:async m=>{if(m.kind==='probe')return true;result=m}}},Date:worker.Date});
- await vm.runInContext(fs.readFileSync('sams-content.js','utf8'),content);fn();
+ await vm.runInContext(fs.readFileSync('extension/sams-content.js','utf8'),content);fn();
  assert.equal(result.text,day+'\nABC1234\tLECL2\t10:00:00\t11:00:00\tP');assert.equal(S.read(result.text).rows.length,1);
  console.log('Simulated Chromium alarms, page capture, queue isolation and disable passed')
 }

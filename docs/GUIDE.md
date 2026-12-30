@@ -1,4 +1,4 @@
-# [Open the illustrated student manual](MANUAL.md)
+# [Open the illustrated student manual](../MANUAL.md)
 
 # Semester changes and GPA in the hosted beta
 
@@ -24,7 +24,7 @@ In ERP, print My Weekly Schedule to one PDF page with selectable English text an
 
 The printed week is the default. To create a weekly pattern, choose Repeat weekly or skip dates and enter teaching dates and exclusions. Review the resulting meetings, uncheck exceptions and confirm. A holiday week may omit classes. Use separate imports for varying weeks. Existing meetings and attendance are preserved. Duplicates, clashes and different batches of a known component are skipped. Review changes manually if ERP updates an existing meeting.
 
-Mozilla PDF.js loads on demand from this site and reads the PDF in the browser. No ERP password, external parser or stored PDF is needed. This is a snapshot, with no automatic ERP updates. Scans and multi-page layouts are unsupported. Run node erp-test.mjs with an optional local PDF path to test an export privately.
+Mozilla PDF.js loads on demand from this site and reads the PDF in the browser. No ERP password, external parser or stored PDF is needed. This is a snapshot, with no automatic ERP updates. Scans and multi-page layouts are unsupported. Run node tests/erp-test.mjs with an optional local PDF path to test an export privately.
 
 ## Elective calendars and quick tour
 
@@ -53,7 +53,7 @@ A personal academic dashboard for SNU. Tested against a draft Spring 2027 timeta
 
 Open dist/index.html in a browser. Use a private device and make a JSON backup before clearing site data or switching browsers. The local build stores your desk in semstr.local.v1. No AI or external asset requests are needed. The Sites preview is private. The static service worker caches the app shell only on a standalone HTTPS origin or localhost, outside the owner-only Sites host. It does not implement cloud sync.
 
-Run node test.cjs and node verify.cjs with Node 18+. Run node build.cjs to generate build/Semstr.html and the separate SNU Apps Script package in build/snu. Open Setup.html in that folder for setup. No package installation is required.
+Run node tests/test.cjs and node tests/verify.cjs with Node 18+. Run node scripts/build.cjs to generate build/Semstr.html and the separate SNU Apps Script package in build/snu. Open Setup.html in that folder for setup. No package installation is required.
 
 ## Student deployment
 

@@ -14,7 +14,7 @@ The reported GPA still determines the term contribution to CGPA. Subject rows ar
 
 Gmail skips previews with a project presentation schedule that could be mistaken for a submission date, and announcements about when the exam period starts. Check the original notice if the preview omits the actual deadline. Accepted tasks and existing marks stay unchanged.
 
-Run the hosted build and then `npm test`. The [Connect checks](tests/README.md) use fictional data and simulated browser APIs. Verify the installed version under Data & connections → Connection check, then check a linked inbox in Chrome. An installed background scan and a notification appearing on the desktop require separate live verification.
+Run the hosted build and then `npm test`. The [Connect checks](../tests/README.md) use fictional data and simulated browser APIs. Verify the installed version under Data & connections → Connection check, then check a linked inbox in Chrome. An installed background scan and a notification appearing on the desktop require separate live verification.
 
 Blackboard deadlines explicitly labeled for multiple parallel batches can be reviewed by students in either listed batch. Mixed components still require all matches.
 
@@ -48,7 +48,7 @@ Local tests cover account isolation, invalid links, rotation and revocation, eve
 
 Both desk builds passed local checks for course contacts, quiz dates, pending weights and scored zeroes. Simulated extension checks cover opt-in, account changes, exact sender matching, shared instructors, Blackboard course filters, duplicate suppression, manual pause and disconnect.
 
-Verify with a real first-lecture deck, your own signed-in Gmail Inbox and a Blackboard course before relying on automatic checks. Portal layouts can change. Review all suggestions and keep manual imports available. [Installation and use](CONNECT.md) · [Live desk](https://semstr.vercel.app/)
+Verify with a real first-lecture deck, your own signed-in Gmail Inbox and a Blackboard course before relying on automatic checks. Portal layouts can change. Review all suggestions and keep manual imports available. [Installation and use](../CONNECT.md) · [Live desk](https://semstr.vercel.app/)
 
 ## Previous release · 0.15.0
 
@@ -59,7 +59,7 @@ The website works without Connect. The owner reports External / In production, i
 
 ## Break planner and desk controls · 0.15.0
 
-The [illustrated manual](MANUAL.md) uses only demo screenshots. The website build decodes the sample JPEGs from manual-images.json. The code for the December calendar patch is included in this release.
+The [illustrated manual](../MANUAL.md) uses only demo screenshots. The website build decodes the sample JPEGs from manual-images.json. The code for the December calendar patch is included in this release.
 
 - Local build and test suite passed for device and cloud. Break checks include practical weighting, unmarked and cancelled sessions, competing targets and exams. Grade tests cover weighted SGPA, what-if, bonus, best quizzes, reported GPA and thresholds at 35 and 90.
 - Live Chrome sample desk checks covered assignment arrows, completion and reopening, timetable navigation, class entry, ERP and SAMS dialogs, preferences, help, the tour, grades and time-off suggestions. The weighted example produced 7.50 and 9.00. The local PDF override and restore were tested on the preceding calendar build.
@@ -81,14 +81,14 @@ Connect stays at v0.13.0. No database migration.
 
 ## Desk controls and timetable · 0.13.0
 
-[Connect guide](CONNECT.md). No database migration or added Chrome permissions.
+[Connect guide](../CONNECT.md). No database migration or added Chrome permissions.
 
 - Local build and full suite passed on both generated desk variants. Synthetic CSV and ERP review covered empty setup, independent batches, timetable-driven grade and attendance cards, duplicate and conflict rejection, saved grades, targets and marks, and backup-gated sample removal.
 - Simulated extension tests covered tab linking, origin changes, account separation, controls, permission confirmation, manual pause, one-time alarms, disabled sources, SAMS and recurring checks skipping Gmail. Live Chrome installation, portal sessions, real alarms and two-account cloud isolation still need student-browser testing. Use only consented dummy data.
 
 ## Continuity and Connect · 0.12.0
 
-[Connect setup and source](CONNECT.md). The developer ZIP is optional. No schema migration, new scopes or paid services.
+[Connect setup and source](../CONNECT.md). The developer ZIP is optional. No schema migration, new scopes or paid services.
 
 - Build and full local suite passed. The Supabase SDK used mocked HTTP for the callback, saved session and read. Simulated cases covered tab-only and remembered restarts, sign-out, duplicate clicks, identical copies, mandatory replacement backup, stale revisions, changed device records, account changes, failed readback and four pairing states.
 - For the live check, use only synthetic records in a private test profile. Opt in, sign in, review **Copy to cloud**, check **Synced**, close the browser and reopen the homepage. Confirm the record and sign out. Reopen to check sign-out. Testers must each use a synced desk. The earlier device result cannot establish cloud isolation. Recheck a fresh SNU signup, outside rejection and two-way isolation with consent.

@@ -23,7 +23,7 @@ async function signIn(keep){
      getSession:()=>({data:{session:get()}}),getUser:()=>({data:{user}}),signOut:()=>storage.removeItem(k)
     }}
    },SUPA_URL:'test',SUPA_KEY:'test'}
-  vm.runInNewContext(fs.readFileSync('host.js','utf8').replace(/^import .*$/m,''),ctx)
+  vm.runInNewContext(fs.readFileSync('src/host.js','utf8').replace(/^import .*$/m,''),ctx)
   return window.hosted
  }
  const home=load(tab)
@@ -84,7 +84,7 @@ async function run(){
  }
  const doc={},window=new EventTarget(),box={isConnected:true,nextElementSibling:{}}
  let state=null
- const C=vm.runInNewContext(read('connect-panel.js')+'\nConnect',{window,mode:'personal',DailySams:require('./sams.js'),hosted:{device:true},showDialog(){},
+ const C=vm.runInNewContext(read('connect-panel.js')+'\nConnect',{window,mode:'personal',DailySams:require('../extension/sams.js'),hosted:{device:true},showDialog(){},
   btn:(_,label)=>label,esc:x=>x,$:k=>k==='connectBox'?box:doc,modal:{open:true},samsPanel:{ask:async()=>state}})
  for(const [value,status] of [[null,'not detected'],[{enabled:false},'Ready to pair'],[{other:true},'another desk'],[{enabled:true,queue:[],last:{},deadlineMinutes:1440},'Connected · Device desk']]){
   state=value;C.open();await new Promise(r=>setImmediate(r));assert(box.innerHTML.includes(status))
@@ -110,7 +110,7 @@ async function sdkTest(){
  }
  const load=search=>{
   const ctx={SUPA_URL:'https://stub.invalid',SUPA_KEY:'fake',window:new EventTarget(),localStorage,sessionStorage,location:{hash:'',search},history:{replaceState(){}},URLSearchParams,createClient:(u,k,o)=>require('@supabase/supabase-js').createClient(u,k,{...o,global:{fetch:fake}})}
-  vm.runInNewContext(fs.readFileSync('host.js','utf8').replace(/^import .*$/m,''),ctx)
+  vm.runInNewContext(fs.readFileSync('src/host.js','utf8').replace(/^import .*$/m,''),ctx)
   return ctx.window.hosted
  }
  assert(await load('?code=demo').start())

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {parseGrid,project,readERP} from './erp.mjs'
+import {parseGrid,project,readERP} from '../src/erp.mjs'
 import {readFileSync} from 'node:fs'
 const grid=[]
 const add=(str,x,y)=>grid.push({str,width:20,height:6,transform:[1,0,0,1,x-10,650-y]})

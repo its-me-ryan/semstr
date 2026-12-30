@@ -1,8 +1,8 @@
 'use strict';
-const assert=require('node:assert/strict'),T=require('./term-gpa.js');
+const assert=require('node:assert/strict'),T=require('../src/term-gpa.js');
 const {readFileSync}=require('node:fs'),vm=require('node:vm');
 const ctx={TermGPA:T};
-for(const f of ['academics','data','gpa-ui'])vm.runInNewContext(readFileSync((f==='gpa-ui'?'':'dist/')+f+'.js','utf8'),ctx);
+for(const f of ['academics','data','gpa-ui'])vm.runInNewContext(readFileSync((f==='gpa-ui'?'src/':'dist/')+f+'.js','utf8'),ctx);
 const old={name:'Demo',widgets:['Tasks'],compact:true,target:88,prior:{points:7,credits:20},courses:{TEST:'Example'},marks:{m:'Absent'},tasks:[],manual:[],sections:[],targets:{TEST:90},grades:{TEST:{credits:4,grade:'Pending',plan:'O',goal:90,items:[]}}};
 const raw=JSON.stringify(old);
 assert.ok(T.validate(old));
@@ -50,7 +50,7 @@ async function tryRoll(conflict){
   input:()=>'',num:()=>'',check:()=>'',esc:s=>s,page:'Grades',day:'',assignmentIndex:0,
   callSnu:async(method,json,rev)=>{calls++;assert.equal(method,'writeDesk');assert.equal(rev,14);stored=JSON.parse(json);return conflict?{conflict:true}:{rev:15}}
  };
- vm.runInNewContext(readFileSync('gpa-ui.js','utf8')+'\nSemester.begin()',mock);
+ vm.runInNewContext(readFileSync('src/gpa-ui.js','utf8')+'\nSemester.begin()',mock);
  assert.equal(button.disabled,true);
  el.downloadTerm.onclick();
  assert.deepEqual(downloaded,{format:'semstr-1',desk:d});
@@ -68,7 +68,7 @@ Promise.all([tryRoll(false),tryRoll(true)]).then(()=>console.log('Backup and sim
 async function subjectHistory(){
  globalThis.TermGPA=T;
  try{
-  const {readTranscript}=await import('./read-gpa.mjs');
+  const {readTranscript}=await import('../src/read-gpa.mjs');
   const scan=readTranscript('Spring 2027\n1 | ABC | 1234 | Sample Mechanics | 3.00 | A+\nand Systems\n2 XYZ 3001 Probability 4,00 B +\n3 LAB1102 Design 1.00 F\nGPA: 7.125');
   assert.equal(scan.gpa,7.125);
   assert.equal(scan.credits,8);

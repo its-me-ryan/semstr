@@ -6,7 +6,7 @@ async function check(prefix){
  const elements={dialog:{open:false},health:{isConnected:true}},doc=Object.assign(new EventTarget(),{getElementById:k=>elements[k]??={}})
  let fetchDesk=async()=>({json:JSON.stringify(fixture()),rev:1}),commits=0
  const hosted={device:!!prefix,authenticated:()=>true,attendanceId:()=>1,request:async method=>{if(method==='calendarLink')return {active:false};if(method==='readDesk')return fetchDesk();throw Error('Unexpected write')}}
- const ctx=vm.createContext({hosted,fixture,crypto:globalThis.crypto,window:new EventTarget(),document:doc,setInterval(){},setTimeout,clearTimeout,DailySams:require('./sams.js'),samsPanel:{ask:async()=>null},done(){commits++}})
+ const ctx=vm.createContext({hosted,fixture,crypto:globalThis.crypto,window:new EventTarget(),document:doc,setInterval(){},setTimeout,clearTimeout,DailySams:require('../extension/sams.js'),samsPanel:{ask:async()=>null},done(){commits++}})
  const run=x=>vm.runInContext(x,ctx)
  for(const key of ['schedule',prefix+'cloud','connect-panel',prefix+'app','term-gpa','academics','parser',prefix+'data','classes'])run(fs.readFileSync('public/'+key+'.js','utf8'))
  run("s=db.personal=fixture();mode='personal';page='Tasks';cloudSaved=JSON.stringify(s);cloudRev=1;render=()=>{};finish=done;showDialog=(title,html,action)=>{globalThis.review={title,html,action};modal.open=true}")

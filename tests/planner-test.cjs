@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 for(const p of ['','device-']){
  const fields={},elements={dialog:{querySelector:key=>fields[key]??={value:''}}}
- const ctx=vm.createContext({crypto:globalThis.crypto,window:new EventTarget(),document:{getElementById(key){return elements[key]??={}},addEventListener(){}},setInterval(){},DailySams:require('./sams.js')})
+ const ctx=vm.createContext({crypto:globalThis.crypto,window:new EventTarget(),document:{getElementById(key){return elements[key]??={}},addEventListener(){}},setInterval(){},DailySams:require('../extension/sams.js')})
  const run=s=>vm.runInContext(s,ctx)
  for(const n of ['schedule',p+'cloud',p+'app','term-gpa','academics','parser',p+'data','classes'])run(fs.readFileSync('public/'+n+'.js','utf8'))
  const {breakWindows,gradeHint,assessment,average,T}=run('({breakWindows,gradeHint,assessment,average,T:TermGPA})')

@@ -1,6 +1,6 @@
 # Semstr tests
 
-Run commands from the repository root with Node.js 22 or later. After `npm ci --ignore-scripts --include=dev`, run `npm run build` and then `npm test`. The hosted build uses the two public variables described in [hosting](../HOSTING.md). Never use a service key.
+Run commands from the repository root with Node.js 22 or later. After `npm ci --ignore-scripts --include=dev`, run `npm run build` and then `npm test`. The hosted build uses the two public variables described in [hosting](../docs/HOSTING.md). Never use a service key.
 
 ## Inbox checks
 

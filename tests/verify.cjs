@@ -5,7 +5,7 @@ const users={},session={getActiveUser:()=>({getEmail:()=>active}),getEffectiveUs
 const cloud={Session:session,LockService:{getUserLock:()=>({waitLock(){},releaseLock(){}})},PropertiesService:{getUserProperties(){
  const map=users[active]??={};return {getProperty:k=>map[k]??null,setProperties:v=>Object.assign(map,v),setProperty:(k,v)=>map[k]=v,deleteProperty:k=>delete map[k]}
 }},Utilities:{gzip:b=>({getBytes:()=>z.gzipSync(b)}),ungzip:b=>({getDataAsString:()=>z.gunzipSync(b).toString()}),newBlob:x=>Buffer.from(x),base64Encode:b=>b.toString('base64'),base64Decode:b=>Buffer.from(b,'base64')}};
-vm.runInNewContext(fs.readFileSync('Code.gs','utf8'),cloud);
+vm.runInNewContext(fs.readFileSync('src/legacy/Code.gs','utf8'),cloud);
 let original=JSON.stringify({courses:{},marks:{},tasks:[]});
 assert.equal(cloud.readDesk().rev,0);assert.equal(cloud.writeDesk(original,0).rev,1);
 assert.equal(cloud.writeDesk(original,0).conflict,true);
