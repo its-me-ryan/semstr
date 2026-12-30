@@ -41,7 +41,7 @@ async function inboxReader(pin,rules=[],only=null){
   read++
   const s=(subject+' '+snippet).slice(0,600).replace(/[\u200b-\u200f]/g,'').replace(/\s+/g,' ').replace(/_/g,' ')
   if(/\b(?:otp|password|security|verification|passcode|login|receipt|payment|cancelled|canceled|postponed|submitted|graded|results?|scores?|no due date|not due|UTC|GMT|EST|EDT|PST|PDT|CET|tomorrow|today)\b/i.test(s))continue
-  const codes=[...new Set((s.toUpperCase().match(/\b[A-Z]{2,6} ?\d{3,5}\b/g)||[]).map(x=>x.replace(' ','')))]
+  const codes=noticeCodes(s)
   if(codes.length>1||/\b(?:group|section|batch)\s*[:#-]?\s*\d/i.test(s))continue
   const batches=[...new Set([...s.toUpperCase().matchAll(/\b(LECL?|LECTURE|TUTT?|TUTORIAL|PRAP|PRAC|PRACTICAL|LAB|[LTP])[\s-]*0*(\d{1,3})\b/g)].map(m=>(m[1]==='LAB'?'P':m[1][0])+Number(m[2])))]
   if(batches.length>1||batches.length&&!codes.length)continue
@@ -50,21 +50,11 @@ async function inboxReader(pin,rules=[],only=null){
    if(matches.length!==1)continue
    codes[0]=matches[0].code
   }
-  const match=/\b(quiz|mid[ -]?sem(?:ester)?|end[ -]?sem(?:ester)?|midterm|exam(?:ination)?|retest|assignment|homework|problem set|lab report|project)\b(?:\s*(?:no\.?|#)?\s*(\d{1,2})\b)?/i.exec(s)
-  if(!match)continue
-  const kind=kindFor(match[1])
-  if(kind==='Assignment'&&!/\b(?:due|deadline|submit by|extension|extended)\b/i.test(s))continue
-  const dates=[...s.matchAll(new RegExp('\\b(?:\\d{4}-\\d\\d?-\\d\\d?|\\d{1,2}[/.]\\d{1,2}[/.](?:\\d{4}|\\d{2})|'+DMONTH+'\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?|\\d{1,2}(?:st|nd|rd|th)?[ -]+'+DMONTH+'(?:[ ,/-]+\\d{4})?)\\b','ig'))]
-  if(dates.length!==1)continue
-  const raw=s.slice(dates[0].index),num=/^(\d+)[/.](\d+)[/.]/.exec(raw)
-  if(num&&(+num[1]<=12&&+num[1]!==+num[2]||+num[2]>12))continue
-  const dt=dateAfter(raw,today)
+  const dt=noticeAssessment(s,today)
   if(!dt||dt.date<today||dt.date>shift(today,200))continue
-  // Never queue the subject, snippet, sender, account or message URL.
-  const number=match[2]&&match.index+match[0].length<=dates[0].index?' '+match[2]:''
-  const label=match[1][0].toUpperCase()+match[1].slice(1).toLowerCase()
-  const title=label+number+' · '+dt.date+(dt.time?' '+dt.time:'')
-  const item={type:'due',code:codes[0]||'General',title,batches,kind,date:dt.date,time:dt.time,inferred:!!dt.inferred}
+  const title=dt.label+' · '+dt.date+(dt.time?' '+dt.time:'')
+  const item={type:'due',code:codes[0]||'General',title,batches,kind:dt.kind,date:dt.date,time:dt.time,inferred:!!dt.inferred}
+  if(dt.weight)item.weight=dt.weight
   if(!items.some(i=>i.code===item.code&&i.title===title&&String(i.batches)===String(batches)))items.push(item)
   if(items.length===80)break
  }

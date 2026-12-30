@@ -104,6 +104,7 @@ const Semester=(()=>{
       }finally{writing=false;for(const field of modal.querySelectorAll('form input,form button'))field.disabled=false;modal.oncancel=null;modal.querySelector('[data-action="close"]').disabled=false}
      }
      if(kind==='personal'&&typeof Connect!=='undefined')await Connect.reset().catch(()=>{});
+     if(kind==='personal'&&typeof signalDeskSaved==='function')signalDeskSaved();
      s=db[kind]=next;day=today();assignmentIndex=0;page='Timetable';modal.close();render();notify('Started '+next.termName)
     }catch(e){error.textContent=e.message;submit.disabled=false}
    }});

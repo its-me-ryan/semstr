@@ -4,6 +4,13 @@
 
 ## Start with your desk
 
+**Data & connections → Connection check** shows what is linked on this browser. It checks the cloud and calendar status without creating a subscription or scanning your inbox. To run a scan, select **Open Semstr Connect → Check all now**. If Connect is missing, use the ZIP and setup instructions in Semstr Connect or use manual imports.
+
+Cloud desks refresh on return and every 45 seconds while visible and idle. Save or close your editor first. If changes conflict, export your backup before choosing a cloud copy.
+
+To add an announcement manually, select **Data & connections → Deadlines**. Try “MAT1004 Quiz 1 on 18 January 2027 at 10 AM carries 10% weightage”. Review the course, batch and date. Select the deadline and optionally the separate Grades entry. A pending weight contributes nothing until you enter the score. For one shared weight across multiple quizzes, use Course setup instead.
+
+
 Choose **Try the demo** for a practice desk. The sample classes and grades stay separate from your own. Choose **Start on this device** to save in the current browser, or sign in with SNU Google for a cloud desk. These are separate desks. Use **Data & connections** to copy between them and check the destination before confirming.
 
 **Today** puts open assignments first. Browse the arrows to move between them. Click a class to see its batch, time, room and attendance status. Look for the same course colour in Timetable, Attendance, Tasks and Grades. All times are in IST.
@@ -60,7 +67,7 @@ New and edited deadlines update after saving. Completing or deleting one removes
 
 Choose **Grades → Edit grades** for a scheduled course. Enter its ERP credits, recorded letter and optional what-if letter. Pending grades and zero credits don't enter the average. A what-if grade changes the projection only. For example, A in a 3-credit course and B in a 1-credit course give (3 × 8 + 1 × 6) ÷ 4 = **7.50**. Projecting O for the first course gives **9.00**.
 
-Use **Assessments** to record a percentage score and its weight. A score of 80% on a 25% midterm earns 20 points. Add bonuses as points, and use equal quiz weights for best-of-N. Only counted weights can total 100%. Edit your target under **Edit grades → Advanced options**. For relative grading, Semstr uses 35 as passing and strictly above 90 as guaranteed O. Confirm the actual grade in ERP.
+Use **Assessments** to record a percentage score and its weight. A score of 80% on a 25% midterm earns 20 points. Add bonuses as points, and use equal quiz weights for best-of-N. Only counted weights can total 100%. Edit your target under **Edit grades → Advanced options**. For relative grading, 35% passes. From 35% through 90% inclusive, the letter depends on the normalized class curve. Only a final score above 90% guarantees O. Confirm the actual grade in ERP.
 
 **Read GPA screenshot** accepts a cropped ERP term report. Verify the term, graded credits and GPA before saving. A reported term GPA takes precedence over the course estimate for CGPA. Use **Prior results** only for credits outside separately recorded terms. Retakes may change the official calculation.
 

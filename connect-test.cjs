@@ -7,7 +7,7 @@ require('./sams-build.cjs')
 const zip=unzipSync(fs.readFileSync('public/Semstr-Connect.zip'))
 const source=n=>Buffer.from(zip[n]).toString('utf8')
 const manifest=JSON.parse(source('manifest.json'))
-assert.equal(manifest.version,'0.18.0')
+assert.equal(manifest.version,'0.19.0')
 assert(!JSON.stringify(manifest).includes('<all_urls>'))
 for(const file of Object.keys(zip))if(file.endsWith('.js'))new vm.Script(source(file))
 const bb='https://blackboard.snu.edu.in',snu='https://example.snu.edu.in',gmail='https://mail.google.com'
@@ -246,6 +246,12 @@ async function exercise(){
  assert.equal(teacher.queue.length,3)
  assert(teacher.queue.some(q=>q.item.code==='General'))
  assert(!JSON.stringify(teacher.queue).includes('teacher@snu.edu.in'))
+ examples.push(['MAT1004 Quiz 1 Announcement','Quiz 1 for Engineering Mathematics II will be conducted on 18 January 2027 at 10:00 AM. The quiz carries 10% weightage.'])
+ const checkedQuiz=(await send('bridgeCheck')).queue.find(q=>q.item.title.startsWith('Quiz 1 ·'))
+ assert.equal(checkedQuiz.item.weight,10)
+ assert.equal(checkedQuiz.item.time,'10:00')
+ assert.equal(checkedQuiz.item.code,'MAT1004')
+ examples.pop()
  const original=visible.querySelectorAll
  visible.querySelectorAll=()=>[...original(),{getAttribute:()=>'outsider@example.edu'}]
  await filter(['teacher@snu.edu.in','outsider@example.edu'])

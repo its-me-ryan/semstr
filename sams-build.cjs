@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const {zipSync,strToU8}=require('fflate');
 const S=require('./sams.js');
 const manifest={
- manifest_version:3,name:'Semstr Connect',version:'0.18.0',minimum_chrome_version:'120',
+ manifest_version:3,name:'Semstr Connect',version:'0.19.0',minimum_chrome_version:'120',
  description:'Review SNU timetables, results, attendance and deadlines. Optional Blackboard watch and local reminders.',
  host_permissions:[S.site+'/*'],permissions:['storage','alarms','activeTab','scripting'],optional_permissions:['notifications'],optional_host_permissions:['https://blackboard.snu.edu.in/*'],
  action:{default_title:'Semstr Connect',default_popup:'popup.html',default_icon:'icon.png'},
@@ -19,7 +19,7 @@ function section(path,start,end){
  if(a<0||b<=a)throw Error('Parser boundary changed in '+path);
  return text.slice(a,b)
 }
-const parser=section('dist/parser.js','const goodDate','function parseIcs').replace(',plus=shift','');
+const parser=fs.readFileSync('notices.js','utf8')+'\n'+section('dist/parser.js','const goodDate','function parseIcs').replace(',plus=shift','');
 const inboxParser="const shift=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10),plus=shift;"+parser
 const inbox=fs.readFileSync('inbox.js','utf8').replace('/* INBOX_DATE_PARSER */',()=>inboxParser)
 entries['connect-worker.js']=strToU8(Buffer.from(entries['connect-worker.js']).toString('utf8')+'\n'+inbox)

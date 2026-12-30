@@ -1,4 +1,10 @@
-# Semstr 0.18.0 · Release checks
+# Semstr 0.19.0 · Release checks
+
+Run the hosted build followed by npm test. The suite includes reviewed quiz weights, duplicate and total checks, relative grading boundaries, connection diagnostics, the semester sender filter and protection against refresh races. Connect 0.19.0 uses the same permissions. No SQL migration is required.
+
+The Gmail tests use a simulated inbox. A linked tab does not prove access. Check the source report with an authorized user before relying on any suggestions. Calendar subscription checks verify Semstr feed status only.
+
+## Previous release · 0.18.0
 
 Update the Chrome extension to 0.18 and refresh Semstr for the new sender filter. No additional Chrome permissions or database migration are needed. The sender list starts inactive for existing desks. Use Data & connections to configure it.
 

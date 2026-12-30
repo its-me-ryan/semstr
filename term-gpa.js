@@ -37,6 +37,7 @@ const TermGPA=(()=>{
   if(!goodLabel(name)||(d.termName&&key(d.termName)===key(name))||log.some(r=>key(r.name)===key(name)))throw Error('Enter a different name for the new semester.');
   const next={name:d.name,target:d.target,widgets:[...d.widgets],compact:!!d.compact,termName:name.trim(),termGPAs:log,
     courses:{},manual:[],sections:[],base:false,targets:{},marks:{},tasks:[]};
+  if(d.inboxFilter)next.inboxFilter=JSON.parse(JSON.stringify(d.inboxFilter));
   if(Array.isArray(d.calendarPDFs))next.calendarPDFs=JSON.parse(JSON.stringify(d.calendarPDFs));
   if(d.prior)next.prior={credits:d.prior.credits,points:d.prior.points};
   if(!validate(next))throw Error('Check the results for missing fields or duplicate semesters.');

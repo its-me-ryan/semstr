@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.18.0')
+ r('Semstr 0.14.1','Semstr 0.19.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -54,7 +54,7 @@ patch('academics.js',r=>{
  r("a.final>=g.goal?", "a.final+1e-7>=g.goal?")
  r("required>100?", "required>100.000001?")
  r("needed on remaining work'}</p>", "needed on remaining work'}</p><small>${gradeHint(a)}</small>")
- r("What-if grades replace only", "For relative grading, 35 passes and a final score strictly above 90 guarantees O. Intermediate letters depend on your course. What-if grades replace only")
+ r("What-if grades replace only", "For relative grading, 35 passes and a final score strictly above 90 guarantees O. From 35% through 90% inclusive, the letter depends on the normalized class curve. What-if grades replace only")
  r("pick('grade','Recorded grade',list,g.grade)+advanced(pick('plan','What-if grade',list,g.plan)+num", "pick('grade','Recorded grade',list,g.grade)+pick('plan','What-if grade',list,g.plan)+'<small>Use Pending for unknown results. A zero-credit course is excluded from SGPA.</small><p id=\"gradeError\" role=\"alert\"></p>'+advanced(num")
  r("run:d=>{(s.grades??={})[k]", "run:d=>{if(+d.credits===0&&(d.grade!=='Pending'||d.plan!=='Pending')&&!d.zero){$('gradeError').innerHTML=check('zero','Keep this grade outside GPA with zero credits',false);return}(s.grades??={})[k]")
  r("'<p class=\"warning\" id=\"scoreError\"></p>'", "'<p id=\"scorePreview\" class=\"notice\" aria-live=\"polite\"></p><p class=\"warning\" role=\"alert\" id=\"scoreError\"></p>'")
@@ -182,5 +182,25 @@ for(const prefix of ['','device-']){
   r(block,"showDialog('Data & connections','<div class=\"stack\"><h3>Connections</h3>'+btn('senders','Gmail senders','outline')+btn('connect','Semstr Connect','outline')+'<small>Check linked tabs, review imports and set up Blackboard.</small>'+"+
    (device?"'<small>Use a cloud desk for Google Calendar sync.</small>'":"(active?btn('feed:status','Google Calendar sync','outline'):'')")+
    "+'<h3>Import</h3><div class=\"actions\">'+btn('erp','ERP timetable PDF','outline')+btn('upload:deadline','Deadlines','outline')+btn('upload:sams','Attendance','outline')+btn('upload:classes','Timetable CSV','outline')+'</div><details><summary>Backups, exports and storage</summary><div class=\"stack\">'+btn('backup','Backup JSON','outline')+btn('restore','Restore backup','outline')+btn('calendar','Export calendar','outline')+'<small>Includes classes and unfinished work. Avoid importing the same events twice.</small>'+(active?btn('sync','Check "+(device?'device':'cloud')+" copy','outline')+btn('copyDesk','"+(device?'Copy to cloud':'Copy from this device')+"','outline'):'')+'</div></details></div>')\n}\n")
+ })
+}
+
+for(const f of ['notices.js','notice-ui.js'])fs.appendFileSync('public/parser.js','\n'+fs.readFileSync(f,'utf8'))
+patch('parser.js',r=>{
+ r('function deadlineCandidates(raw,meta={}){','function deadlineCandidates(raw,meta={}){if(!/BEGIN:VCALENDAR|^MIME-Version:|^From:/im.test(raw)&&String(raw).length<=1600){const hit=parseSingleNotice([meta.subject,raw].filter(Boolean).join("\\n"),meta);if(hit)return [hit]}')
+})
+fs.appendFileSync('public/cloud.js','\n'+fs.readFileSync('refresh.js','utf8'))
+patch('cloud.js',r=>r("cloudRev=result.rev;cloudSaved=json;updateCloud('Synced')","cloudRev=result.rev;cloudSaved=json;updateCloud('Synced');signalDeskSaved()"))
+for(const prefix of ['','device-']){
+ fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('diagnostics.js','utf8'))
+ patch(prefix+'app.js',r=>r("case 'senders':","case 'diagnose':checkConnections();break;case 'senders':"))
+ patch(prefix+'data.js',r=>{
+  r("<h3>Connections</h3>'+btn('senders'","<h3>Connections</h3>'+btn('diagnose','Connection check','outline')+btn('senders'")
+  r("accepted.push({item,missing:!t.time", "accepted.push({item,weight:proposedWeight(t),missing:!t.time")
+  r("reviewList('Check deadlines',accepted.map","const weights=accepted.map((x,i)=>({w:x.weight,i})).filter(x=>x.w);reviewList('Check deadlines',accepted.map")
+  r("</small></span>'),accepted.length+", "</small></span>').concat(weights.map(x=>gradeChoice(x.w))),accepted.length+")
+  r("ids=>{s.tasks.push(...ids.map(i=>accepted[i].item));assignmentIndex=0}", "ids=>{const picks=ids.filter(i=>i<accepted.length),extras=ids.filter(i=>i>=accepted.length).map(i=>weights[i-accepted.length]);if(extras.some(x=>!picks.includes(x.i)))return 'Select the corresponding deadline too.';const error=addPendingWeights(extras.map(x=>x.w));if(error)return error;s.tasks.push(...picks.map(i=>accepted[i].item));assignmentIndex=0}")
+  r("LECTURE|LEC|L|TUTORIAL|TUT|T|PRACTICAL|PRAC|LAB|P","LECTURE|LECL?|L|TUTORIAL|TUTT?|T|PRACTICAL|PRAC|PRAP|LAB|P")
+  r("m=>m[1][0]+Number(m[2])","m=>(m[1]==='LAB'?'P':m[1][0])+Number(m[2])")
  })
 }

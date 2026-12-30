@@ -287,7 +287,7 @@ const ConnectWorker=(()=>{
   if(c.watch&&!await chrome.permissions.contains({origins:[bb+'/*']})){c.watch=false;await save(c)}
   if(c.remind&&!await chrome.permissions.contains({permissions:['notifications']})){c.remind=false;c.plan=[];await plan(c);await save(c)}
   const linked=await links(c)
-  const controlsState={senderSupport:true,senderCount:c.allowedSenders?.length??null,auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:{...settings(c),Inbox:settings(c).Inbox&&linked.some(x=>x.source==='Inbox')},once:c.once,report:c.report,message,
+  const controlsState={version:"0.19.0",senderSupport:true,senderCount:c.allowedSenders?.length??null,auto:c.auto??!!(c.watch||attendance?.owner===c.owner&&!attendance.paused),sources:{...settings(c),Inbox:settings(c).Inbox&&linked.some(x=>x.source==='Inbox')},once:c.once,report:c.report,message,
    links:Object.fromEntries(sources.map(k=>[k,linked.filter(x=>x.source===k).length]))}
   return {enabled:true,controls:controlsState,deadlineMinutes,queue:fresh(c).queue.map(({digest,...q})=>q),last:c.last,remind:c.remind,watch:c.watch,sams:attendance?.owner===m.owner?{at:attendance.at,error:attendance.error,count:attendance.queue.length,busy:!!attendance.active}:null}
  }

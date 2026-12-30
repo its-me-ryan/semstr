@@ -66,17 +66,20 @@ const Connect=(()=>{
   }
   if(!choices.length){showDialog('No new changes','<p>Check your course, batch and dates. Duplicates, unmatched sections and ambiguous submissions are skipped.</p>'+btn('connect','Back','outline'));return}
   showDialog('Review changes','<p>Check the account, course and time in IST. A new date for the same title can move an existing deadline.</p>'+
-    choices.map(({text,q},i)=>check('pick'+i,'<span>'+esc(text)+'<small>'+esc(q.source)+' · '+at(q.at)+'</small></span>',false)).join('')+
+    choices.map(({text,q},i)=>check('pick'+i,'<span>'+esc(text)+'<small>'+esc(q.source)+' · '+at(q.at)+'</small></span>',false)+(typeof proposedWeight==='function'&&proposedWeight(q.item)?check('weight'+i,gradeChoice(proposedWeight(q.item)),false):'')).join('')+
     '<small id="changeNote" role="alert"></small>'+btn('connect','Back','link'),{label:'Save selected',run:data=>{
      const selected=choices.filter((_,i)=>data['pick'+i]);
      if(!selected.length||new Set(selected.map(c=>c.key)).size!==selected.length){$('changeNote').textContent='Select one change per item.';return}
      if(s!==desk||JSON.stringify(s)!==before||conflict||selected.some(c=>suggestion(c.q.item)?.text!==c.text)){$('changeNote').textContent='Desk changed. Reopen the review.';return}
+     const weighted=choices.filter((_,i)=>data['weight'+i])
+     if(weighted.some(c=>!selected.includes(c))){$('changeNote').textContent='Select the corresponding deadline too.';return}
+     if(weighted.length){const error=addPendingWeights(weighted.map(c=>proposedWeight(c.q.item)));if(error){$('changeNote').textContent=error;return}}
      selected.forEach(c=>c.apply());assignmentIndex=0;finish()
     }})
  }
  function controlsMarkup(state){
   const c=state.controls
-  if(!c)return '<small>Update Connect to 0.18.0 to manage scans here. Replace the extracted files, reload the extension and refresh this page.</small>'
+  if(!c)return '<small>Update Connect to 0.19.0 to manage scans here. Replace the extracted files, reload the extension and refresh this page.</small>'
   const toggle=(id,label,on,detail='')=>'<label class="between" style="cursor:pointer"><span>'+label+(detail?'<small style="display:block">'+esc(detail)+'</small>':'')+'</span><input type="checkbox" role="switch" id="ctl'+id+'" '+(on?'checked':'')+'></label>'
   const linkCount=k=>c.links[k]?c.links[k]+' linked':'Link a report tab first'
   return '<div class="stack"><div class="actions">'+
@@ -86,7 +89,7 @@ const Connect=(()=>{
     (c.senderSupport?'<small>'+ (c.senderCount===null?'Inbox uses course settings':c.senderCount?'Inbox restricted to '+c.senderCount+' saved addresses':'No approved senders · Inbox suggestions paused')+'</small>':'<p class="warning">Update Connect to 0.18 before linking Gmail. Older versions cannot enforce the sender list.</p>')+
     '<details class="advanced"><summary>Sources and reminders</summary><div class="stack card">'+toggle('bb','Blackboard',c.sources.Blackboard,linkCount('Blackboard'))+
     toggle('erp','ERP timetable, exams and grades',c.sources.SNU,linkCount('SNU'))+
-    ('Inbox' in c.sources?toggle('inbox','SNU Gmail inbox',c.sources.Inbox,c.links.Inbox?'Subject and preview dates · turn off to clear pending inbox suggestions':'Open SNU Gmail → extension → Link SNU inbox'):'<small>Update Connect to 0.18.0 for SNU inbox scans.</small>')+
+    ('Inbox' in c.sources?toggle('inbox','SNU Gmail inbox',c.sources.Inbox,c.links.Inbox?'Subject and preview dates · turn off to clear pending inbox suggestions':'Open SNU Gmail → extension → Link SNU inbox'):'<small>Update Connect to 0.19.0 for SNU inbox scans.</small>')+
     toggle('mail','Gmail selection',c.sources['Selected email'],linkCount('Selected email')+' · explicit checks only')+
     toggle('sams','SAMS attendance',!!state.sams,state.sams?.busy?'Checking…':'Opens the daily report for review')+
     toggle('watch','Live Blackboard watch',state.watch,'Visible lists in Automatic mode')+

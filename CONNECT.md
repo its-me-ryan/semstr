@@ -10,6 +10,12 @@
 2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Semstr Connect from Chrome’s extensions menu.
 3. Refresh the [device desk](https://semstr.vercel.app/device.html) or your [SNU cloud desk](https://semstr.vercel.app/). Open **Data & connections → Semstr Connect → Pair this browser**. Check the popup and Semstr for **Connected** and the correct desk type.
 
+### Check the connection
+
+Open **Data & connections → Connection check**. For weight suggestions, install or reload Connect 0.19.0 and refresh Semstr. A linked tab can still be signed out. Use **Open Semstr Connect → Check all now** to run enabled checks. A calendar feed marked active still needs to be subscribed to in your calendar app.
+
+**Gmail** uses visible subject lines and previews. If a preview cuts off the date, use **Paste a deadline** with the full notice. Confirm a suggested weight only when it belongs to that particular assessment. An enabled list of senders carries forward at semester change. Recheck it before relinking tabs.
+
 ### Control checks from your desk
 
 After pairing, open **Connect** in Semstr. Each browser profile has its own pairing and settings. Use the same student account in all linked tabs.

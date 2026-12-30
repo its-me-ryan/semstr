@@ -55,11 +55,16 @@ Already using a device desk? Open **Data & connections → Copy to cloud**. Chec
 
 ## Semstr Connect
 
-**Gmail senders** is under **Data & connections**. Add professor, TA or department addresses without importing slides. Install or reload Connect 0.18 first. Keep **Only check these addresses** on for exact matches.
+Open **Data & connections → Connection check** to see the cloud revision status, calendar link status, extension version, linked tabs and last reads. A signed-in cloud desk checks for changes on return and every 45 seconds while visible and idle. It leaves open forms and unsaved edits alone.
+
+For a notice such as “Quiz 1 on 18 January 2027 at 10 AM carries 10% weightage”, the date and grade component have separate checkboxes. The score remains pending.
+
+
+**Gmail senders** is under **Data & connections**. Add professor, TA or department addresses without importing slides. Install or reload Connect 0.19 first. Keep **Only check these addresses** on for exact matches.
 
 **Choose sources by course.** In Grades, use [Course setup](CONNECT.md#course-setup-and-inbox-checks) to import first-lecture slides, confirm dates and weights, and choose Gmail professors and Blackboard courses. Connect checks linked tabs every 30 minutes in Automatic mode. You approve each import.
 
-[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download Connect v0.18.0](https://semstr.vercel.app/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
+[**Illustrated setup and troubleshooting**](CONNECT.md) · [Download Connect v0.19.0](https://semstr.vercel.app/Semstr-Connect.zip) · [Extension source](CONNECT.md#source)
 
 ![Connect installation in three steps](./connect-guide.svg)
 
@@ -105,5 +110,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](HOST
 
 ---
 
-[**v0.18.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.19.0**](RELEASE-CHECKS.md) · [User guide](GUIDE.md) · [Release checks](RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

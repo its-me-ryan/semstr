@@ -79,6 +79,6 @@ function gradeHint(a){
  if(!a.weight&&!a.final)return 'Enter a score and weight to preview your result.'
  if(a.weight>100.00001)return 'Counted weights exceed 100%.'
  const left=Math.max(0,100-a.weight)
- const hint=a.final>90+1e-8?'Above 90 · O guaranteed under your relative grading rule.':a.final+1e-8>=35?'Pass threshold met.':left<.00001?'Below the pass threshold.':'Pass threshold not reached yet.'
+ const hint=a.final>90+1e-8?'Above 90 · O guaranteed under your relative grading rule.':a.final+1e-8>=35?'Pass threshold met. Final scores from 35% through 90% use the normalized class curve.':left<.00001?'Below the pass threshold.':'Pass threshold not reached yet.'
  return percent(a.final)+' earned · '+percent(left)+' unassessed. '+hint+' Confirm the final letter in ERP.'
 }

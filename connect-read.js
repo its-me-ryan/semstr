@@ -21,7 +21,7 @@ function collectPage(doc,loc,automatic=false){
    const prev=lines.slice(Math.max(0,i-2),i).join(' ').slice(-160);
    let title=(line.split(/\b(?:due|deadline|submitted|graded|extended|posted)\b/i)[0].trim().replace(/[:·-]$/,'').trim()||lines[i-1]||subject||'').slice(0,90);
    const text=(subject+' '+prev+' '+line+' '+(/^[A-Z]{2,6} ?\d{3,5}\b/.test(lines[i+1]||'')&&!/due|submitted/i.test(lines[i+1])?lines[i+1]:'')).replace(/([A-Z]{2,6}) +(\d{3,5})\b/g,'$1$2').replace(/_/g,' ');
-   const codes=[...new Set(text.match(/\b[A-Z]{2,6}\d{3,5}\b/g)||[])];
+   const codes=noticeCodes(text);
    if(codes.length>1)continue;
    const code=codes[0]||'General';
    if(automatic&&code==='General'&&!/assignment|exam|quiz|lab|homework|problem set|retest|midterm/i.test(title))continue;
@@ -55,7 +55,7 @@ function collectPage(doc,loc,automatic=false){
    if(/^\d{1,2}\/\d{1,2}\//.test(rest)||/\b(?:no due date|not due|no deadline)\b/i.test(line))continue;
    const dt=dateAfter(rest,todayIST);
    if(!dt||dt.date<todayIST||!bb&&!/\b(assignment|exam|quiz|report|submission|project|lab|homework|problem set|tutorial|retest|midterm|deadline|class|mid.?sem|end.?sem)\b/i.test(text))continue;
-   add({...info,type:'due',date:dt.date,time:dt.time,inferred:!!dt.inferred,kind:kindFor(text)})
+   add({...info,...(noticeWeight(line)?{weight:noticeWeight(line)}:{}),type:'due',date:dt.date,time:dt.time,inferred:!!dt.inferred,kind:kindFor(text)})
   }
  }
  if(email||selection){notices(selection);return {source,items}}
