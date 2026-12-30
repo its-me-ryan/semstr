@@ -8,7 +8,7 @@
 
 An independent planner for SNU students. See what's due, plan your week and track attendance against your own targets.
 
-[**Student manual**](MANUAL.md) · [**Open a device desk**](https://semstr.vercel.app/device.html) · [Sign in or try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html)
+[**Student manual**](MANUAL.md) · [**Open a device desk**](https://semstr.vercel.app/device.html) · [Sign in or try the demo](https://semstr.vercel.app/) · [Download Connect](https://semstr.vercel.app/Semstr-Connect.zip) · [Privacy](https://semstr.vercel.app/privacy.html) · [Code map](#code-map)
 
 </div>
 
@@ -92,6 +92,33 @@ Use the switches in Connect to enable Blackboard watch and desktop alerts, then 
 Portal layouts are still being tested. Check the last scan time and compare suggestions with the official page. Disconnect Connect and disable daily SAMS separately before switching accounts.
 
 </details>
+
+## Code map
+
+| Working on | Start here | Follow the data |
+| --- | --- | --- |
+| Website | [Hosted build](host-build.cjs) · [Desk builder](desk-build.cjs) | [Base desk](dist/) → [Cloud](host.js) or [device](device.js) |
+| Classes and attendance | [ERP reader](erp.mjs) · [Class editor](classes.js) | [SAMS matching](sams.js) · [Time off](planner.js) |
+| Gmail and Blackboard | [Inbox](inbox.js) · [Portal reader](connect-read.js) | [Notice parser](notices.js) → [Worker](connect-worker.js) → [Review](connect-panel.js) |
+| Extension | [Manifest and packaging](sams-build.cjs) · [Popup](popup.js) | [SAMS capture](sams-content.js) · [Alarms](sams-worker.js) |
+| Assessments | [Course outline](outline.js) · [Review](notice-ui.js) | [Tasks](tasks.js) · [Grade calculator](dist/academics.js) · [GPA history](term-gpa.js) |
+| Calendar | [Academic dates](academic-dates.json) · [PDF import](calendar-pdf.mjs) | [Subscription handler](registrar.cjs) · [ICS output](deadlines.cjs) |
+| Storage | [Desk schema](semstr.sql) · [Calendar schema](feed.sql) | [Hosting guide](HOSTING.md) · [Privacy](privacy.html) |
+
+`dist/` contains tracked **build inputs**. Edit those sources or their build scripts. The site and extension ZIP in `public/` are generated locally.
+
+### Test by feature
+
+After the hosted build, run `npm test` for the full suite or choose a group. The [test guide](tests/README.md) includes a manual Chrome checklist.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:inbox` | [Gmail preview through task review](tests/inbox.cjs) on both desks |
+| `npm run test:connect` | [Portal readers](tests/portals.cjs), [extension worker](tests/worker.cjs), [SAMS date picker](tests/sams-reader.cjs) and Gmail |
+| `npm run test:desk` | Startup, local saves, appearance, account switching and refresh |
+| `npm run test:academic` | Timetables, calendar imports, attendance planning and grades |
+| `npm run test:core` | Base desk, hosted build, ERP and GPA |
+| `npm run test:release` | Calendar subscriptions, cloud refresh and connection diagnostics |
 
 <details>
 <summary><strong>Build and test the project</strong></summary>

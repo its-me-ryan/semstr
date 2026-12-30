@@ -50,6 +50,12 @@ async function inboxReader(pin,rules=[],only=null){
    if(matches.length!==1)continue
    codes[0]=matches[0].code
   }
+  // A preview may show only the presentation date or an exam period.
+  // Never turn either into a personal deadline based on a subject keyword.
+  if(/\b(?:exams|examinations|exam period|exam season)\b[^.!?]{0,70}\b(?:commence|begin|start)\b/i.test(s))continue
+  if(/\b(?:assessment|presentation|viva|demo|defence|defense)\b/i.test(s)&&
+     /\b(?:scheduled for|scheduled on|will be held|takes place|will take place)\b/i.test(s)&&
+     /\b(?:assignment|project|homework|submission)\b/i.test(s))continue
   const dt=noticeAssessment(s,today)
   if(!dt||dt.date<today||dt.date>shift(today,200))continue
   const title=dt.label+' · '+dt.date+(dt.time?' '+dt.time:'')
