@@ -20,3 +20,6 @@ html[data-wall="Plain"] body:after{display:none}
 #coach{will-change:auto}#coach .between:last-child{position:sticky;bottom:0;background:var(--panel);border-radius:14px}
 #coach button{transition:background-color .18s,color .18s;transform:none}
 
+.mcList{max-height:34vh;overflow:auto;overscroll-behavior:contain}
+.mcList>div,.mcList>label{padding:9px 4px;border-bottom:1px solid var(--rule)}
+.mcList small{display:block}

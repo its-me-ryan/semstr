@@ -81,5 +81,5 @@ The build outputs the website and extension ZIP in `public/`. See [hosting](docs
 
 ---
 
-[**v0.21.0**](docs/RELEASE-CHECKS.md) · [User guide](docs/GUIDE.md) · [Release checks](docs/RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
+[**v0.22.0**](docs/RELEASE-CHECKS.md) · [User guide](docs/GUIDE.md) · [Release checks](docs/RELEASE-CHECKS.md) · [Privacy policy](https://semstr.vercel.app/privacy.html)
 

@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.21.0')
+ r('Semstr 0.14.1','Semstr 0.22.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -204,4 +204,14 @@ for(const prefix of ['','device-']){
   r("LECTURE|LEC|L|TUTORIAL|TUT|T|PRACTICAL|PRAC|LAB|P","LECTURE|LECL?|L|TUTORIAL|TUTT?|T|PRACTICAL|PRAC|PRAP|LAB|P")
   r("m=>m[1][0]+Number(m[2])","m=>(m[1]==='LAB'?'P':m[1][0])+Number(m[2])")
  })
+}
+
+for(const prefix of ['','device-']){
+ patch(prefix+'app.js',r=>{
+  r("s.base?draft.filter(r=>","s.base?draft.filter(r=>!s.hiddenSamples?.includes(r.id)&&")
+  r("case 'removeDraft':","case 'manageClasses':manageClasses();break; case 'removeDraft':")
+  r('<div class="actions">${mode===\'demo\'?btn(db.personal?', '<div class="actions">${[\'Timetable\',\'Attendance\'].includes(page)&&sessions().length?btn(\'manageClasses\',\'Manage classes\',\'outline\'):\'\'}${mode===\'demo\'?btn(db.personal?')
+ })
+ patch(prefix+'data.js',r=>r('check(d.sections.every', "if(d.hiddenSamples!==undefined)check(Array.isArray(d.hiddenSamples)&&d.hiddenSamples.every(id=>draft.some(r=>r.id===id)));check(d.sections.every"))
+ fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('src/manage-classes.js','utf8'))
 }

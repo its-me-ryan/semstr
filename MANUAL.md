@@ -19,6 +19,8 @@ Choose **Try the demo** for a practice desk. The sample classes and grades stay 
 
 ## Build a timetable
 
+**Wrong timetable?** Open **Timetable or Attendance → Manage classes**. Choose a course, batch or date range and select individual meetings or all matches. Use **Clear attendance** to reset Present and Absent while keeping classes and cancellations. Use **Remove classes** to delete selected meetings and their marks. **Remove entire timetable** includes every batch, even outside the filters. Check the review list and download a backup before confirming. Your tasks, semester and GPA history stay intact. Reimport the correct timetable to repopulate Grades and Attendance.
+
 In **Timetable → Import ERP PDF**, select the printed weekly schedule. Verify your lecture, tutorial and practical batches separately. Set the teaching dates and review the meetings before saving. Check the imported courses in Attendance and Grades. Add missing course credits in Grades.
 
 For a single meeting use **Add class → Once**. For an elective choose **Add UWE / CCC**, enter a course code, name, component and batch, then choose the days and times. Select the full term, a half where available, or custom dates. Open **Review dates**, check the suggested exclusions and add the meetings. Clashes need to be resolved first. Google Calendar exports are separate copies. Avoid adding the same series twice.
