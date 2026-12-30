@@ -2,6 +2,18 @@
 const DailySams=(()=>{
  const page='https://markattendance.webapps.snu.edu.in/application/index/attendance_day_view';
  const site='https://semstr.vercel.app';
+ // SAMS renders its report date in a read-only picker, outside innerText.
+ function reportDates(doc,text){
+  const days=new Set(text.match(/\b\d{4}-\d\d-\d\d\b/g)||[]);
+  const field=doc.querySelector('input#class_date');
+  if(field){
+   const value=field.value.trim();
+   if(!field.readOnly||!field.getClientRects().length||!dateOK(value))return [];
+   days.add(value)
+  }
+  const [day]=days;
+  return days.size===1&&dateOK(day)?[day]:[]
+ }
  const dateOK=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
  const local=t=>new Date(t+19800000).toISOString().slice(0,16);
  const kinds={L:'Lecture',P:'Practical',T:'Tutorial'};
@@ -58,7 +70,7 @@ const DailySams=(()=>{
   for(const r of known)if(r.date>=today&&dateOK(r.date)&&time(r.end)&&marks[r.id]!=='Cancelled'&&r.end>(last.get(r.date)||''))last.set(r.date,r.end);
   return Array.from(last).sort().map(([date,end])=>({date,when:Date.parse(date+'T'+end+':00+05:30')+7200000})).slice(0,200)
  }
- return {page,site,local,read,match,plan,dateOK,component}
+ return {page,site,local,read,match,plan,dateOK,component,reportDates}
 })();
 if(typeof module!=='undefined')module.exports=DailySams;
 

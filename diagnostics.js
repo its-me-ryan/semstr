@@ -25,8 +25,9 @@ async function checkConnections(){
  html+=row('Google Calendar',!cloud?'Use a signed-in cloud desk to subscribe.':!calendar?'Status unavailable. Try again.':calendar.active?'Private feed active. Check the subscription in Google Calendar.':'Off · create a private calendar link to subscribe.')
  if(cloud)html+=btn('feed:status','Google Calendar sync','outline')
  if(personal){
-  html+=row('Semstr Connect',!ext?'Not detected. Install or reload Connect in desktop Chrome, then refresh Semstr.':ext.other?'Paired with another desk. Disconnect there first.':!ext.enabled?'Installed · pair this browser.':!c?.version?'Update to Connect 0.19 for weight detection.':'Paired · '+c.version+' · '+(c.auto?'Automatic':'Manual'))
-  if(!ext||ext.enabled&&!c?.version)html+='<a class="blue" href="/Semstr-Connect.zip" download>Download Connect ZIP</a>'
+  const outdated=!c?.version||c.version==='0.19.0'
+  html+=row('Semstr Connect',!ext?'Not detected. Install or reload Connect in desktop Chrome, then refresh Semstr.':ext.other?'Paired with another desk. Disconnect there first.':!ext.enabled?'Installed · pair this browser.':outdated?'Update to Connect 0.19.1 for the SAMS date picker.':'Paired · '+c.version+' · '+(c.auto?'Automatic':'Manual'))
+  if(!ext||ext.enabled&&outdated)html+='<a class="blue" href="/Semstr-Connect.zip" download>Download Connect ZIP</a>'
   if(c){
    const wanted=desk.inboxFilter?.only?desk.inboxFilter.addresses.length:null
    for(const [key,title] of [['Inbox','Gmail'],['Blackboard','Blackboard'],['SNU','ERP']]){
@@ -39,7 +40,7 @@ async function checkConnections(){
     }
     html+=row(title,msg+(when?' Last read '+DailySams.local(when).replace('T',' ')+' IST.':' No successful read recorded.'))
    }
-   html+=row('SAMS',!ext.sams?'Off or unpaired.':ext.sams.error?'Last check failed. Reopen SNUlinks.':ext.sams.busy?'Checking…':ext.sams.at?'Last check '+DailySams.local(ext.sams.at).replace('T',' ')+' IST.':'Waiting for a check.')
+   html+=row('SAMS',!ext.sams?'Off or unpaired.':ext.sams.error==='No classes reported by SAMS.'?'No classes reported by SAMS.':ext.sams.error?'Last check failed. Reopen SNUlinks.':ext.sams.busy?'Checking…':ext.sams.at?'Last check '+DailySams.local(ext.sams.at).replace('T',' ')+' IST.':'Waiting for a check.')
   }
   html+=btn('connect','Open Semstr Connect','outline')+btn('senders','Gmail senders','outline')
  }

@@ -78,7 +78,7 @@ function collectPage(doc,loc,automatic=false){
  }
  const tables=Array.from(doc.querySelectorAll('table')).filter(visible).slice(0,120);
  if(/Daily Attendance View/i.test(body)){
-  const dates=[...new Set(body.match(/\b20\d\d-\d\d-\d\d\b/g)||[])];
+  const dates=DailySams.reportDates(doc,body);
   if(dates.length===1&&dates[0]<=todayIST)for(const table of tables){
    const clean=r=>Array.from(r.cells,c=>c.innerText.trim().replace(/\s+/g,' '));
    if(!table.rows.length||!/^Course Code\|Course Component\|Course Description\|Class Start Time\|Class End Time\|Attendance Status$/i.test(clean(table.rows[0]).join('|')))continue;

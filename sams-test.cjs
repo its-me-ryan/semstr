@@ -58,7 +58,7 @@ async function extension(){
  const tr=line=>({getClientRects:()=>[1],cells:line.split('\t').map(innerText=>({innerText}))});
  const table={getClientRects:()=>[1],rows:[tr(header.replaceAll('|','\t')),tr(a)]};
  let fn,result;
- const content=vm.createContext({DailySams:S,location:new URL(S.page),document:{body:{innerText:'Daily Attendance View\n'+day+'\nCourse Code'},querySelectorAll:()=>[table]},setInterval:f=>{fn=f},clearInterval(){},chrome:{runtime:{sendMessage:async m=>{if(m.kind==='probe')return true;result=m}}},Date:worker.Date});
+ const content=vm.createContext({DailySams:S,location:new URL(S.page),document:{body:{innerText:'Daily Attendance View\n'+day+'\nCourse Code'},querySelector:()=>null,querySelectorAll:()=>[table]},setInterval:f=>{fn=f},clearInterval(){},chrome:{runtime:{sendMessage:async m=>{if(m.kind==='probe')return true;result=m}}},Date:worker.Date});
  await vm.runInContext(fs.readFileSync('sams-content.js','utf8'),content);fn();
  assert.equal(result.text,day+'\nABC1234\tLECL2\t10:00:00\t11:00:00\tP');assert.equal(S.read(result.text).rows.length,1);
  console.log('Simulated Chromium alarms, page capture, queue isolation and disable passed')

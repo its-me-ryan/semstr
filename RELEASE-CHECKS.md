@@ -1,4 +1,10 @@
-# Semstr 0.19.0 · Release checks
+# Semstr 0.19.1 · Release checks
+
+Both packaged readers now use the SAMS read-only date picker. Tests replay the daily table with synthetic rows, missing, invalid and conflicting dates, historical reports and an empty day. Automatic checks require today in IST. Review is still required. Permissions and database schema are unchanged.
+
+After updating Connect, reload it and refresh Semstr. Verify a scheduled run in Chrome with an active SNU session. Compare the date and rows in review with the official report before applying any marks.
+
+## Previous release · 0.19.0
 
 Run the hosted build followed by npm test. The suite includes reviewed quiz weights, duplicate and total checks, relative grading boundaries, connection diagnostics, the semester sender filter and protection against refresh races. Connect 0.19.0 uses the same permissions. No SQL migration is required.
 

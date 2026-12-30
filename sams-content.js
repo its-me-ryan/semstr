@@ -28,7 +28,7 @@
    Array.from(t.rows[0].cells,c=>clean(c).toLowerCase()).join('|')===expected.join('|'));
   if(tables.length!==1)return;
   const table=tables[0],heading=document.body.innerText.split(/Course\s+Code/i)[0].split(/Daily\s+Attendance\s+View/i).pop();
-  const days=[...new Set(heading.match(/\b\d{4}-\d\d-\d\d\b/g)||[])];
+  const days=S.reportDates(document,heading);
   if(days.length!==1||days[0]!==S.local(Date.now()).slice(0,10))return;
   const lines=[];
   for(const tr of Array.from(table.rows).slice(1,80)){
