@@ -103,3 +103,51 @@ Open the sliders in the navigation bar. Choose **Tide**, **Dawn**, **Forest**, *
 
 Open **Data & connections → Backups, exports and storage**. Use **Backup JSON** before clearing browser storage or switching semesters. **Restore backup** replaces the active desk after confirmation. Under **Grades → Start new semester**, confirm your result or mark it pending and keep the backup. GPA history, confirmed subject grades attached to each result and uploaded calendar entries carry forward. The new term starts with an empty timetable and task list.
 
+
+## Automation mind map
+
+🟢 **Automatic after setup** · 🟡 **Automatic detection, requires confirmation** · 🔵 **Manual or on-demand** · ⚪ **Optional connection**
+
+Follow the arrows from a source to the part of your desk it changes. Yellow means you get the final say.
+
+<pre>
+Semstr
+├─ Bring information in
+│  ├─ ⚪ Connect → 🟡 review
+│  │  ├─ ERP → classes
+│  │  ├─ Gmail → deadlines
+│  │  ├─ Blackboard → dates
+│  │  └─ SAMS → attendance
+│  ├─ 🟡 SNU → term dates
+│  ├─ 🔵 Slides → weights
+│  └─ 🔵 GPA image → history
+├─ Plan your semester
+│  ├─ 🟢 Timetable → subjects
+│  │  ├─ Grades → SGPA
+│  │  └─ Attendance → time off
+│  └─ 🟢 Deadlines → Tasks
+│     └─ ⚪ Desktop reminders
+├─ Send dates out
+│  ├─ ⚪ Calendar link → 🟢 Google
+│  └─ 🔵 Calendar file → copy
+└─ Keep your work
+   ├─ 🟢 Cloud ↔ signed-in desks
+   ├─ 🟢 Device → this browser
+   └─ 🔵 JSON → backup
+</pre>
+
+**⚪ Connect → 🟡 review.** Under **Data & connections → Semstr Connect**, enable only the sources you want. Keep Chrome running and linked tabs open and signed in. Automatic checks ERP, Blackboard and the opted-in SNU Gmail inbox every 30 minutes. SAMS checks two hours after the last class. Review senders, courses, batches and dates before saving. Use **Check all now** for a single pass or switch to Manual for uploads.
+
+**🔵 Timetable → 🟢 Grades and Attendance.** Confirm your ERP PDF, CSV or manually added classes, including UWEs and CCCs. Check credits in Grades. Attendance combines sections by subject and uses your personal target. A practical counts as one attendance hour. Cancelled sessions do not count. Missing past marks pause the forecast used to plan time off.
+
+**🟡 SNU calendar → term dates.** Semstr checks the public registrar calendar once per term in each browser. You can refresh or upload a PDF yourself. Review changes before applying them to classes.
+
+**🔵 Slides and screenshots → Grades.** Review assessment weights and dates separately. Check letters and credits before saving a GPA screenshot. Previous semesters → View grades shows your subjects. The reported GPA feeds the CGPA calculation.
+
+**🟢 Confirmed dates → Tasks.** Assignments appear immediately. Exams and quizzes appear seven days beforehand. They can reach your calendar earlier. Optional desktop deadline reminders default to 24 hours before the event.
+
+**⚪ Semstr → Google Calendar.** Subscribe once under **Google Calendar sync** on a cloud desk. Both links include open assignments, quizzes and exams. **Timetable and deadlines** adds confirmed classes, rooms, sections and items marked Academic date. Keep the link private. Google refreshes on its own schedule. Semstr never scans Google Calendar. To import deadlines, select an .ics file and review the matches.
+
+**🟢 Storage → 🔵 semester change.** Google sign-in identifies you. Supabase syncs your private cloud desk. A device desk saves in this browser only. Vercel hosts the site and GitHub stores its code. Export a JSON backup before starting a new semester. Classes, attendance and tasks start fresh. GPA history and confirmed grade details carry over. Calendar subscriptions continue until revoked.
+
+**Check what is connected.** Open **Data & connections → Connection check**. An enabled source can still be signed out. Verify urgent dates in the original portal.

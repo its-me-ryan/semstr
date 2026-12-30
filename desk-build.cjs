@@ -105,6 +105,7 @@ const book=fs.readFileSync('MANUAL.md','utf8')
 const pictures=fs.existsSync('manual-images.json')?JSON.parse(fs.readFileSync('manual-images.json','utf8')):{}
 const chapters=book.split('\n## '),intro=chapters.shift().split('\n\n')
 const lines=text=>text.trim().split('\n\n').map(t=>{
+ if(t.startsWith('<pre>')&&t.endsWith('</pre>'))return '<pre>'+t.slice(5,-6).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre>'
  const image=t.match(/^!\[(.+?)\]\(https:\/\/semstr.vercel.app\/(manual-[a-z]+\.jpg)\)$/)
  if(image){
   if(!pictures[image[2]])throw Error('Missing '+image[2])
@@ -116,7 +117,7 @@ const lines=text=>text.trim().split('\n\n').map(t=>{
  return '<p>'+t.replaceAll('&','&amp;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[(.+?)\]\((https:\/\/semstr.vercel.app\/.*?)\)/g,'<a href="$2">$1</a>')+'</p>'
 }).join('\n')
 const nav=chapters.map((c,i)=>'<a href="#part'+i+'">'+c.split('\n')[0]+'</a>').join('')
-const sections=chapters.map((c,i)=>'<section id="part'+i+'"><small>0'+(i+1)+'</small><h2>'+c.split('\n')[0]+'</h2>'+lines(c.slice(c.indexOf('\n'))) +'<a href="#contents">Back to contents ↑</a></section>').join('')
+const sections=chapters.map((c,i)=>'<section id="part'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small><h2>'+c.split('\n')[0]+'</h2>'+lines(c.slice(c.indexOf('\n'))) +'<a href="#contents">Back to contents ↑</a></section>').join('')
 fs.writeFileSync('public/manual.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>Using Semstr</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="manual.css"><main><header id="contents"><img src="mark.svg" alt="" width="48"><h1>Using Semstr</h1>'+lines(intro[1])+'<nav>'+nav+'</nav></header>'+sections+'</main></html>')
 
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
