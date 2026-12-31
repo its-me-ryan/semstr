@@ -6,7 +6,7 @@ async function check(prefix){
  const elements={dialog:{open:false},health:{isConnected:true}},doc=Object.assign(new EventTarget(),{getElementById:k=>elements[k]??={}})
  let fetchDesk=async()=>({json:JSON.stringify(fixture()),rev:1}),commits=0
  const hosted={device:!!prefix,authenticated:()=>true,attendanceId:()=>1,request:async method=>{if(method==='calendarLink')return {active:false};if(method==='readDesk')return fetchDesk();throw Error('Unexpected write')}}
- const ctx=vm.createContext({hosted,fixture,crypto:globalThis.crypto,window:new EventTarget(),document:doc,setInterval(){},setTimeout,clearTimeout,DailySams:require('../extension/sams.js'),samsPanel:{ask:async()=>null},done(){commits++}})
+ const ctx=vm.createContext({Blob,hosted,fixture,crypto:globalThis.crypto,window:new EventTarget(),document:doc,setInterval(){},setTimeout,clearTimeout,DailySams:require('../extension/sams.js'),samsPanel:{ask:async()=>null},done(){commits++}})
  const run=x=>vm.runInContext(x,ctx)
  for(const key of ['schedule',prefix+'cloud','connect-panel',prefix+'app','term-gpa','academics','parser',prefix+'data','classes'])run(fs.readFileSync('public/'+key+'.js','utf8'))
  run("s=db.personal=fixture();mode='personal';page='Tasks';cloudSaved=JSON.stringify(s);cloudRev=1;render=()=>{};finish=done;showDialog=(title,html,action)=>{globalThis.review={title,html,action};modal.open=true}")
@@ -34,6 +34,33 @@ async function check(prefix){
   assert.equal(run("taskType({eventType:'Academic date'})"),'Academic date')
   assert.doesNotMatch(run("calendarPreview({...s,marks:{demo:'Cancelled'}})"),/LEC2/)
   assert.doesNotMatch(fs.readFileSync('public/data.js','utf8'),/Import from Google Calendar/)
+ }
+ {
+  const bb=run('Connect')
+  const q={id:'a',source:'Blackboard',item:{type:'due',code:'MAT1004',batches:['L2'],title:'Quiz 1',date:'2099-02-04',time:'10:00',inferred:false,kind:'Quiz'}}
+  const edit=fields=>({...q,id:'b',item:{...q.item,...fields}})
+  run("s=db.personal=fixture();s.grades={MAT1004:{notice:{bb:true}}}")
+  assert.equal(bb.autoBB([q]),0)
+  assert.equal(bb.blackboardDates([edit({batches:['L3']})]).length,0)
+  bb.saveBB(bb.blackboardDates([q])[0],false)
+  assert.doesNotMatch(run('calendarPreview(s)'),/Quiz 1/)
+  assert.match(run('taskCard(true)'),/Quiz 1/)
+  if(!prefix){
+   bb.calendarChoice(0);ctx.review.action.run({})
+   assert.match(run('calendarPreview(s)'),/Quiz 1/)
+   bb.calendarChoice(0);ctx.review.action.run({})
+   assert.doesNotMatch(run('calendarPreview(s)'),/Quiz 1/)
+  }
+  run('s.tasks=[];s.bbAuto=true')
+  assert.equal(bb.blackboardDates([q]).length,0)
+  run('s.bbAccepted=[]')
+  for(const queue of [[q,edit({date:'2099-02-05'})],[edit({time:''})],[edit({inferred:true})],[edit({weight:10})],[{...q,source:'Inbox'}]])
+   assert.equal(bb.autoBB(queue),0)
+  assert.equal(bb.autoBB([q]),prefix?0:1)
+  assert.equal(bb.autoBB([edit({time:'11:30'})]),0)
+  if(!prefix)assert.match(run('taskCard(true)'),/On calendar feed/)
+  run('s=db.personal=fixture();cloudSaved=JSON.stringify(s);modal.open=false')
+  commits=0
  }
  const manual=text=>run('deadlineCandidates')(text,{anchor:'2026-12-30'})
  for(const line of ['MAT1004 Quiz 1 on 18 January 2027 at 10:00 AM',example,'MAT1004 Quiz 1 at 10am on Jan 18, 2027']){

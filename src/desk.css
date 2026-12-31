@@ -23,3 +23,6 @@ html[data-wall="Plain"] body:after{display:none}
 .mcList{max-height:34vh;overflow:auto;overscroll-behavior:contain}
 .mcList>div,.mcList>label{padding:9px 4px;border-bottom:1px solid var(--rule)}
 .mcList small{display:block}
+#bbQueue:not(:empty){padding:16px;margin-bottom:16px;border:1px solid var(--rule);border-radius:20px;background:var(--wash);overflow-wrap:anywhere}
+#bbQueue>.stack{border-top:1px solid var(--rule);padding-top:12px}
+#bbQueue .actions{flex-wrap:wrap}

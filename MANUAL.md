@@ -49,6 +49,10 @@ Select **Review break** to inspect the meetings and untick any you can attend. U
 
 ## Complete or reopen tasks
 
+**Blackboard dates in Tasks.** Pair Connect, enable Blackboard, link the signed-in Activity tab and choose your courses under Grades → Course setup. Open Tasks to review detected dates, including exams more than a week away. Suggestions expire after 24 hours. Check the time in IST. Choose Keep in Tasks for a private task or Add to calendar to include it in your cloud subscription. After saving, use the calendar button on the task to change your choice. Google Calendar sync needs a one-time subscription. Google may take hours to refresh.
+
+**Optional automatic saving.** On the cloud desk, open Settings and enable Automatically add high-confidence Blackboard dates. Use Automatic in Connect. When the desk is open, new dates with an enabled course, matching audience and explicit date and time can enter Tasks and your calendar feed. Conflicts, changed dates and uncertain times need review. Anyone with your subscription link can read included dates. Turning the switch off leaves saved events unchanged. Device desks can export a calendar file instead.
+
 Use **Add assignment** for work you want on Today. Use **Tasks → Add task** for other reminders. Choose a course, enter the deadline, and open **Advanced options** for priority, planned time or one checklist step per line. **Import deadlines** lets you review suggested entries before saving.
 
 Tick an item or choose **Mark done**. Completed tasks leave Today immediately and stay under **Tasks → Completed** until you delete them or start a new semester. Untick one to reopen it. To delete a single entry, open its pencil, choose **Delete task** and confirm.
@@ -110,7 +114,7 @@ Open **Data & connections → Backups, exports and storage**. Use **Backup JSON*
 
 🟢 **Automatic after setup** · 🟡 **Automatic detection, requires confirmation** · 🔵 **Manual or on-demand** · ⚪ **Optional connection**
 
-Follow the arrows from a source to the part of your desk it changes. Yellow means you get the final say.
+Follow the arrows from a source to the part of your desk it changes. Yellow means you get the final say. If you enable automatic Blackboard saving, high-confidence dates follow the green path instead.
 
 <pre>
 Semstr

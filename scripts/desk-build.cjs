@@ -12,7 +12,7 @@ function patch(file,apply){
  fs.writeFileSync(path,text)
 }
 for(const file of ['app.js','device-app.js'])patch(file,r=>{
- r('Semstr 0.14.1','Semstr 0.22.0')
+ r('Semstr 0.14.1','Semstr 0.23.0')
  r('const key=',`function courseColor(code,source=s.courses){
  const n=Object.keys(source||{}).indexOf(code)
  return n<0?'var(--accent)':palette[n]||'hsl('+((n*137)%360)+' 62% 44%)'
@@ -214,4 +214,20 @@ for(const prefix of ['','device-']){
  })
  patch(prefix+'data.js',r=>r('check(d.sections.every', "if(d.hiddenSamples!==undefined)check(Array.isArray(d.hiddenSamples)&&d.hiddenSamples.every(id=>draft.some(r=>r.id===id)));check(d.sections.every"))
  fs.appendFileSync('public/'+prefix+'app.js','\n'+fs.readFileSync('src/manage-classes.js','utf8'))
+}
+
+// Blackboard review is local until saved. The existing calendar feed excludes eventType Task.
+for(const prefix of ['','device-']){
+ patch(prefix+'app.js',r=>{
+  r("case 'manageClasses':","case 'bbCalendar':Connect.calendarChoice(+v);break;case 'manageClasses':")
+  r("page==='Tasks'?taskCard(true)", "page==='Tasks'?((mode==='personal'?'<div id=\"bbQueue\" class=\"stack\"></div>':'')+taskCard(true))")
+  r('let todo=pendingTasks().filter', 'let todo=(all?s.tasks.filter(t=>!t.done&&(!isScheduled(t)||t.bbType)).sort((a,b)=>a.due.localeCompare(b.due)):pendingTasks()).filter')
+  r("${t.steps?btn('steps:'","${all&&t.bbType&&typeof Connect!=='undefined'?Connect.calendarButton(t):''}${t.steps?btn('steps:'")
+  r("all?taskType(t)+' · '","all?(t.bbType?'Blackboard · '+esc(t.bbType):taskType(t))+' · '")
+  if(!prefix){
+   r("${all?taskActions():''}", "${all?taskActions():''}${all&&mode==='personal'?btn('feed:status','Google Calendar sync','link'):''}")
+   r("pick('background','Background'", "(mode==='personal'?check('bbAuto','Automatically add high-confidence Blackboard dates',s.bbAuto===true)+'<small>Off by default. With Connect on Automatic, matched dates save to Tasks and your calendar feed. Anyone with your link can see them. Other dates wait in Tasks for review.</small>':'')+pick('background','Background'")
+   r("s.name=d.name.trim();s.target=+d.target;", "if(mode==='personal')s.bbAuto=!!d.bbAuto;s.name=d.name.trim();s.target=+d.target;")
+  }
+ })
 }

@@ -22,6 +22,7 @@ const Connect=(()=>{
    .map(([code,g])=>({code,courseName:g.notice.bb?String(s.courses?.[code]||'').slice(0,160):'',mail:g.notice.mail===true,bb:g.notice.bb===true,emails:String(g.notice.emails||'').slice(0,500),faculty:String(g.notice.faculty||'').slice(0,500)}))
   const allowedSenders=s.inboxFilter?.only?(Array.isArray(s.inboxFilter.addresses)?s.inboxFilter.addresses:[]):null
   const key=hosted.attendanceId()+JSON.stringify(reminders())+JSON.stringify(rulesByCourse)+JSON.stringify(allowedSenders);
+  if(typeof document!=='undefined'&&!modal.open)readBB().catch(()=>{})
   if(sent===key)return;
   const status=await ask('bridgePlan',{probe:true,rulesByCourse,allowedSenders});
   if(allowedSenders&&status?.enabled&&!status.senderSupport&&(await ask("bridgeInfo"))?.controls?.sources?.Inbox){
@@ -65,17 +66,111 @@ const Connect=(()=>{
   if(due<clock()||same.length&&(i.code==='General'||!i.time)||same[0]?.done||same[0]?.due===due)return;
   const task={calendarId:crypto.randomUUID(),eventType:['Quiz','Exam','Assignment'].includes(i.kind)?i.kind:taskType({title:i.title,kind:'Task'}),course:i.code,title:i.title.slice(0,90),due,kind:i.kind==='Assignment'?'Assignment':'Task',done:false};
   const text=(same[0]?'Move from '+same[0].due.replace('T',' ')+' → ':'Add · ')+i.code+' '+i.batches.join(' ')+' · '+task.title+' · '+due.replace('T',' ')+(i.time?'':' · assumed time')+(i.inferred?' · check date':'');
-  return {text,key:same.length?'task:'+s.tasks.indexOf(same[0]):'new:'+i.code+norm(task.title),apply:()=>{if(same.length)same[0].due=due;else s.tasks.push(task)}}
+  return {text,task,existing:same[0],key:same.length?'task:'+s.tasks.indexOf(same[0]):'new:'+i.code+norm(task.title),apply:()=>{if(same.length)same[0].due=due;else s.tasks.push(task)}}
+ }
+ // Pending Blackboard dates stay in Connect. Only approved or opted-in matches enter the desk.
+ function blackboardDates(queue){
+  const matches=[]
+  for(const q of queue){
+   const i=q.item
+   if((Array.isArray(s.bbAccepted)&&s.bbAccepted.includes(q.id))||q.source!=='Blackboard'||i?.type!=='due'||!['Assignment','Quiz','Exam'].includes(i.kind))continue
+   const a=suggestion(i)
+   if(!a||matches.some(x=>x.text===a.text))continue
+   matches.push({...a,q})
+  }
+  for(const a of matches){
+   const i=a.q.item
+   const related=queue.filter(q=>q.source==='Blackboard'&&q.item?.code===i.code&&
+    String(q.item.title).trim().toLowerCase()===i.title.trim().toLowerCase())
+   a.safe=!!(!a.existing&&i.code!=='General'&&s.grades?.[i.code]?.notice?.bb===true&&
+    i.inferred===false&&i.time&&a.task.due>clock()&&i.title.trim().length>=4&&
+    !/\b(cancelled|canceled|extended|rescheduled|postponed|tentative|changed|moved|draft|practice|sample)\b/i.test(i.title)&&
+    !i.weight&&related.length===1&&matches.filter(x=>x.key===a.key).length===1&&
+    !s.tasks.some(t=>t.course===i.code&&t.due===a.task.due)&&
+    !s.tasks.some(t=>t.course===i.code&&t.bbOriginal===i.title)&&
+    !matches.some(x=>x!==a&&x.task.course===i.code&&x.task.due===a.task.due))
+  }
+  return matches
+ }
+ function saveBB(a,publish){
+  const t=a.existing||a.task
+  t.due=a.task.due
+  t.bbType=a.task.eventType
+  t.bbOriginal=a.q.item.title
+  t.eventType=publish?t.bbType:'Task'
+  if(!t.calendarId)t.calendarId=a.task.calendarId
+  if(!a.existing)s.tasks.push(t)
+  if(a.q.id)s.bbAccepted=[...(Array.isArray(s.bbAccepted)?s.bbAccepted:[]),a.q.id].slice(-150)
+ }
+ function autoBB(queue){
+  if(s.bbAuto!==true||hosted.device)return 0
+  const safe=blackboardDates(queue).filter(a=>a.safe&&a.q.id)
+  if(!safe.length||new Blob([JSON.stringify(s),JSON.stringify(safe)]).size>850000)return 0
+  for(const a of safe)saveBB(a,true)
+  return safe.length
+ }
+ function calendarButton(t){
+  if(t.done||!['Assignment','Quiz','Exam'].includes(t.bbType))return ''
+  return btn('bbCalendar:'+s.tasks.indexOf(t),hosted.device?'Export calendar':t.eventType==='Task'?'Add to calendar':'On calendar feed','link')
+ }
+ function calendarChoice(index){
+  const desk=s,t=s.tasks[index],before=JSON.stringify(s)
+  if(!t||!calendarButton(t))return
+  const add=t.eventType==='Task'
+  if(hosted.device){showDialog('Calendar export','<p>For a one-time copy, export classes and unfinished work. Automatic links require a cloud desk.</p>'+btn('calendar','Export calendar','outline'));return}
+  showDialog('Blackboard · Google Calendar','<p>'+taskLabel(t)+'</p><p>Anyone with your subscription link can read included events. Google controls refresh timing. If you have no link, set one up after saving.</p>'+btn('feed:status','Google Calendar sync','outline'),{label:add?'Include in calendar feed':'Keep in Tasks only',run:()=>{
+   if(desk!==s||before!==JSON.stringify(s)||writing||conflict)return notify('Reopen after syncing.')
+   t.eventType=add?t.bbType:'Task';finish()
+  }})
+ }
+ let reading=false
+ async function readBB(){
+  const desk=s,box=$('bbQueue')
+  const ready=()=>mode==='personal'&&desk&&desk===s&&desk===db.personal&&!guideState&&!modal.open&&!writing&&!conflict&&JSON.stringify(s)===cloudSaved
+  if(reading||!ready()||(!box&&!desk.bbAuto))return
+  reading=true
+  try{
+   const info=await ask('bridgeInfo')
+   if(!ready()||!info?.enabled||!Array.isArray(info.queue)||info.controls?.sources?.Blackboard===false)return
+   if(info.controls?.auto&&autoBB(info.queue)){
+    assignmentIndex=0;save();render();notify('Blackboard dates added to Tasks and the calendar feed.');return
+   }
+   const panel=$('bbQueue')
+   if(!panel)return
+   const options=blackboardDates(info.queue)
+   if(!options.length){panel.replaceChildren();return}
+   const signature=JSON.stringify(s)
+   panel.innerHTML='<h3>Blackboard · '+options.length+' to review</h3><small>Pending dates expire after 24 hours. Check times in IST before saving.</small>'+
+    options.map((a,k)=>'<div class="stack"><strong>'+esc(a.text)+'</strong><div class="actions">'+action('bbKeep'+k,a.existing?'Review change':'Keep in Tasks')+
+    (!hosted.device&&!a.existing?action('bbSend'+k,'Add to calendar'):'')+'</div></div>').join('')+btn('connect','Review sources and weights','link')
+   options.forEach((a,k)=>{
+    const choose=publish=>{
+     const valid=()=>desk===s&&desk===db.personal&&!writing&&!conflict&&signature===JSON.stringify(s)&&suggestion(a.q.item)?.text===a.text
+     if(!valid())return notify('Refresh Tasks and review again.')
+     showDialog('Review Blackboard date','<p>'+esc(a.text)+'</p>'+input('due','Date and time in IST',a.task.due,'datetime-local','required')+
+      (hosted.device?'':check('publish','Include in calendar feed',publish)+'<small>Anyone with your link can see this date. Leaving this off keeps the task out of the feed. Set up your subscription in Google Calendar sync.</small>')+
+      '<small id="bbError" role="alert"></small>',{label:'Save task',run:d=>{
+       if(!valid()){$('bbError').textContent='Desk changed. Reopen Tasks.';return}
+       if(!goodDate(d.due.slice(0,10))||!goodTime(d.due.slice(11))||d.due<clock()){$('bbError').textContent='Choose a valid future date and time.';return}
+       saveBB(a,!!d.publish);(a.existing||a.task).due=d.due
+       assignmentIndex=0;finish()
+      }})
+    }
+    $('bbKeep'+k).onclick=()=>choose(!!a.existing&&taskType(a.existing)!=='Task')
+    if($('bbSend'+k))$('bbSend'+k).onclick=()=>choose(true)
+   })
+  }finally{reading=false}
  }
  function review(queue){
   const desk=s,before=JSON.stringify(s);
   const seen=new Set(),choices=[];
   for(const q of queue){
+   if(Array.isArray(s.bbAccepted)&&s.bbAccepted.includes(q.id))continue
    const a=suggestion(q.item);if(!a||seen.has(a.text))continue;
    seen.add(a.text);choices.push({...a,q})
   }
   if(!choices.length){showDialog('No new changes','<p>Check your course, batch and dates. Duplicates, unmatched sections and ambiguous submissions are skipped.</p>'+btn('connect','Back','outline'));return}
-  showDialog('Review changes','<p>Check the account, course and time in IST. A new date for the same title can move an existing deadline.</p>'+
+  showDialog('Review changes','<p>Check the account, course and time in IST. A new date can move a saved deadline. New Blackboard dates saved here stay in Tasks only. Use Tasks to include them on your calendar.</p>'+
     choices.map(({text,q},i)=>check('pick'+i,'<span>'+esc(text)+'<small>'+esc(q.source)+' · '+at(q.at)+'</small></span>',false)+(typeof proposedWeight==='function'&&proposedWeight(q.item)?check('weight'+i,gradeChoice(proposedWeight(q.item)),false):'')).join('')+
     '<small id="changeNote" role="alert"></small>'+btn('connect','Back','link'),{label:'Save selected',run:data=>{
      const selected=choices.filter((_,i)=>data['pick'+i]);
@@ -84,7 +179,7 @@ const Connect=(()=>{
      const weighted=choices.filter((_,i)=>data['weight'+i])
      if(weighted.some(c=>!selected.includes(c))){$('changeNote').textContent='Select the corresponding deadline too.';return}
      if(weighted.length){const error=addPendingWeights(weighted.map(c=>proposedWeight(c.q.item)));if(error){$('changeNote').textContent=error;return}}
-     selected.forEach(c=>c.apply());assignmentIndex=0;finish()
+     selected.forEach(c=>{if(c.q.source==='Blackboard'&&c.task&&['Assignment','Quiz','Exam'].includes(c.task.eventType))saveBB(c,!!c.existing&&taskType(c.existing)!=='Task');else c.apply()});assignmentIndex=0;finish()
     }})
  }
  function controlsMarkup(state){
@@ -190,5 +285,5 @@ const Connect=(()=>{
   }
   refresh()
  }
- return {sync,open,suggestion,reminders,reset:()=>Promise.all([ask('bridgeReset'),ask('bridgeSamsReset')]),disconnect:()=>ask('bridgeOff')}
+ return {sync,open,calendarButton,calendarChoice,autoBB,blackboardDates,saveBB,suggestion,reminders,reset:()=>Promise.all([ask('bridgeReset'),ask('bridgeSamsReset')]),disconnect:()=>ask('bridgeOff')}
 })();
